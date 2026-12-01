@@ -171,6 +171,7 @@ body.share #sharebar { display: flex; gap: 4px 12px; flex-wrap: wrap; align-item
 body.share #sharebar b { color: var(--coral-strong); font-size: 13px; }
 body.share .mx .nab, body.share .acts [data-act="req"], body.share .pickbar, body.share .docbar input { display: none !important; }
 body.share .mx button { cursor: default; }
+body.share #back { border-color: var(--coral-strong); color: var(--coral-strong); font-weight: 700; background: var(--raise-2); }
 @media (max-width: 720px) {
   body.share #navBtn { display: block; position: absolute; left: 8px; top: 8px; z-index: 6; padding: 7px 12px; }
   body.share #floors { display: none; left: 8px; top: 48px; bottom: auto; width: min(300px, calc(100vw - 16px)); max-height: calc(100dvh - 60px); z-index: 6; }
@@ -178,8 +179,10 @@ body.share .mx button { cursor: default; }
   body.share #flist { min-height: 120px; }
   body.share #layerSeg { overflow-x: auto; }
   body.share #layerSeg button { flex: none; padding: 7px 10px; white-space: nowrap; }
-  body.share #top { left: 8px; right: 8px; top: 8px; gap: 6px; }
-  body.share #sharebar { flex-basis: auto; flex: 1 1 0; min-width: 0; margin-left: 104px; min-height: 33px; box-sizing: border-box; padding: 5px 10px; }
+  body.share #top { left: 8px; right: 8px; top: 48px; gap: 6px; }
+  body.share #sharebar { flex: 1 1 100%; min-width: 0; box-sizing: border-box; padding: 5px 10px; }
+  /* 층에서 나가는 단추: 메뉴 단추 바로 옆에 늘 같은 자리 */
+  body.share #back { position: absolute; left: 96px; top: -40px; z-index: 6; white-space: nowrap; }
   body.share #sharebar b { font-size: 12px; }
   body.share #crumb { flex: 1 1 100%; min-width: 0; box-sizing: border-box; font-size: 11px; max-height: 30dvh; overflow: auto; }
   body.share #crumb .cffl { white-space: normal; margin-left: 0; display: inline-block; }
@@ -1448,6 +1451,13 @@ if (SHARE) {
   // 휴대폰: 층·메뉴 판을 접었다 편다
   $('navBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
   $('flist').addEventListener('click', () => document.body.classList.remove('nav-open'));
+  // 메뉴 밖을 누르면 메뉴를 닫는다(누른 것은 그대로 3D·다른 단추에 전달된다)
+  document.addEventListener('pointerdown', ev => {
+    if (!document.body.classList.contains('nav-open')) return;
+    if (ev.target.closest('#floors') || ev.target.closest('#navBtn')) return;
+    document.body.classList.remove('nav-open');
+  }, true);
+  $('back').textContent = '← 건물 전체';
   $('help').textContent = '끌기: 회전 · 두 손가락/오른쪽 끌기: 이동 · 휠/벌리기: 확대';
   document.title = '배곧서울대병원 1공구 검측 현황';
 }
