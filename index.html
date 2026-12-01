@@ -69,7 +69,8 @@ button { cursor: pointer; }
 .fl .ffl { font-size: 11px; color: #9ad0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fl .code { grid-row: span 3; font-weight: 700; font-size: 13px; align-self: center; color: var(--text); }
 .fl .use { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fl .bars { display: flex; gap: 6px; align-items: center; font-size: 10px; color: var(--text-3); }
+.fl .bars { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; font-size: 10px; color: var(--text-3); }
+.fl .bars > span { white-space: nowrap; }   /* 좁을 때 "1공구" 같은 표시가 글자마다 줄바꿈되지 않게 — 통째로 다음 줄로 넘긴다 */
 .bar { flex: 1; height: 4px; border-radius: 2px; background: #2c2926; overflow: hidden; }
 .bar i { display: block; height: 100%; }
 .bar.m i { background: var(--mech); } .bar.f i { background: var(--fire); }
@@ -174,6 +175,27 @@ body.share #sharebar b { color: var(--coral-strong); font-size: 13px; }
 #detail.ro .mx .nab, #detail.ro .acts [data-act="req"], #detail.ro .pickbar, #detail.ro .docbar input,
 body.share .acts [data-act="req"], body.share .pickbar { display: none !important; }
 #detail.ro .mx button { cursor: default; }
+/* 2공구 편집: 메뉴의 로그인 줄(#editBar)과 가운데 뜨는 창(#sheet — 로그인, 권한 없음, 권한 관리) */
+#editBar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#editBar:empty { display: none; }
+#editBar .btn { flex: 1 1 auto; }
+#editBar .who { flex: 1 1 100%; font-size: 11px; color: #f0c36a; }
+#sheet { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.55); }
+#sheet.show { display: flex; }
+#sheet > .card { width: min(440px, 100%); max-height: min(86vh, 86dvh); overflow: auto; padding: 16px; }
+#sheet h2 { margin: 0 0 4px; font-size: 16px; }
+#sheet .sub { color: var(--text-3); font-size: 12px; line-height: 1.5; margin-bottom: 10px; }
+#sheet .sec { margin: 14px 0 6px; font-size: 11px; color: var(--text-3); }
+#sheet .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+#sheet .btn { padding: 8px 12px; }
+#sheet .btn:disabled { opacity: .5; }
+#sheet .mono { font-family: var(--f-num, monospace); font-size: 12px; color: var(--text); word-break: break-all; }
+#sheet .arow { display: flex; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--hair); font-size: 12px; }
+#sheet .arow .mono { flex: 1 1 auto; min-width: 0; }
+#sheet .arow.log { flex-wrap: wrap; color: var(--text-2); font-size: 11px; }
+#sheet .arow input { flex: 1 1 120px; min-width: 0; background: var(--raise); border: 1px solid var(--hair); border-radius: 6px; padding: 7px 8px; font-size: 12px; color: var(--text); }
+#sheet .chip.pill { cursor: pointer; padding: 4px 9px; }
+#sheet .chip.pill.on { background: #3a2a22; color: var(--text); border-color: #f0c36a; }
 .gong { display: inline-block; font-size: 10px; line-height: 1.5; padding: 0 5px; border-radius: 6px; border: 1px solid var(--hair); color: var(--text-3); }
 .gong.g2 { color: #f0c36a; border-color: #6b5a2c; }
 body.share #back { border-color: var(--coral-strong); color: var(--coral-strong); font-weight: 700; background: var(--raise-2); }
@@ -215,6 +237,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
     </div>
     <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
     <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
+    <div id="editBar"></div>
   </div>
   <div id="flist" class="card"></div>
 </div>
@@ -228,6 +251,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
 <div id="detail" class="card"><button id="close" title="닫기">×</button><div id="dbody"></div></div>
 <div id="help" class="card">끌기: 회전 · 오른쪽 끌기: 이동 · 휠: 확대 · 더블클릭: 전체 보기</div>
 <div id="err"></div>
+<div id="sheet"><div class="card"><div id="sheetBody"></div></div></div>
 <div id="toast"></div>
 
 <script type="importmap">
@@ -544,7 +568,7 @@ function localSave() { try { localStorage.setItem('b3d-checks', JSON.stringify(B
    BASE = 1공구 쪽 기록(대시보드 서버 또는 data/checks.json), G2 = Firestore 문서 checks/g2, CHECKS = 둘을 합친 것.
    설정(CLOUD)은 /api/checklists·data/checklists.json의 cloud(= data\cloud.json). 없으면 2공구 기능 전체가 꺼지고 전과 똑같이 동작한다.
    보는 사람은 로그인 없이 Firestore REST 주소로 문서 하나만 읽는다(화면을 열 때 1건, 그 뒤 5분마다 1건). */
-let BASE = {}, CLOUD = null, G2 = { on: false, ok: false, scope: [], levels: {} };
+let BASE = {}, CLOUD = null, G2 = { on: false, ok: false, scope: [], levels: {}, updatedAt: '' };
 // Firestore REST 값 → 보통 값
 function fsVal(v) {
   if (!v || typeof v !== 'object') return null;
@@ -573,10 +597,30 @@ function mergeChecks(base, g2) {
 function rebuildChecks() { CHECKS = mergeChecks(BASE, G2.on ? G2 : null); }
 // 그 층의 주인 공구: 'g1'·'g2'. 2공구 기능이 꺼져 있거나 범위를 아직 못 읽었으면 null
 const gongOf = level => (G2.on && G2.scope.length) ? (G2.scope.includes(level) ? 'g2' : 'g1') : null;
-// 로그인한 편집자(외부 화면). levels = 이 사람이 고칠 수 있는 층
-let EDIT = { user: null, email: '', role: null, levels: [] };
-// 그 층의 검측 칸을 이 화면에서 고칠 수 있는가. 대시보드: 1공구 층만(2공구 층은 보기 전용). 외부 화면: 로그인한 편집자의 공구 층만.
-const canEdit = level => SHARE ? EDIT.levels.includes(level) : gongOf(level) !== 'g2';
+// 로그인한 편집자(외부 화면). role = Firestore roles/{메일} 문서({ owner, gong, label }) 또는 null(권한 없음)
+let EDIT = { user: null, email: '', role: null };
+const canEditG2 = () => !!(EDIT.role && (EDIT.role.owner === true || EDIT.role.gong === 'g2'));
+// 그 층의 검측 칸을 이 화면에서 고칠 수 있는가. 대시보드: 1공구 층만(2공구 층은 보기 전용). 외부 화면: 로그인한 2공구 편집자·소유자가 2공구 범위의 층만.
+// 여기서 막는 것은 화면 편의일 뿐이고, 실제 권한은 Firestore 규칙(share\firestore.rules)이 판단한다.
+const canEdit = level => SHARE ? (canEditG2() && G2.ok && G2.scope.includes(level)) : gongOf(level) !== 'g2';
+// 2공구 기록은 다른 사람이 쓴 값이다 → 정해진 모양(날짜·짧은 글자)만 받아들인다. 이상한 값이 화면을 깨거나 길게 늘어지지 못하게.
+const fsStr = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const fsDay = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
+function cleanEntry(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  return { done: fsDay(v.done), na: fsDay(v.na), doc: fsStr(v.doc, 60), memo: fsStr(v.memo, 200), updatedAt: fsDay(v.updatedAt) || '', by: fsStr(v.by, 12) };
+}
+function cleanLevels(levels) {
+  const out = {};
+  if (!levels || typeof levels !== 'object' || Array.isArray(levels)) return out;
+  Object.keys(levels).forEach(lv => {
+    const m = levels[lv]; if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+    const o = {};
+    Object.keys(m).forEach(k => { const e = k.length <= 120 ? cleanEntry(m[k]) : null; if (e) o[k] = e; });
+    out[lv] = o;
+  });
+  return out;
+}
 // 2공구 문서를 읽는다. 실패해도 던지지 않는다(마지막으로 읽은 기록을 그대로 두고 G2.ok만 false) — 1공구 층은 늘 정상으로 보여야 한다
 async function loadCloud() {
   G2.on = !!(CLOUD && CLOUD.projectId);
@@ -588,7 +632,8 @@ async function loadCloud() {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = fsDecodeDoc(await r.json());
       G2.scope = Array.isArray(d.scope) ? d.scope.filter(s => typeof s === 'string') : [];
-      G2.levels = (d.levels && typeof d.levels === 'object') ? d.levels : {};
+      G2.levels = cleanLevels(d.levels);
+      G2.updatedAt = typeof d.updatedAt === 'string' ? d.updatedAt : '';
       G2.ok = true;
     } catch (e) { G2.ok = false; }
     clearTimeout(tm);
@@ -597,7 +642,7 @@ async function loadCloud() {
 }
 // 2공구 기록이 도착한 뒤 화면을 다시 맞춘다(처음 그리기를 기다리게 하지 않으려고 따로 읽는다)
 function afterCloud() {
-  refreshColors(); renderFloorList(); buildLabels(); renderShareBar();
+  refreshColors(); renderFloorList(); buildLabels(); renderShareBar(); renderEditBar();
   if (state.open) updateCrumb();
   if (state.sel) showDetail(state.sel);
 }
@@ -626,6 +671,28 @@ function selfTest() {
     eq('mergeChecks 범위 없음', Object.keys(mergeChecks(base, { scope: [], levels: {} })).sort(), Object.keys(base).sort());
     eq('mergeChecks 빈 것', mergeChecks({}, null), {});
     eq('mergeChecks levels 없음', Object.keys(mergeChecks(base, { scope: ['5F'] })), ['B1|zone:3|fire|wall', 'P1F|floor|mech|floor']);
+  });
+  run('cleanEntry', () => {
+    eq('cleanEntry 정상', cleanEntry({ done: '2026-12-03', na: null, doc: '가-1', memo: '', updatedAt: '2026-12-03', by: '2공구', extra: 1 }), { done: '2026-12-03', na: null, doc: '가-1', memo: '', updatedAt: '2026-12-03', by: '2공구' });
+    eq('cleanEntry 이상한 값', cleanEntry({ done: '<b>x</b>', na: 7, doc: { a: 1 }, memo: ['x'], updatedAt: true, by: 'x'.repeat(40) }), { done: null, na: null, doc: '', memo: '', updatedAt: '', by: 'x'.repeat(12) });
+    eq('cleanEntry 글자 길이', cleanEntry({ doc: 'd'.repeat(99), memo: 'm'.repeat(999) }), { done: null, na: null, doc: 'd'.repeat(60), memo: 'm'.repeat(200), updatedAt: '', by: '' });
+    eq('cleanEntry 객체 아님', [cleanEntry('x'), cleanEntry(null), cleanEntry([1])], [null, null, null]);
+    eq('cleanLevels', cleanLevels({ '5F': { a: { done: '2026-12-03' }, b: 'x', ['k'.repeat(121)]: { done: '2026-12-03' } }, '6F': 'x', '7F': [] }), { '5F': { a: { done: '2026-12-03', na: null, doc: '', memo: '', updatedAt: '', by: '' } } });
+    eq('cleanLevels 빈 것', [cleanLevels(null), cleanLevels('x'), cleanLevels([])], [{}, {}, {}]);
+  });
+  run('logText', () => {
+    eq('logText 층 전체', logText({ key: '5F|floor|mech|floor', op: 'done', value: true }), '5F · 층 전체 · 기계 · 바닥 슬리브 → 완료');
+    eq('logText 구역 취소', logText({ key: 'B1|zone:3|fire|wall', op: 'na', value: false }), 'B1 · 3구역 · 소방 · 벽체 슬리브 → 검측 없음 취소');
+    eq('logText 소화전함 문서번호', logText({ key: 'P1F|hyd:P1-03|fire|box', op: 'doc', value: '가-1' }), 'P1F · 소화전함 P1-03 · 소방 → 문서번호 가-1');
+    eq('logText 빈 것', logText({}), ' → =undefined');
+  });
+  run('isInApp', () => {
+    eq('isInApp 카카오톡', isInApp('Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 KAKAOTALK/11.2.3 (INAPP)'), true);
+    eq('isInApp 아이폰 카카오톡', isInApp('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 11.2.3'), true);
+    eq('isInApp 네이버 앱', isInApp('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 NAVER(inapp; search; 2000; 12.9.1; 15PRO)'), true);
+    eq('isInApp 크롬', isInApp('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'), false);
+    eq('isInApp 사파리', isInApp('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), false);
+    eq('isInApp PC', isInApp('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'), false);
   });
   return { pass, fail };
 }
@@ -666,12 +733,30 @@ function getEntry(key) { return CHECKS[key] || { done: null, na: null, doc: '', 
 async function saveCheck(key, op, value) {
   if (!canEdit(key.split('|')[0])) return;   // 보기 전용인 층(외부 화면의 권한 없는 층, 대시보드의 2공구 층)
   const e = JSON.parse(JSON.stringify(getEntry(key)));
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date(), p2 = n => String(n).padStart(2, '0');
+  const today = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;   // 이 기기의 날짜(전에는 UTC 날짜라 오전 9시 전에는 하루 전으로 적혔다)
   // 검측 완료와 검측 없음은 둘 중 하나만
   if (op === 'done') { e.done = value ? today : null; if (value) e.na = null; }
   else if (op === 'na') { e.na = value ? today : null; if (value) e.done = null; }
   else e[op] = value;
   e.updatedAt = today;
+  if (SHARE) {
+    // 2공구 편집자(외부 화면): Firestore에 저장한다. 화면을 먼저 바꾸고, 저장이 실패하면 되돌리고 알린다.
+    const level = key.split('|')[0], prev = (G2.levels[level] || {})[key];
+    if (op === 'done' && value && state.docNo && !e.doc) e.doc = state.docNo;
+    if (op === 'done' && !value) e.doc = '';   // 완료를 취소하면 함께 적은 문서번호도 지운다(다시 완료할 때 새 번호를 받도록)
+    e.by = (EDIT.role && EDIT.role.label) || '2공구';   // 공개 기록에는 사람 이름·메일 대신 표시 이름만
+    const put = v => {
+      G2.levels[level] = G2.levels[level] || {};
+      if (v) G2.levels[level][key] = v; else delete G2.levels[level][key];
+      rebuildChecks(); refreshColors(); renderFloorList(); if (state.open) updateCrumb();
+    };
+    const keep = (e.done || e.na || e.doc || e.memo) ? e : null;   // 아무것도 안 남은 칸(취소한 칸)은 저장소에서 지운다
+    put(keep);
+    try { await cloudSave(key, keep, op, value); put(keep); }   // 저장하는 사이에 5분 주기 새로 읽기가 끼어들어도 방금 저장한 값이 화면에 남게 한 번 더 넣는다
+    catch (err) { put(prev); toast('저장하지 못했습니다: ' + cloudErr(err)); }
+    return;
+  }
   BASE[key] = CHECKS[key] = e;
   const withDoc = op === 'done' && value && state.docNo && !e.doc;
   if (withDoc) e.doc = state.docNo;
@@ -682,6 +767,210 @@ async function saveCheck(key, op, value) {
     } catch (err) { toast('저장 실패: ' + err.message); }
   } else localSave();
   refreshColors(); renderFloorList(); if (state.open) updateCrumb();
+}
+
+/* =====================================================================
+   2-1. 2공구 편집 — 구글 로그인(Firebase Auth)과 Firestore. 외부 화면에서만 쓴다.
+   보는 사람은 이 부분을 쓰지 않는다: Firebase 프로그램(SDK)은 "편집 로그인"을 눌렀을 때, 또는 이 브라우저에서
+   로그인한 적이 있을 때만 받는다. 권한 판단은 Firestore 규칙이 한다(share\firestore.rules).
+   문서: checks/g2 { scope, levels: { 층: { 칸: 기록 } }, updatedAt } · roles/{메일} { owner, gong, label } · logs/{자동} { key, op, value, by, at }
+   ===================================================================== */
+const FB_VER = '10.12.2';
+const G2_DEFAULT_SCOPE = ['5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', 'RF', 'P1F', 'P2F', 'P3F', 'PRF'];   // 병원동 5층~옥탑 + 주차동(사용자 확인 전 기본값, 권한 관리에서 고친다)
+let FB = null, fbLoading = null, ADMIN = null;
+function fbLoad() {
+  if (FB) return Promise.resolve(FB);
+  if (!fbLoading) {
+    const base = (CLOUD && CLOUD.sdkBase) || `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    fbLoading = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore-lite.js')]).then(([app, auth, fs]) => {
+      const a = app.initializeApp({ apiKey: CLOUD.apiKey, authDomain: CLOUD.authDomain, projectId: CLOUD.projectId, appId: CLOUD.appId });
+      FB = { auth, fs, authI: auth.getAuth(a), db: fs.getFirestore(a) };
+      auth.onAuthStateChanged(FB.authI, onAuthUser);
+      return FB;
+    }).catch(e => { fbLoading = null; throw e; });
+  }
+  return fbLoading;
+}
+const cloudErr = e => {
+  const c = (e && e.code) || '';
+  if (c.includes('permission-denied')) return '권한이 없습니다(관리자에게 문의)';
+  if (c.includes('unavailable') || c.includes('network')) return '연결을 확인해 주세요';
+  if (c.includes('not-found')) return '2공구 기록 문서가 없습니다(관리자에게 문의)';
+  return c || (e && e.message) || '알 수 없는 오류';
+};
+// 로그인 상태가 바뀔 때: 자기 권한 문서를 읽어 편집할 수 있는지 정한다
+async function onAuthUser(user) {
+  if (!user) {
+    EDIT = { user: null, email: '', role: null };
+    try { localStorage.removeItem('b3d-editor'); } catch (e) { }
+    renderEditBar(); afterCloud(); return;
+  }
+  const email = (user.email || '').toLowerCase();
+  let role = null, failed = false;
+  try { const s = await FB.fs.getDoc(FB.fs.doc(FB.db, 'roles', email)); role = s.exists() ? s.data() : null; } catch (e) { failed = true; }
+  EDIT = { user, email, role };
+  try { localStorage.setItem('b3d-editor', '1'); } catch (e) { }
+  renderEditBar(); afterCloud();
+  if (failed) toast('권한을 확인하지 못했습니다. 잠시 뒤 새로 고쳐 주세요.');
+  else if (!canEditG2()) sheetNoRole();   // 권한 문서가 없거나, 있어도 2공구 편집자·소유자가 아닐 때
+  else if (role.owner === true && !G2.ok) toast('2공구 기록 문서가 없습니다. "권한 관리"에서 만들어 주세요.');
+  else toast((role.label || '편집자') + ' 권한으로 로그인했습니다.');
+}
+// 칸 하나만 고친다(문서 전체를 덮어쓰지 않는다 — 다른 사람이 동시에 고친 칸을 지우지 않게). 그리고 변경 기록 한 줄
+// entry가 null이면 그 칸을 지운다.
+async function cloudSave(key, entry, op, value) {
+  const fb = await fbLoad(), f = fb.fs, level = key.split('|')[0];
+  await f.updateDoc(f.doc(fb.db, 'checks', 'g2'), new f.FieldPath('levels', level, key), entry || f.deleteField(), 'updatedAt', f.serverTimestamp());
+  f.addDoc(f.collection(fb.db, 'logs'), { key, op, value: value === undefined ? null : value, by: EDIT.email, at: f.serverTimestamp() }).catch(() => { });
+}
+// 앱 안 브라우저(카카오톡 등)에서는 구글이 로그인을 막는다
+const isInApp = ua => /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua || '');
+const inAppBrowser = () => isInApp(navigator.userAgent);
+const el = id => document.getElementById(id);
+function sheet(html) { el('sheetBody').innerHTML = html; el('sheet').classList.add('show'); document.body.classList.remove('nav-open'); }   // 휴대폰: 창을 띄울 때 메뉴 판은 접는다
+function hideSheet() { el('sheet').classList.remove('show'); }
+function renderEditBar() {
+  const b = el('editBar'); if (!b) return;
+  if (!SHARE || !G2.on) { b.innerHTML = ''; return; }
+  b.innerHTML = !EDIT.user
+    ? '<button type="button" class="btn" data-eb="login">편집 로그인</button>'
+    : `<span class="who">${esc(canEditG2() ? (EDIT.role.owner === true ? '소유자' : (EDIT.role.label || '편집자')) + ' · 편집 중' : '권한 없음')}</span>` +
+      (EDIT.role && EDIT.role.owner === true ? '<button type="button" class="btn" data-eb="admin">권한 관리</button>' : '') +
+      '<button type="button" class="btn" data-eb="logout">로그아웃</button>';
+}
+function sheetLogin() {
+  if (inAppBrowser()) {
+    sheet('<h2>다른 브라우저에서 열어 주세요</h2><div class="sub">카카오톡 같은 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다. 주소를 복사해 크롬이나 사파리에서 열어 주세요. 보기만 할 때는 로그인이 필요 없습니다.</div>' +
+      '<div class="acts"><button type="button" class="btn" data-sh="copyurl">주소 복사</button><button type="button" class="btn" data-sh="close">닫기</button></div>');
+    return;
+  }
+  sheet('<h2>편집 로그인</h2><div class="sub">권한을 받은 구글 계정으로 로그인하면 2공구 층의 검측을 직접 올릴 수 있습니다. 보기만 할 때는 로그인이 필요 없습니다.</div>' +
+    '<div class="acts"><button type="button" class="btn" id="gLogin" data-sh="google" disabled>준비 중…</button><button type="button" class="btn" data-sh="close">닫기</button></div>');
+  // 로그인 창은 단추를 누른 바로 그 순간에 열어야 브라우저가 막지 않는다 → SDK를 먼저 받아 두고 단추를 켠다
+  fbLoad().then(() => { const g = el('gLogin'); if (g) { g.disabled = false; g.textContent = '구글 계정으로 로그인'; } })
+    .catch(() => { const g = el('gLogin'); if (g) g.textContent = '로그인 기능을 불러오지 못했습니다'; });
+}
+function sheetNoRole() {
+  sheet('<h2>권한이 없습니다</h2><div class="sub">이 구글 계정에는 편집 권한이 없습니다. 아래 메일 주소를 관리자에게 알려 권한을 요청해 주세요. 권한을 받은 뒤 새로 고치면 됩니다.</div>' +
+    `<div class="mono">${esc(EDIT.email)}</div>` +
+    '<div class="acts"><button type="button" class="btn" data-sh="copymail">메일 주소 복사</button><button type="button" class="btn" data-eb="logout">로그아웃</button><button type="button" class="btn" data-sh="close">닫기</button></div>');
+}
+function copyText(t) {
+  const done = () => toast('복사했습니다.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => window.prompt('아래를 복사해 주세요', t));
+  else window.prompt('아래를 복사해 주세요', t);
+}
+/* ---------- 권한 관리(소유자) ---------- */
+// 변경 기록 한 줄을 읽기 쉬운 말로: "5F|floor|mech|floor", done, true → "5F · 층 전체 · 기계 · 바닥 슬리브 → 완료"
+function logText(g) {
+  const p = String((g && g.key) || '').split('|'), u = p[1] || '', id = u.split(':').slice(1).join(':');
+  const kind = { zone: id + '구역', stair: '계단실 ' + id, hyd: '소화전함 ' + id, op: '기계 오프닝 ' + id, fop: '소방 오프닝 ' + id }[u.split(':')[0]];
+  const unit = u === 'floor' ? '층 전체' : (kind || u);
+  const disc = (DISCS.find(d => d[0] === p[2]) || [])[1] || '', work = (WORKS.find(w => w[0] === p[3]) || [])[1] || '';
+  const v = g && g.value, op = (g && g.op) || '';
+  const act = op === 'done' ? (v ? '완료' : '완료 취소') : op === 'na' ? (v ? '검측 없음' : '검측 없음 취소') : op === 'doc' ? '문서번호 ' + (v || '지움') : op + '=' + String(v);
+  return [p[0], unit, disc, work].filter(Boolean).join(' · ') + ' → ' + act;
+}
+async function adminOpen() {
+  sheet('<h2>권한 관리</h2><div class="sub">불러오는 중…</div>');
+  try {
+    const fb = await fbLoad(), f = fb.fs;
+    const [rs, cs] = await Promise.all([f.getDocs(f.collection(fb.db, 'roles')), f.getDoc(f.doc(fb.db, 'checks', 'g2'))]);
+    ADMIN = { roles: rs.docs.map(d => Object.assign({ id: d.id }, d.data())), hasDoc: cs.exists(), scope: cs.exists() ? (cs.data().scope || []).slice() : G2_DEFAULT_SCOPE.slice(), logs: null };
+    adminRender();
+  } catch (e) { sheet('<h2>권한 관리</h2><div class="later">불러오지 못했습니다: ' + esc(cloudErr(e)) + '</div><div class="acts"><button type="button" class="btn" data-sh="close">닫기</button></div>'); }
+}
+function adminRender() {
+  const a = ADMIN, tm = t => { const d = t && t.toDate ? t.toDate() : null; return d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '-'; };
+  let h = '<h2>권한 관리</h2><div class="sub">소유자만 보는 화면입니다. 여기의 메일 주소는 공개 화면에 나오지 않습니다.</div>';
+  if (!a.hasDoc) h += '<div class="later" style="margin-top:0">2공구 기록 문서가 아직 없습니다. 아래 범위를 확인하고 만들어 주세요.</div>';
+  h += '<div class="sec">편집자</div>' + a.roles.map(r => `<div class="arow"><span class="mono">${esc(r.id)}</span><span class="chip">${r.owner === true ? '소유자' : esc(r.label || r.gong || '')}</span>${r.owner === true ? '' : `<button type="button" class="btn" data-ad="del" data-id="${esc(r.id)}">삭제</button>`}</div>`).join('');
+  h += '<div class="arow"><input id="adMail" type="email" placeholder="추가할 구글 메일 주소" autocomplete="off"><input id="adLabel" value="2공구" maxlength="12" title="공개 화면에 보이는 표시 이름" style="flex:0 0 76px"><button type="button" class="btn" data-ad="add">추가</button></div>';
+  h += '<div class="sec">2공구 범위(층) — 누르면 넣고 뺍니다</div><div>' + ALL_LEVELS.map(l => `<button type="button" class="chip pill${a.scope.includes(l.id) ? ' on' : ''}" data-ad="lv" data-id="${l.id}">${l.id}</button>`).join('') + '</div>';
+  if (a.warn) h += `<div class="later">${esc(a.warn)}</div>`;
+  h += `<div class="acts"><button type="button" class="btn" data-ad="scope">${a.warn ? '그래도 저장' : a.hasDoc ? '범위 저장' : '2공구 기록 문서 만들기'}</button></div>`;
+  h += '<div class="sec">최근 변경 기록</div>' + (a.logs
+    ? (a.logs.length ? a.logs.map(g => `<div class="arow log"><span>${esc(tm(g.at))}</span><span class="mono">${esc(g.by || '')}</span><span>${esc(logText(g))}</span></div>`).join('') : '<div class="later" style="margin-top:0">기록이 없습니다.</div>')
+    : '<div class="acts" style="margin-top:0"><button type="button" class="btn" data-ad="logs">불러오기</button></div>');
+  h += '<div class="acts"><button type="button" class="btn" data-sh="close">닫기</button></div>';
+  sheet(h);
+}
+async function adminAct(b) {
+  const fb = await fbLoad(), f = fb.fs, a = ADMIN, act = b.dataset.ad, id = b.dataset.id;
+  try {
+    if (act === 'lv') {
+      const i = a.scope.indexOf(id); if (i >= 0) a.scope.splice(i, 1); else a.scope.push(id);
+      if (a.warn) { a.warn = ''; a.sure = ''; adminRender(); } else b.classList.toggle('on', i < 0);
+      return;
+    }
+    if (act === 'add') {
+      const mail = (el('adMail').value || '').trim().toLowerCase(), label = (el('adLabel').value || '').trim() || '2공구';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { toast('메일 주소를 확인해 주세요.'); return; }
+      if (a.roles.some(r => r.id === mail)) { toast('이미 있는 메일 주소입니다.'); return; }
+      await f.setDoc(f.doc(fb.db, 'roles', mail), { gong: 'g2', label });
+      a.roles.push({ id: mail, gong: 'g2', label }); toast('편집자를 추가했습니다.'); adminRender(); return;
+    }
+    if (act === 'del') {
+      // 두 번 눌러야 지운다(브라우저 확인 창은 앱 안 브라우저에서 안 뜨는 일이 있다)
+      if (b.dataset.sure !== '1') {
+        b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 삭제';
+        setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '삭제'; } }, 4000);
+        return;
+      }
+      await f.deleteDoc(f.doc(fb.db, 'roles', id));
+      a.roles = a.roles.filter(r => r.id !== id); toast('권한을 거뒀습니다.'); adminRender(); return;
+    }
+    if (act === 'scope') {
+      const scope = ALL_LEVELS.map(l => l.id).filter(x => a.scope.includes(x));   // 층 순서대로
+      // 1공구 기록이 있는 층을 2공구로 넘기면 그 층의 1공구 기록이 화면에서 가려진다 → 한 번 더 눌러야 저장
+      const hide = scope.filter(lv => Object.keys(BASE).some(k => k.startsWith(lv + '|'))), sig = scope.join(',');
+      if (hide.length && a.sure !== sig) {
+        a.sure = sig; a.warn = `${hide.join(', ')} 층에는 1공구 기록이 있습니다. 2공구로 넘기면 그 층의 1공구 기록이 화면에서 가려집니다. 맞으면 한 번 더 눌러 주세요.`;
+        adminRender(); return;
+      }
+      if (a.hasDoc) await f.updateDoc(f.doc(fb.db, 'checks', 'g2'), { scope });
+      else await f.setDoc(f.doc(fb.db, 'checks', 'g2'), { scope, levels: {}, updatedAt: f.serverTimestamp() });
+      a.hasDoc = true; a.scope = scope; a.warn = ''; a.sure = ''; toast('2공구 범위를 저장했습니다.');
+      await loadCloud(); afterCloud(); adminRender(); return;
+    }
+    if (act === 'logs') {
+      const q = await f.getDocs(f.query(f.collection(fb.db, 'logs'), f.orderBy('at', 'desc'), f.limit(50)));
+      a.logs = q.docs.map(d => d.data()); adminRender(); return;
+    }
+  } catch (e) { toast('하지 못했습니다: ' + cloudErr(e)); }
+}
+// 단추 연결(화면이 그려진 뒤 한 번)
+function initEditUi() {
+  if (!SHARE) return;
+  const onEb = ev => {
+    const b = ev.target.closest('[data-eb]'); if (!b) return;
+    const k = b.dataset.eb;
+    if (k === 'login') sheetLogin();
+    else if (k === 'admin') adminOpen();
+    else if (k === 'logout') { hideSheet(); fbLoad().then(fb => fb.auth.signOut(fb.authI)).catch(() => { }); }
+  };
+  el('editBar').addEventListener('click', onEb);
+  el('sheet').addEventListener('click', ev => {
+    if (ev.target === el('sheet')) { hideSheet(); return; }   // 바깥(어두운 곳)을 누르면 닫는다
+    onEb(ev);
+    const s = ev.target.closest('[data-sh]');
+    if (s) {
+      const k = s.dataset.sh;
+      if (k === 'close') hideSheet();
+      else if (k === 'copyurl') copyText(location.href.split('?')[0]);
+      else if (k === 'copymail') copyText(EDIT.email);
+      else if (k === 'google' && FB) {
+        // 누른 바로 그 순간에 로그인 창을 연다
+        FB.auth.signInWithPopup(FB.authI, new FB.auth.GoogleAuthProvider()).then(() => hideSheet())
+          .catch(e => { const c = (e && e.code) || ''; if (!c.includes('popup-closed') && !c.includes('cancelled-popup')) toast('로그인하지 못했습니다: ' + (c || e.message)); });
+      }
+      return;
+    }
+    const a = ev.target.closest('[data-ad]'); if (a && ADMIN) adminAct(a);
+  });
+  // 이 브라우저에서 로그인한 적이 있으면 로그인 상태를 되살린다(그때만 SDK를 미리 받는다)
+  let was = false; try { was = localStorage.getItem('b3d-editor') === '1'; } catch (e) { }
+  if (was && CLOUD && CLOUD.projectId) fbLoad().catch(() => { });
 }
 
 /* =====================================================================
@@ -1712,7 +2001,8 @@ function decorateShare(sel) {
 // 머리줄: 제목과 마지막 갱신 시각만(전체 진행률은 사용자 2026-12-01 지시로 뺌).
 function renderShareBar() {
   if (!SHARE) return;
-  const dt = SHARE_META && SHARE_META.updatedAt ? new Date(SHARE_META.updatedAt) : null;
+  // 1공구 기록을 올린 시각과 2공구 기록이 바뀐 시각 중 나중 것
+  const dt = [SHARE_META && SHARE_META.updatedAt, G2.ok && G2.updatedAt].filter(Boolean).map(t => new Date(t)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0] || null;
   const p2 = n => String(n).padStart(2, '0');
   const when = dt && !isNaN(dt) ? `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}` : '-';
   $('sharebar').innerHTML = `<b>배곧서울대병원 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>` +   // '1공구'는 뺌(사용자 2026-12-01: 나중에 2공구도 함께 올릴 수 있게)
@@ -2010,6 +2300,7 @@ function animate() {
   refreshColors(); renderFloorList(); renderLegend(); updateCrumb(); buildLabels(); renderShareBar();
   if (SHARE && !(PLANS && PLANS.floors)) $('planBtn').style.display = 'none';   // 평면도를 내보내지 않은 공유 화면
   if (!HAS_SERVER && !SHARE) toast('대시보드 밖에서 열려 체크는 이 브라우저에만 저장됩니다.');
+  initEditUi(); renderEditBar();
   if (new URLSearchParams(location.search).get('selftest') === '1') window.__b3dSelfTest = selfTest();
   const q = new URLSearchParams(location.search).get('floor');
   if (q && levelGroups[q]) openLevel(q);

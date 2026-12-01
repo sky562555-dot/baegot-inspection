@@ -1356,5 +1356,10 @@
                                    }
                                ]
                  },
-    "cloud":  null
+    "cloud":  {
+                  "projectId":  "baegot-inspection",
+                  "apiKey":  "AIzaSyCcvOJqn4ZQd-GvANF0TktMbosYgY4up2o",
+                  "authDomain":  "baegot-inspection.firebaseapp.com",
+                  "appId":  "1:430032224496:web:8bbd0e340d3e6da9c90235"
+              }
 }
