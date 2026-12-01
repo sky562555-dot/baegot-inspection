@@ -442,15 +442,18 @@ const fmtEl = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleSt
    좌표는 주차동 격자 번호(ga = A1~A10 동서, gb = B1~B16 남북)이고 PK(ga, gb)가 3D 위치로 바꾼다.
    격자 간격은 구조 기둥 배치에서 읽었고, 외곽은 격자에서 300 밖(평면도 외벽선)이다. ㄱ자 평면(북서쪽 A1~A2 × B8~B16이 빠짐).
    연결통로는 3층에서 병원동 2층(EL+6,000)으로 간다(A8~A10은 연결통로 기둥열).
-   실 범위는 평면도의 실 이름·블록 위치로 잡은 개략이고, 계단·AV 옥탑 높이(3.15m)는 AV 상부 T/SLAB +12,750에 맞춘 가정이다.
-   배치도의 B1~B16 치수(114,600)는 구조 기둥 간격 합(116,100)과 다르다 — 외곽 길이(116,700)와 맞는 구조 값을 썼다.
+   실 범위는 평면도의 실 이름·블록 위치로 잡은 개략이다.
+   높이·외관은 「A132 주차동 입면도」(X-ELE(주차동), 2026-11-09): 외벽 틀 상단 +12,750(옥상 위 PV), 승강기 옥탑 +15,200(+난간 600).
+   배치도의 B1~B16 치수(114,600)는 입면도·구조 기둥 간격 합(116,100)과 다르다 — 입면도 값을 썼다.
+   사용자가 보낸 채색 입면도(2026-12-01)는 옥탑이 +14,000으로 적혀 있어 CAD(+15,200)와 다르다(미확인, CAD 값 사용).
    ===================================================================== */
 const PAX = [[1, 25.1], [2, 33.7], [3, 38.9], [4, 46.5], [5, 56.1], [6, 63.7], [7, 69.9], [8, 71.95], [9, 86.95], [10, 101.95]];   // 주차동 평면 좌표(m)
 const PBY = [[1, 28.9], [2, 33.7], [3, 42.8], [4, 51.1], [5, 57.0], [6, 65.4], [7, 73.8], [8, 82.2], [9, 90.6], [10, 99.0], [11, 107.4], [12, 115.8], [13, 124.2], [14, 132.6], [15, 140.2], [16, 145.0]];
 // 배치도: 주차동 평면 좌표 + (21.605, 37.395) = 배치도 좌표(m). 병원동 X0 = 126.01 · Y0 = 50.9, X0~X13 = 110.1m.
 // 이 3D는 병원동 격자를 실제보다 0.8% 작게 잡고 있어(X0~X13 109.2m) 주차동도 같은 비율(PKS)로 놓는다.
 const PKS = (P(13, 0)[0] - P(0, 0)[0]) / 110.1;
-const PK = (ga, gb) => [P(0, 0)[0] + (gpt(ga, PAX) + 21.605 - 126.01) * PKS, P(0, 0)[1] - (gpt(gb, PBY) + 37.395 - 50.9) * PKS];
+const PKM = (xm, ym) => [P(0, 0)[0] + (xm + 21.605 - 126.01) * PKS, P(0, 0)[1] - (ym + 37.395 - 50.9) * PKS];   // 주차동 평면 좌표(m) → 3D
+const PK = (ga, gb) => PKM(gpt(ga, PAX), gpt(gb, PBY));
 
 // 사각형은 병원동과 같이 [서 ga, 남 gb, 동 ga, 북 gb]
 const PSHELL = [[0.965, 0.9375, 7.146, 8.036], [1.965, 8.036, 7.146, 16.0625]];   // 남쪽 A1~A7 × B1~B8, 북쪽 A2~A7 × B8~B16
@@ -459,6 +462,19 @@ const pkDepts = (p, cars, more) => [{ id: p + '-park', name: `주차장 (${cars}
 const pkRamp = (p, r) => ({ id: p + '-ramp', name: '주차경사로#2', cat: 'pub', r: [r], rooms: [] });
 const pkWc = (p, rooms) => ({ id: p + '-wc', name: '화장실·PS', cat: 'mep', r: [PWC], rooms });
 const pkAv = p => ({ id: p + '-av', name: 'AV', cat: 'mep', r: [PAV], rooms: [] });
+// 연결통로(3층 → 병원동 2층) — 입면도 배면도(북서측)와 블록 '연결통로 단면(주차장측)' 기준(사용자 그림 2026-12-01과 같은 모습).
+// 아래 띠(바닥·난간, EL+5,000~+7,600) · 위 띠(지붕, +9,000~+10,150) · 그 사이 샛기둥 · 땅에서 올라오는 기둥(A8·A9·A10, 두 줄 3m 간격).
+// 덩어리는 주차동 평면 좌표(m) 사각형 m = [서, 남, 동, 북], 높이는 3층 바닥(EL+6,400) 기준 y0. 트러스 사재는 그리지 않았다.
+function pkBridge() {
+  const X0 = 70.2, X1 = 104.4, Y0 = 78.75, Y1 = 82.85, k = 'alu', out = [
+    { m: [X0, Y0, X1, Y1], y0: -1.4, h: 1.5, kind: k },            // 바닥과 아래 마감(+5,000~+6,500)
+    { m: [X0, Y0, X1, Y0 + 0.25], y0: 0.1, h: 1.1, kind: k },      // 난간벽(남)
+    { m: [X0, Y1 - 0.25, X1, Y1], y0: 0.1, h: 1.1, kind: k },      // 난간벽(북)
+    { m: [X0, Y0, X1, Y1], y0: 2.6, h: 1.15, kind: k } ];          // 지붕 띠(+9,000~+10,150)
+  [71.95, 79.45, 86.95, 94.45, 101.95].forEach(x => [Y0 + 0.15, Y1 - 0.15].forEach(y => out.push({ m: [x - 0.15, y - 0.15, x + 0.15, y + 0.15], y0: 1.2, h: 1.4, kind: k })));   // 샛기둥
+  [71.95, 86.95, 101.95].forEach(x => [79.3, 82.3].forEach(y => out.push({ m: [x - 0.3, y - 0.3, x + 0.3, y + 0.3], y0: -6.4, h: 5.0, kind: k })));   // 기둥 A8·A9·A10
+  return out;
+}
 const PLEVELS = [
   { id: 'P1F', name: '주차동 1층', area: '4,635.83㎡', use: '주차장 133대 · 주차관리사무실·경비실 · 주차경사로#2', depts: pkDepts('p1', 133, [
     pkRamp('p1', [1.07, 3.0, 1.93, 5.19]),
@@ -469,12 +485,14 @@ const PLEVELS = [
   { id: 'P2F', name: '주차동 2층', area: '4,635.83㎡', use: '주차장 138대 · 주차경사로#2', depts: pkDepts('p2', 138, [
     pkRamp('p2', [1.07, 3.0, 1.93, 6.88]), pkWc('p2', ['화장실(남)', '화장실(여)', 'PS']), pkAv('p2') ]) },
   { id: 'P3F', name: '주차동 3층', area: '4,756.18㎡', use: '주차장 133대 · 연결통로(병원동 2층) · 주차경사로#2',
-    tops: [{ r: PBRIDGE, h: 4.1, y0: -0.4 }],   // 연결통로: 바닥 EL+6,400 → +6,000, 지붕 EL+10,150
+    tops: pkBridge(),
     depts: pkDepts('p3', 133, [
     pkRamp('p3', [1.07, 3.0, 1.93, 6.88]), pkWc('p3', ['화장실(남)', '화장실(여)', '장애인 화장실', 'PS']), pkAv('p3'),
     { id: 'p3-bridge', name: '연결통로(병원동 2층)', cat: 'pub', r: [PBRIDGE], rooms: [] } ]) },
-  { id: 'PRF', name: '주차동 옥상', area: null, use: '옥상 주차장 151대 · 계단·승강기 옥탑', roof: true, h: 1.2, coreH: 3.2, elTag: 'SL',
-    tops: [{ r: [6.15, 0.9375, 7.146, 1.85], h: 3.15 }, { r: [6.15, 15.15, 7.146, 16.0625], h: 3.15 }, { r: [5.9, 7.3, 7.146, 8.036], h: 5.6 }, { r: PAV, h: 3.15 }],   // 계단 #1·#2, 승강기(옥탑 +15,200), AV
+  // 옥상: 입면도(X-ELE)에서 외벽 틀이 옥상 바닥 위 +12,750까지 올라가고 그 위를 PV(태양광)가 덮는다(평면 블록 'PV_주차동 상부').
+  // 승강기 옥탑만 그 위로 나온다(PHROOF SL +15,200, 난간 포함 +15,800).
+  { id: 'PRF', name: '주차동 옥상', area: null, use: '옥상 주차장 151대 · 상부 PV(태양광) · 승강기 옥탑', roof: true, h: 3.15, pvTop: true, elTag: 'SL',
+    tops: [{ r: [5.9, 7.3, 7.146, 8.036], h: 6.2, kind: 'alu' }],   // 승강기 옥탑(알루미늄 복합패널)
     depts: pkDepts('pr', 151, [ pkRamp('pr', [1.07, 3.42, 1.93, 6.88]), pkAv('pr') ]) }
 ];
 const PFFL = { P1F: 0, P2F: 3200, P3F: 6400, PRF: 9600 };
@@ -676,13 +694,22 @@ function facadeTex(kind) {
     g.fillStyle = gr; g.fillRect(0, 70, 256, 120);
     g.fillStyle = '#8d959e'; for (let x = 0; x < 256; x += 16) g.fillRect(x, 70, 3, 120);
     g.fillStyle = '#9aa1a9'; g.fillRect(0, 66, 256, 4); g.fillRect(0, 190, 256, 4);
+  } else if (kind === 'alu') {
+    // 알루미늄쉬트(연결통로): 밝은 판 + 세로 줄눈
+    g.fillStyle = '#c9ced4'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#a3a9b0'; g.fillRect(0, 0, 4, 256); g.fillRect(0, 0, 256, 3); g.fillRect(0, 253, 256, 3);
+  } else if (kind === 'pv') {
+    // 태양광 판(주차동 옥상 위): 짙은 남색 판 + 가는 격자
+    g.fillStyle = '#1b2740'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = '#3d5078'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
+    g.strokeStyle = '#8fa0bd'; g.lineWidth = 6; g.strokeRect(0, 0, 256, 256);
   } else {
     g.fillStyle = '#5a5d63'; g.fillRect(0, 0, 256, 256);
     g.fillStyle = '#4a4d52'; for (let y = 0; y < 256; y += 32) g.fillRect(0, y, 256, 2);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }
-const TEX = { podium: facadeTex('podium'), tower: facadeTex('tower'), base: facadeTex('base'), park: facadeTex('park') };
+const TEX = { podium: facadeTex('podium'), tower: facadeTex('tower'), base: facadeTex('base'), park: facadeTex('park'), alu: facadeTex('alu'), pv: facadeTex('pv') };
 
 /* =====================================================================
    4. 층 만들기
@@ -692,12 +719,18 @@ const pickables = [];
 const labelsEl = document.getElementById('labels');
 let labelItems = [];
 
+// lv.tops 한 덩어리의 평면 자리: r(격자 사각형) 또는 m(주차동 평면 좌표 m 사각형 [서, 남, 동, 북])
+function topBox(t, lv) {
+  if (!t.m) return rectToBox(t.r, lv);
+  const [x1, z1] = PKM(t.m[0], t.m[1]), [x2, z2] = PKM(t.m[2], t.m[3]);
+  return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: Math.abs(x2 - x1), d: Math.abs(z2 - z1) };
+}
 // lv를 주면 그 층 건물의 격자(주차동은 lv.P = PK)로 바꾼다. 없으면 병원동 격자
 function rectToBox(r, lv) { const Pf = (lv && lv.P) || P, [x1, z1] = Pf(r[0], r[1]), [x2, z2] = Pf(r[2], r[3]); return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: Math.abs(x2 - x1), d: Math.abs(z2 - z1) }; }
 
 function facadeMaterials(kind, w, h, d) {
-  const tex = kind === 'tower' ? TEX.tower : kind === 'base' ? TEX.base : kind === 'park' ? TEX.park : TEX.podium;
-  const tile = kind === 'tower' ? 8.4 : 8;
+  const tex = kind === 'tower' ? TEX.tower : kind === 'base' ? TEX.base : kind === 'park' ? TEX.park : kind === 'alu' ? TEX.alu : TEX.podium;
+  const tile = kind === 'tower' ? 8.4 : kind === 'alu' ? 1.2 : 8;
   const mk = (len) => {
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(len / tile)), 1);
     return new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, metalness: 0.15, transparent: true, opacity: 1 });
@@ -710,10 +743,13 @@ function buildLevel(lv) {
   const group = new THREE.Group(); group.position.y = lv.y; scene.add(group);
   const entry = { group, shells: [], depts: [], zones: [], lv, lift: 0, liftTarget: 0, fade: 1, fadeTarget: 1 };
   const kind = lv.kind || (lv.tower ? 'tower' : (lv.id === 'PIT' || lv.id === 'B1' || lv.id === 'RF') ? 'base' : 'podium');
-  // 외벽 박스. lv.tops는 그 층에 얹는 덩어리(주차동 옥탑·연결통로): { r, h, y0 } — 외벽과 똑같이 다룬다
-  const addShell = (r, h, y0) => {
-    const b = rectToBox(r, lv);
-    const mats = facadeMaterials(kind, b.w, h, b.d);
+  // 외벽 박스. lv.tops는 그 층에 얹는 덩어리(주차동 승강기 옥탑·연결통로): { r 또는 m, h, y0, kind } — 외벽과 똑같이 다룬다
+  const addShell = (b, h, y0, o) => {
+    const mats = facadeMaterials((o && o.kind) || kind, b.w, h, b.d);
+    if (o && o.pv) {   // 윗면을 태양광 판으로(주차동 옥상)
+      const t = TEX.pv.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(b.w / 6)), Math.max(1, Math.round(b.d / 6)));
+      mats[2] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.35, metalness: 0.3, transparent: true, opacity: 1 });
+    }
     const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, h, b.d), mats);
     m.position.set(b.x, y0 + h / 2, b.z); m.castShadow = true; m.receiveShadow = true;
     m.userData = { type: 'level', level: lv.id };
@@ -721,8 +757,8 @@ function buildLevel(lv) {
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
     edges.position.copy(m.position); group.add(edges); m.userData.edges = edges;
   };
-  lv.shell.forEach(r => addShell(r, lv.h - 0.05, 0));
-  (lv.tops || []).forEach(t => addShell(t.r, t.h, t.y0 || 0));
+  lv.shell.forEach(r => addShell(rectToBox(r, lv), lv.h - 0.05, 0, { pv: lv.pvTop }));
+  (lv.tops || []).forEach(t => addShell(topBox(t, lv), t.h, t.y0 || 0, t));
   // 바닥 슬래브(열렸을 때 보임)
   const slabs = [];
   lv.shell.forEach(r => {
@@ -1195,8 +1231,7 @@ function homeView() {
   if (!scenePts) {
     // 땅 위 층들의 외벽 모서리
     scenePts = [];
-    ALL_LEVELS.forEach(lv => { if (lv.y < 0) return; lv.shell.map(r => [r, lv.h, 0]).concat((lv.tops || []).map(t => [t.r, t.h, t.y0 || 0])).forEach(([r, hh, y0]) => {
-      const b = rectToBox(r, lv);
+    ALL_LEVELS.forEach(lv => { if (lv.y < 0) return; lv.shell.map(r => [rectToBox(r, lv), lv.h, 0]).concat((lv.tops || []).map(t => [topBox(t, lv), t.h, t.y0 || 0])).forEach(([b, hh, y0]) => {
       [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => scenePts.push(new THREE.Vector3(b.x + sx * b.w / 2, lv.y + y0 + t * hh, b.z + sz * b.d / 2)))));
     }); });
   }
@@ -1239,6 +1274,9 @@ function buildLabels() {
     // 건물 이름: 주차동 위에
     const pTop = PLEVELS[PLEVELS.length - 1], pb = rectToBox(PSHELL[1], pTop);
     addLabel('주차동', 'zone', () => new THREE.Vector3(pb.x, levelGroups[pTop.id].group.position.y + 5, pb.z));
+    // 연결통로(주차동 3층 → 병원동 2층) 이름: 다리 가운데 위에
+    const [bx, bz] = PKM(87.3, 80.8), p3 = levelGroups.P3F;
+    addLabel('연결통로', 'faint', () => new THREE.Vector3(bx, p3.group.position.y + 5.2, bz));
     return;
   }
   const en = levelGroups[state.open];
