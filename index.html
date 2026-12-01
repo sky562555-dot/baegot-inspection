@@ -994,7 +994,10 @@ scene.fog = new THREE.Fog(0x1a1f2a, 430, 1200);   // 두 건물을 함께 보려
 
 const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
 const HOME = { pos: new THREE.Vector3(-150, 150, 290), target: new THREE.Vector3(-55, 12, -5) };   // 남서쪽 위에서: 앞에 주차동, 뒤에 병원동이 함께 보이게(2026-12-01, 전에는 남동쪽에서 병원동만: 185·125·205 → 0·18·0)
-const HOME_TALL = { pos: new THREE.Vector3(-335, 215, 70), target: new THREE.Vector3(-45, 8, -5) };   // 세로로 긴 화면: 서쪽 위에서(실제 자리·거리는 homeView가 화면에 맞춘다)
+// 세로로 긴 화면(휴대폰): 남동쪽 위에서 병원동 남동 모서리를 본다 — 사용자가 2026-12-02 휴대폰 화면 사진으로 정해 준 방향
+// (남에서 동쪽으로 46°, 내려다보는 각 약 30°. 사진의 층 이름·주차동·연결통로 표시 7곳과 4px 안으로 맞춘 값). 전에는 서쪽 위에서: -335·215·70 → -45·8·-5.
+// 실제 자리·거리는 homeView가 화면에 맞춘다(병원동이 다 들어오게. 주차동은 왼쪽 뒤로 일부만 보인다).
+const HOME_TALL = { pos: new THREE.Vector3(225, 204, 215), target: new THREE.Vector3(33, 52, 30) };
 camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
@@ -1582,8 +1585,8 @@ function applyLayer() {
 
 let fly = null;
 // 건물 전체 보기의 카메라 자리: 병원동과 주차동이 화면의 빈 곳(왼쪽 층 목록 판·위 안내줄을 뺀 자리)에 모두 들어오도록
-// 보는 방향은 그대로 두고 거리와 좌우·앞뒤 자리만 맞춘다. 세로로 긴 화면(휴대폰)은 서쪽에서 본다(앞에 주차동, 뒤에 병원동).
-let scenePts = null;
+// 보는 방향은 그대로 두고 거리와 좌우·앞뒤 자리만 맞춘다. 세로로 긴 화면(휴대폰)은 남동쪽에서 병원동을 화면에 맞춘다(주차동은 왼쪽 뒤에 일부만).
+let scenePts = null, mainPts = null;
 // 화면에서 3D를 가리지 않는 자리(NDC): 왼쪽 층 목록 판(넓은 화면)과 위 안내줄, 아래 안내 한 줄을 뺀다
 function freeArea() {
   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), fl = document.getElementById('floors'), tp = document.getElementById('top');
@@ -1617,15 +1620,19 @@ function fitView(dir0, target0, pts, kMin) {
   return { pos: target0.clone().add(dir0), target: target0.clone() };
 }
 function homeView() {
-  const base = freeArea().aspect < 1 ? HOME_TALL : HOME;
+  const tall = freeArea().aspect < 1, base = tall ? HOME_TALL : HOME;
   if (!scenePts) {
-    // 땅 위 층들의 외벽 모서리
-    scenePts = [];
+    // 땅 위 층들의 외벽 모서리. scenePts = 두 건물 모두, mainPts = 병원동만
+    scenePts = []; mainPts = [];
     ALL_LEVELS.forEach(lv => { if (lv.y < 0) return; lv.shell.map(r => [rectToBox(r, lv), lv.h, 0]).concat((lv.tops || []).map(t => [topBox(t, lv), t.h, t.y0 || 0])).forEach(([b, hh, y0]) => {
-      [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => scenePts.push(new THREE.Vector3(b.x + sx * b.w / 2, lv.y + y0 + t * hh, b.z + sz * b.d / 2)))));
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => {
+        const p = new THREE.Vector3(b.x + sx * b.w / 2, lv.y + y0 + t * hh, b.z + sz * b.d / 2);
+        scenePts.push(p); if (lv.bldg !== 'P') mainPts.push(p);
+      })));
     }); });
   }
-  return fitView(base.pos.clone().sub(base.target), base.target, scenePts, 0.5);
+  // 넓은 화면: 두 건물이 다 들어오게. 세로로 긴 화면: 병원동이 다 들어오게(두 건물을 다 넣으면 너무 작아진다)
+  return fitView(base.pos.clone().sub(base.target), base.target, tall ? mainPts : scenePts, 0.5);
 }
 // 세로로 긴 화면(휴대폰)에서는 건물이 옆으로 잘리지 않게 카메라를 더 뒤로 뺀다. 가로 화면은 그대로.
 function portraitFit(pos, target) {
