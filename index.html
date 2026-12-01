@@ -1091,7 +1091,7 @@ function buildLabels() {
   if (state.open) {
     const en0 = levelGroups[state.open];
     if (!['hyd', 'op', 'fop'].includes(state.layer)) (en0.coreLabels || []).forEach(c => addLabel(c.text, c.cls, () => c.at.clone().add(new THREE.Vector3(0, en0.group.position.y, 0))));
-    if (['hyd', 'op', 'fop'].includes(state.layer)) gridLabels(en0);
+    if (SHARE || ['hyd', 'op', 'fop'].includes(state.layer)) gridLabels(en0);   // 외부 공유 화면은 모든 메뉴에서 X·Y 격자 번호를 보여 준다(사용자 2026-12-01)
     if (state.layer !== 'hyd' && state.layer !== 'fop') (en0.ops || []).forEach(op => { const s = opState(state.open, op.id); addLabel(op.item.tps.slice(4) + CIRC[op.item.no], 'opl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(op.mark.position.x, en0.group.position.y + 3.3, op.mark.position.z)); });
     if (state.layer === 'fop') (en0.fops || []).forEach(o => { const s = fopState(state.open, o.id); addLabel(o.id.split('-')[1], 'opl fopl' + (s === 'ok' ? ' ok' : ''), () => new THREE.Vector3(o.mark.position.x, en0.group.position.y + 3.3, o.mark.position.z)); });
     if (state.layer !== 'op' && state.layer !== 'fop') (en0.hyds || []).forEach(hd => { const s = hydState(state.open, hd.id); addLabel(hd.id.split('-')[1], 'hydl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(hd.mesh.position.x, en0.group.position.y + 2.5, hd.mesh.position.z)); });
@@ -1170,13 +1170,22 @@ function isShown(m) {
 }
 function isAboveOpen(id) { return LEVELS.findIndex(l => l.id === id) > LEVELS.findIndex(l => l.id === state.open); }
 
-let downAt = null, lastTouch = false;
+let downAt = null, lastTouch = false, emptyTap = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; lastTouch = e.pointerType === 'touch'; });
 renderer.domElement.addEventListener('pointerup', e => {
   // 손가락은 누르는 동안 조금 밀리므로 누르기로 보는 거리를 넉넉히 준다
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (e.pointerType === 'touch' ? 14 : 5) || e.button !== 0) return;
   const m = pick(e);
-  if (!m) return;
+  if (!m) {
+    // 손가락으로 건물 밖(빈 곳)을 빠르게 두 번 누르면 처음의 건물 전체 보기로 돌아간다(사용자 2026-12-01)
+    if (e.pointerType === 'touch') {
+      const now = performance.now();
+      if (emptyTap && now - emptyTap.t < 450 && Math.hypot(e.clientX - emptyTap.x, e.clientY - emptyTap.y) < 40) { emptyTap = null; closeLevel(); }
+      else emptyTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+    return;
+  }
+  emptyTap = null;
   const u = m.userData;
   if (u.type === 'level') { openLevel(u.level); return; }
   if (u.type === 'dept') { state.sel = { kind: 'dept', level: u.level, dept: u.dept, id: u.dept, mesh: m }; showDetail(state.sel); highlight(); }
