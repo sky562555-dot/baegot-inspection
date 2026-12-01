@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="api-token" content="">
+<meta name="share-mode" content="1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<title>배곧 3D 검측 준비</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a; --panel: rgba(13,13,13,.92); --raise: #171615; --raise-2: #211f1d;
+  --text: #f4efe9; --text-2: #b0a8a0; --text-3: #8d857d; --hair: #2a2725;
+  --coral: #ee8a6d; --coral-strong: #ff8f6e; --coral-dim: rgba(238,138,109,.45);
+  --mech: #6fcbff; --fire: #ff8f6e; --ok: #86e0a6; --warn: #f3c572; --prep: #9aa8ff;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.45 "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--coral-strong); outline-offset: 2px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #33302d; border-radius: 4px; }
+#stage { position: absolute; inset: 0; }
+#stage canvas { display: block; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lbl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 10px; background: rgba(10,10,10,.72); border: 1px solid rgba(255,255,255,.14);
+  color: var(--text); text-shadow: 0 1px 2px #000; }
+.lbl.zone { background: rgba(10,10,10,.55); font-size: 12px; border-color: rgba(255,255,255,.25); }
+.lbl.stair { background: rgba(40,40,44,.85); border-color: #c9ced5; font-size: 10px; }
+.lbl.ps { background: rgba(10,60,70,.85); border-color: #3fd0e0; color: #bff4fb; font-size: 10px; }
+#xrayBtn.on { border-color: #3fd0e0; color: #bff4fb; }
+.fopl { border-color: #ffa040 !important; }
+#planBtn.on { border-color: var(--safety, #f2b632); color: var(--safety, #f2b632); }
+.loc { font-size: 12px; color: var(--text); background: var(--raise); border-radius: 6px; padding: 6px 8px; margin-top: 6px; line-height: 1.5; }
+.loc b { color: var(--safety, #f2b632); }
+.onlytodo { margin-left: 8px; font-size: 11px; padding: 2px 8px; }
+.docbar { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 11px; color: var(--text-3); flex-wrap: wrap; }
+.docbar input { flex: 1 1 160px; min-width: 0; background: var(--raise); border: 1px solid var(--hair); border-radius: 6px; padding: 5px 8px; font-size: 12px; color: var(--text); }
+.pickbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.pickbar .btn { font-size: 11px; padding: 4px 8px; }
+.pickbar .btn.on { border-color: var(--safety, #f2b632); color: var(--safety, #f2b632); }
+.hgrid button.picked { outline: 2px solid var(--safety, #f2b632); outline-offset: 1px; }
+.mx button .doc { display: block; font-size: 10px; color: var(--text-2); }
+.lbl.flr { background: none; border: none; color: var(--text-2); font-weight: 700; font-size: 11px; }
+
+/* 왼쪽 층 목록 */
+#floors { position: absolute; left: 12px; top: 12px; bottom: 12px; width: 236px; display: flex; flex-direction: column; gap: 8px; }
+.card { background: var(--panel); border: 1px solid var(--hair); border-radius: 10px; }
+#brand { padding: 10px 12px; }
+#brand b { display: block; font-size: 14px; color: var(--coral-strong); }
+#brand span { font-size: 11px; color: var(--text-3); }
+#modes { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+#layerSeg { flex-wrap: wrap; } #layerSeg button { flex: 1 1 45%; }
+.seg { display: flex; background: var(--raise); border-radius: 8px; padding: 2px; }
+.seg button { flex: 1; border: 0; background: none; padding: 5px 0; border-radius: 6px; color: var(--text-2); font-size: 12px; }
+.seg button.on { background: var(--raise-2); color: var(--text); box-shadow: inset 0 0 0 1px #3a3633; }
+.seg button.on[data-mode="mech"] { color: var(--mech); }
+.seg button.on[data-mode="fire"] { color: var(--fire); }
+#flist { flex: 1; overflow: auto; padding: 4px; }
+.fl { display: grid; grid-template-columns: 44px 1fr; gap: 2px 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.fl:hover { background: var(--raise); }
+.fl.on { background: var(--raise-2); border-color: var(--coral-dim); }
+.fl .ffl { font-size: 11px; color: #9ad0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl .code { grid-row: span 3; font-weight: 700; font-size: 13px; align-self: center; color: var(--text); }
+.fl .use { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl .bars { display: flex; gap: 6px; align-items: center; font-size: 10px; color: var(--text-3); }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: #2c2926; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.bar.m i { background: var(--mech); } .bar.f i { background: var(--fire); }
+
+/* 오른쪽 상세 */
+#detail { position: absolute; right: 12px; top: 12px; bottom: 12px; width: 360px; overflow: auto; padding: 14px; display: none; }
+#detail.show { display: block; }
+#detail h2 { margin: 0 0 2px; font-size: 16px; }
+#detail .sub { color: var(--text-3); font-size: 11px; margin-bottom: 10px; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 11px; margin: 0 4px 4px 0; background: var(--raise); border: 1px solid var(--hair); color: var(--text-2); }
+.sec { font-size: 11px; color: var(--text-3); margin: 12px 0 6px; letter-spacing: .02em; }
+.disc { border: 1px solid var(--hair); border-radius: 10px; padding: 10px; margin-top: 10px; background: rgba(23,22,21,.7); }
+.disc h3 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.disc.mech h3 { color: var(--mech); } .disc.fire h3 { color: var(--fire); }
+.disc h3 small { margin-left: auto; color: var(--text-3); font-weight: 400; }
+.st { display: flex; gap: 4px; margin-bottom: 8px; }
+.st button { flex: 1; border: 1px solid var(--hair); background: var(--raise); border-radius: 6px; padding: 4px 0; font-size: 11px; color: var(--text-2); }
+.st button.on[data-v="prep"] { border-color: var(--prep); color: var(--prep); }
+.st button.on[data-v="req"] { border-color: var(--warn); color: var(--warn); }
+.st button.on[data-v="done"] { border-color: var(--ok); color: var(--ok); }
+.st button.on[data-v="none"] { border-color: #5a544f; color: var(--text); }
+.ck { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 12px; cursor: pointer; }
+.ck input { margin-top: 2px; accent-color: var(--coral-strong); }
+.ck.done span { color: var(--text-3); text-decoration: line-through; }
+.row2 { display: flex; gap: 6px; margin-top: 8px; }
+.row2 input, textarea { flex: 1; background: var(--raise); border: 1px solid var(--hair); border-radius: 6px; padding: 5px 8px; font-size: 12px; width: 100%; }
+textarea { resize: vertical; min-height: 40px; margin-top: 6px; }
+.btn { border: 1px solid var(--hair); background: var(--raise); border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--text); }
+.btn:hover { border-color: var(--coral-dim); }
+.btn.mech { color: var(--mech); } .btn.fire { color: var(--fire); }
+.reg { font-size: 12px; color: var(--text-2); padding: 6px 8px; background: var(--raise); border-radius: 6px; margin-top: 4px; }
+.reg b { color: var(--text); font-weight: 600; }
+.reg .ok { color: var(--ok); } .reg .no { color: var(--warn); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+/* 검측 여부 표(작업 × 공종) */
+.mx { width: 100%; border-collapse: separate; border-spacing: 4px; margin-top: 4px; }
+.mx th { font-size: 11px; color: var(--text-3); font-weight: 600; text-align: center; padding: 2px; }
+.mx th.w { text-align: left; color: var(--text); font-size: 12px; }
+.mx th.mech { color: var(--mech); } .mx th.fire { color: var(--fire); }
+.mx td { padding: 0; }
+.mx button { width: 100%; border: 1px solid var(--hair); background: var(--raise); color: var(--text-2); border-radius: 8px; padding: 9px 4px; font-size: 12px; line-height: 1.3; }
+.mx button.on { border-color: var(--ok); color: var(--ok); background: rgba(134,224,166,.10); font-weight: 600; }
+.mx button small { display: block; font-size: 10px; color: var(--text-3); font-weight: 400; }
+.mx button.na { border-style: dashed; color: var(--text-2); background: transparent; }
+.mx .nab { margin-top: 3px; padding: 4px; font-size: 11px; border-style: dashed; background: transparent; color: var(--text-3); }
+.mx .nab.on { border-color: var(--text-2); color: var(--text-2); }
+.pill.part { border-color: var(--prep); color: var(--prep); }
+/* 소화전함 */
+.lbl.hydl { background: rgba(120,20,16,.85); border-color: #ff6a4d; color: #ffd9d2; font-size: 10px; padding: 1px 5px; }
+.lbl.hydl.ok { background: rgba(20,80,45,.85); border-color: var(--ok); color: #d7f7e4; }
+.lbl.hydl.na { background: rgba(40,40,40,.85); border-color: #777; color: #bbb; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; margin-top: 6px; }
+.hgrid button { border: 1px solid #ff6a4d; background: rgba(255,106,77,.08); color: #ffb4a6; border-radius: 6px; padding: 6px 2px; font-size: 11px; }
+.hgrid button.ok { border-color: var(--ok); background: rgba(134,224,166,.12); color: var(--ok); }
+.hgrid button.na { border-color: #666; border-style: dashed; background: transparent; color: var(--text-3); }
+.hgrid button.cur { outline: 2px solid var(--text); }
+.lbl.opl { background: rgba(14,60,90,.88); border-color: var(--mech); color: #d4efff; font-size: 10px; padding: 1px 5px; }
+.lbl.opl.ok { background: rgba(20,80,45,.85); border-color: var(--ok); color: #d7f7e4; }
+.lbl.opl.na { background: rgba(40,40,40,.85); border-color: #777; color: #bbb; }
+.lbl.grid { background: none; border: none; color: #c9d1d9; font: 700 11px/1 var(--f-num, monospace); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.lbl.faint { background: rgba(10,10,10,.35); border-color: rgba(255,255,255,.08); color: rgba(244,239,233,.75); font-size: 10px; font-weight: 500; }
+.hgrid.op button { border-color: var(--mech); background: rgba(111,203,255,.08); color: #bfe6ff; }
+.hgrid.op button.ok { border-color: var(--ok); background: rgba(134,224,166,.12); color: var(--ok); }
+.hgrid.op button.na { border-color: #666; border-style: dashed; background: transparent; color: var(--text-3); }
+details.fl2 { border: 1px solid var(--hair); border-radius: 8px; margin-top: 6px; background: rgba(23,22,21,.7); }
+details.fl2[open] { border-color: rgba(255,143,110,.45); }
+details.fl2 summary { list-style: none; cursor: pointer; padding: 7px 9px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+details.fl2 summary::-webkit-details-marker { display: none; }
+details.fl2 summary .no { color: var(--fire); font-weight: 700; width: 18px; }
+details.fl2 summary .t { flex: 1; }
+details.fl2 summary .n { color: var(--text-3); font-size: 11px; }
+.pill { font-size: 10px; padding: 1px 7px; border-radius: 8px; border: 1px solid #3a3633; color: var(--text-3); }
+.pill.prep { border-color: var(--prep); color: var(--prep); } .pill.req { border-color: var(--warn); color: var(--warn); } .pill.done { border-color: var(--ok); color: var(--ok); }
+details.fl2 .in { padding: 0 10px 10px; }
+.ck small.std { display: block; color: var(--text-3); font-size: 10px; }
+.grp { font-size: 11px; color: var(--fire); margin: 6px 0 2px; }
+.later { font-size: 12px; color: var(--text-3); padding: 8px 10px; border: 1px dashed var(--hair); border-radius: 8px; margin-top: 10px; }
+#close { position: absolute; right: 10px; top: 10px; border: 0; background: none; color: var(--text-3); font-size: 18px; line-height: 1; }
+
+/* 위쪽 안내·범례 */
+#top { position: absolute; left: 260px; right: 384px; top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+#top > * { pointer-events: auto; }
+#crumb { padding: 6px 12px; font-size: 12px; color: var(--text-2); }
+#crumb b { color: var(--text); }
+#crumb .cffl { margin-left: 6px; padding: 1px 7px; border-radius: 6px; background: rgba(111, 203, 255, 0.12); color: #9ad0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#crumb .cffl b { color: #cfe9ff; }
+#legend { padding: 6px 10px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--text-2); }
+#legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+#back { display: none; }
+#help { position: absolute; left: 260px; bottom: 12px; font-size: 11px; color: var(--text-3); padding: 6px 10px; }
+#err { position: absolute; inset: 0; display: none; place-items: center; text-align: center; color: var(--text-2); padding: 40px; }
+#toast { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--raise-2); border: 1px solid var(--coral-dim); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: 1; }
+@media (max-width: 900px) {
+  #floors { width: 180px; } #detail { width: 300px; } #top { left: 200px; right: 320px; }
+}
+/* 외부 공유(보기 전용) 화면 — share-mode 표시가 1일 때만 body.share */
+#sharebar, #navBtn { display: none; }
+body.share #sharebar { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; padding: 6px 12px; font-size: 12px; color: var(--text-2); flex-basis: 100%; font-variant-numeric: tabular-nums; }
+body.share #sharebar b { color: var(--coral-strong); font-size: 13px; }
+body.share .mx .nab, body.share .acts [data-act="req"], body.share .pickbar, body.share .docbar input { display: none !important; }
+body.share .mx button { cursor: default; }
+@media (max-width: 720px) {
+  body.share #navBtn { display: block; position: absolute; left: 8px; top: 8px; z-index: 6; padding: 7px 12px; }
+  body.share #floors { display: none; left: 8px; top: 48px; bottom: auto; width: min(300px, calc(100vw - 16px)); max-height: calc(100dvh - 60px); z-index: 6; }
+  body.share.nav-open #floors { display: flex; }
+  body.share #flist { min-height: 120px; }
+  body.share #layerSeg { overflow-x: auto; }
+  body.share #layerSeg button { flex: none; padding: 7px 10px; white-space: nowrap; }
+  body.share #top { left: 112px; right: 8px; top: 8px; }
+  body.share #legend, body.share #help { display: none; }
+  body.share #detail { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 48dvh; border-radius: 14px 14px 0 0; }
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+<div id="floors">
+  <div id="brand" class="card"><b>배곧서울대병원 3D</b><span>지하1층·지상12층 · 실시설계설명서 층별 조닝</span></div>
+  <div id="modes" class="card">
+    <div class="seg" id="layerSeg">
+      <button data-layer="zone" class="on">구역별 검측</button><button data-layer="dept">실별 검측</button><button data-layer="op">기계 오프닝</button><button data-layer="fop">소방 오프닝</button><button data-layer="hyd">소화전함</button>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="off">색 끄기</button><button data-mode="both" class="on">기계+소방</button><button data-mode="mech">기계</button><button data-mode="fire">소방</button>
+    </div>
+    <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
+    <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
+  </div>
+  <div id="flist" class="card"></div>
+</div>
+<button id="navBtn" class="btn" type="button">☰ 층·메뉴</button>
+<div id="top">
+  <div id="sharebar" class="card"></div>
+  <div id="crumb" class="card"><b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다</div>
+  <button id="back" class="btn">전체 보기</button>
+  <div id="legend" class="card"></div>
+</div>
+<div id="detail" class="card"><button id="close" title="닫기">×</button><div id="dbody"></div></div>
+<div id="help" class="card">끌기: 회전 · 오른쪽 끌기: 이동 · 휠: 확대 · 더블클릭: 전체 보기</div>
+<div id="err"></div>
+<div id="toast"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script>
+// 모듈을 못 불러오면(인터넷 끊김) 안내한다.
+window.__b3dTimer = setTimeout(function () {
+  if (window.__b3dReady) return;
+  var e = document.getElementById('err');
+  e.style.display = 'grid';
+  e.innerHTML = '3D 엔진(three.js)을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로 고침해 주세요.';
+}, 12000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+window.__b3dReady = true;
+
+/* =====================================================================
+   1. 건물 자료 — 「A31-001~016 병원동 평면도_REV2(260811)」(실시설계 변경 기준, 사용자 제공 2026-11-21)
+   좌표는 구조 격자 번호(gx = X0~X13, gy = Y0~Y16)이다. 도면에서 실 이름 글자 위치를 격자로 바꿔
+   부서 범위를 잡았다(경계는 실 묶음 기준 개략). 격자 위치(pt)는 1층 도면(A31-003) 값,
+   1pt = 0.2288m(X1~X13 106.8m, Y0~Y16 138.2m 치수에 맞춤).
+   층 높이는 도면 NOTE의 FFL(B1 -6.0, 2F 6.0, 3F 11.0, 4F 16.0, 5F 22.0, 6F 28.0, 7~12F 4.2m 간격)에서 계산.
+   ===================================================================== */
+const GXP = [[0, 385.0], [1, 399.27], [2, 427.89], [3, 470.85], [4, 513.75], [5, 552.81], [6, 595.71], [7, 630.87], [8, 665.97], [9, 708.93], [10, 747.95], [11, 790.91], [12, 833.81], [13, 862.43]];
+const GYP = [[0, 730.07], [1, 715.73], [2, 679.31], [3, 642.89], [4, 606.47], [5, 570.05], [6, 527.09], [7, 484.19], [8, 447.77], [9, 404.81], [10, 369.71], [11, 326.75], [12, 283.79], [13, 240.89], [14, 197.93], [15, 158.93], [16, 126.41]];
+const MPP = 0.2288, PCX = 630.85, PCY = 428.2;
+function gpt(g, T) {
+  const n = T.length;
+  for (let i = 0; i < n - 1; i++) if (g >= T[i][0] && g <= T[i + 1][0]) return T[i][1] + (g - T[i][0]) * (T[i + 1][1] - T[i][1]) / (T[i + 1][0] - T[i][0]);
+  if (g < T[0][0]) return T[0][1] - (T[0][0] - g) * (T[1][1] - T[0][1]);
+  return T[n - 1][1] + (g - T[n - 1][0]) * (T[n - 1][1] - T[n - 2][1]);
+}
+// 격자 좌표 → 3D 평면(x 동쪽+, z 남쪽+, m)
+const P = (gx, gy) => [(gpt(gx, GXP) - PCX) * MPP, (gpt(gy, GYP) - PCY) * MPP];
+
+const CAT = {
+  ward:   { name: '병동부',       color: 0x8fc46a },
+  opd:    { name: '외래진료부',   color: 0x6fa8dc },
+  central:{ name: '중앙진료부',   color: 0xf0a35e },
+  supply: { name: '공급·지원부',  color: 0xe57b86 },
+  admin:  { name: '행정·관리부',  color: 0xc9a27a },
+  edu:    { name: '교육연구부',   color: 0xa58be0 },
+  amen:   { name: '편의·부대',    color: 0xe8d36a },
+  mep:    { name: '기계·전기·공조', color: 0x8c949c },
+  pub:    { name: '공용(홀·가로)', color: 0xbfc5cc }
+};
+
+const ROOMS = {
+  ward: ['1인실', '4인실', '오염세탁물수거실', '청결물보관실', '투약준비실', '환자교육실', '배선실', '물류스테이션', '면회/휴게', '당직실', '학생실습실'],
+  wardSp: ['1인실', '4인실', 'WS', '투약준비실', '오물처리실', '배선실', '의국', '학생실습실', 'XR관찰실'],
+  opd: ['진료실', '처치실', '환자대기실', '접수', '연구상담실']
+};
+
+// 사각형은 [서 gx, 남 gy, 동 gx, 북 gy]
+const B1RECT = [0, 0, 13.5, 16.2], POD = [0, 4.9, 13.5, 16.3];
+const TOWER = [[5.0, 9.0, 9.0, 15.2], [1.0, 5.85, 13.0, 9.0]];   // 북쪽 날개(X5~X9), 남쪽 판(X1~X13)
+
+const LEVELS = [
+  { id: 'PIT', name: 'PIT층', h: 1.8, area: null, use: '기초 PIT · 계단실 #1·#5', shell: [B1RECT], zrect: B1RECT, depts: [
+    // 폐우수조·기계실·전기실은 검측 조닝도(inspection-zones.json) 위치
+    { id: 'pit', name: 'PIT(1~9구역)', cat: 'mep', r: [[0, 5.4, 13.5, 16.2]], rooms: ['RO설비실', '연료전지실', '기계실', '계단실 #1', '계단실 #5'] },
+    { id: 'pit-rain', name: '폐우수조', cat: 'mep', r: [[0, 0, 4.4, 5.4]], rooms: ['폐수조', '우수조', '저류조'] },
+    { id: 'pit-mech', name: '기계실(PIT)', cat: 'mep', r: [[4.4, 0, 9.7, 5.4]], rooms: ['기계실', '소화가스실'] },
+    { id: 'pit-elec', name: '전기실(PIT)', cat: 'mep', r: [[9.7, 0, 13.5, 4.2]], rooms: ['기전실', '전기실'] } ] },
+  { id: 'B1', name: '지하1층', h: 6.0, area: '15,398.25㎡', use: '중앙공급실·급식부·약제부·방사선종양학과·직원식당·인체자원은행', shell: [B1RECT], zrect: B1RECT, depts: [
+    { id: 'b1-cafe', name: '직원식당/푸드코트', cat: 'amen', r: [[0.3, 11.8, 4.4, 15.4]], rooms: ['푸드코트', '조리실', '식기세척·소독', '배식구역', 'CASHIER'] },
+    { id: 'b1-bio', name: '인체자원은행', cat: 'edu', r: [[4.0, 11.8, 6.4, 14.4]], rooms: ['자원처리실', '자원저장실', '정보관리실', '냉동실', '탈의휴게실'] },
+    { id: 'b1-mort', name: '부검실·시체보관실', cat: 'supply', r: [[4.4, 14.4, 6.4, 15.4]], rooms: ['부검실', '시체보관실', '갱의실', '물품보관실'] },
+    { id: 'b1-fac', name: '영선·시설자재', cat: 'admin', r: [[6.4, 11.8, 8.0, 12.8]], rooms: ['영선 사무실', '목공실', '시설자재창고', '기타창고'] },
+    { id: 'b1-dock', name: '하역장·검수', cat: 'supply', r: [[6.4, 12.8, 10.0, 15.8]], rooms: ['하역장', '하역데크', '검수', '식자재 방풍실', '가운보관실', '카트보관실'] },
+    { id: 'b1-waste', name: '쓰레기처리시설', cat: 'supply', r: [[10.0, 13.8, 13.5, 16.0]], rooms: ['일반폐기물', '감염성폐기물', '방사선폐기물', '멸균분쇄장', '분리수거', '조직폐기물실'] },
+    { id: 'b1-store', name: '중앙창고·세탁물', cat: 'supply', r: [[8.0, 11.8, 13.5, 13.8]], rooms: ['접수/분류실', '비품창고', '청결세탁물실', '진료재료창고', '약품창고', '반입실', '물류팀 사무실'] },
+    { id: 'b1-food', name: '급식부', cat: 'supply', r: [[5.6, 8.2, 9.4, 11.8]], rooms: ['쌀창고', '취반실', '경관유동식', '배선실', '식이입력실', '포트세척실', '냉동실', '영양상담실'] },
+    { id: 'b1-cssd', name: '중앙공급실', cat: 'supply', r: [[9.4, 8.2, 13.5, 11.8]], rooms: ['멸균물품 불출실', 'CCDS 합포장실', '저온멸균 작업실', '멸균물품 보관실', '카트세척실', '포장작업실', '반납실'] },
+    { id: 'b1-rt', name: '방사선종양학과', cat: 'central', r: [[0.0, 8.2, 4.0, 11.8]], rooms: ['CT-Simulator', '치료실', '조종실', '진료실', '처치실', '판독실', '의국', '접수', '환자대기실'] },
+    { id: 'b1-atr', name: '아트리움·에스컬레이터', cat: 'pub', r: [[4.0, 8.2, 5.4, 11.0]], rooms: ['에스컬레이터(지하1층 연장)'] },
+    { id: 'b1-pharm', name: '약제부', cat: 'supply', r: [[0.0, 5.6, 6.0, 8.0]], rooms: ['조제공간', '산제조제실', '마약보관실', '약품원장', '조제용 물품준비실', '당직실', '사무공간'] },
+    { id: 'b1-adm', name: '의공과/관리행정', cat: 'admin', r: [[8.0, 5.4, 13.5, 8.0]], rooms: ['물류스테이션', '관리원탈의실', '장비세척실', '의료기기 수리', '사무실', '세미나실', '연료전지실'] },
+    { id: 'b1-rain', name: '폐우수조', cat: 'mep', r: [[0, 0, 4.4, 5.4]], rooms: ['폐수조', '우수조', '저류조', '물탱크실'] },
+    { id: 'b1-mech', name: '기계실', cat: 'mep', r: [[4.4, 0, 9.7, 5.4]], rooms: ['기계실', '펌프실', '소화가스실', '기전실', '팬룸'] },
+    { id: 'b1-elec', name: '전기실', cat: 'mep', r: [[9.7, 0, 13.5, 5.4]], rooms: ['전기실', '발전기실', '배터리실', '경유탱크실', '의료가스 분배실'] } ] },
+  { id: '1F', name: '지상1층', h: 6.0, area: '11,269.15㎡', use: '응급의료센터·영상의학과·핵의학과·통합검사센터·원무과', shell: [POD], zrect: POD, depts: [
+    { id: '1-conv', name: '편의시설', cat: 'amen', r: [[2.6, 12.5, 4.0, 15.6]], rooms: ['편의시설#1', '편의시설#2', 'RECEPTION AREA'] },
+    { id: '1-res', name: '연구지원/통합탈의실', cat: 'edu', r: [[0.0, 11.8, 2.6, 15.6]], rooms: ['의학연구협력센터', '임상연구윤리센터', '연구교수실', '회의실', '다목적실', '통합탈의실', '용역원 휴게실'] },
+    { id: '1-cmd', name: '통합방재센터', cat: 'admin', r: [[0.3, 10.8, 1.8, 11.8]], rooms: ['통합방재센터'] },
+    { id: '1-blood', name: '외래채혈', cat: 'opd', r: [[1.8, 10.8, 4.0, 12.5]], rooms: ['채혈실/환자대기실', '특수채혈실', '검체처리실'] },
+    { id: '1-intl', name: '국제진료센터/가정의학과', cat: 'opd', r: [[0.0, 8.2, 3.0, 10.8], [3.0, 10.0, 4.0, 10.8]], rooms: ['진료실', '처치실', '연구상담실', '신체계측', '접수', '학생실습교육실', '기도실'] },
+    { id: '1-pharm', name: '약제부(외래)', cat: 'supply', r: [[3.0, 8.2, 4.0, 10.4]], rooms: ['약제부장실', '약제 자문실', '의약정보실/약무교육실', '투약구'] },
+    { id: '1-adm', name: '의료행정(원무과)', cat: 'admin', r: [[0.0, 4.9, 4.0, 8.2]], rooms: ['접수/수납', '키오스크', '원무 팀장실', '민원', '진료협력센터', '보안요원 휴게실'] },
+    { id: '1-st', name: 'Hospital Street', cat: 'pub', r: [[4.0, 4.9, 5.2, 16.3]], rooms: ['공용 홀', '에스컬레이터'] },
+    { id: '1-lab', name: '통합검사센터', cat: 'central', r: [[5.2, 13.9, 13.5, 16.3]], rooms: ['심전도실', '기립경검사실', '근전도검사실', '뇌파검사실', '심초음파실', '폐기능검사실', '기관지내시경실', '알레르기·류마티스 검사실'] },
+    { id: '1-rad', name: '영상의학과', cat: 'central', r: [[5.2, 8.2, 10.6, 13.9]], rooms: ['일반촬영실', '투시촬영실', '흉부촬영실', '골밀도검사실', '초음파검사실', '유방촬영실', 'Angio-혈관조영실', 'MRI실', 'CT실', '판독실'] },
+    { id: '1-nm', name: '핵의학과', cat: 'central', r: [[10.6, 8.2, 13.5, 13.9]], rooms: ['PET-CT실', 'PET 주사실', 'SPECT-CT', 'SPECT 주사실', '방사성동위원소 분배실', '표적방사선치료실', '갑상선섭취율 측정실', '체외검사실'] },
+    { id: '1-er', name: '응급의료센터', cat: 'central', r: [[5.2, 4.9, 13.5, 8.2]], rooms: ['심폐소생술실', '관찰병상', '음압격리실', '응급영상진단실(CT)', 'X-Ray', '진료실', '수간호사실', '투약준비실'] } ] },
+  { id: '2F', name: '지상2층', h: 5.0, area: '10,691.95㎡', use: '외래진료부·암센터·내시경센터·통원치료센터·인공신장실·재활치료실', shell: [POD], zrect: POD, depts: [
+    { id: '2-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.6, 3.6, 16.3]], rooms: ['공조실'] },
+    { id: '2-conv', name: '편의시설', cat: 'amen', r: [[3.6, 14.6, 5.2, 16.3]], rooms: ['편의시설'] },
+    { id: '2-spine', name: '척추근골격통증센터·외래진료부', cat: 'opd', r: [[0.0, 10.6, 4.0, 14.6]], rooms: ['진료실', '특수진료실', '석고치료실', '초음파실', '다학제협진회의실', '투약조제실', '환자대기실'] },
+    { id: '2-opd1', name: '외래진료부', cat: 'opd', r: [[0.0, 7.9, 4.0, 10.6]], rooms: ['진료실', '처치실', '음압검사실', '연구상담실', '접수', '환자대기실'] },
+    { id: '2-trans', name: '외래진료부·장기이식센터', cat: 'opd', r: [[0.0, 4.9, 4.0, 7.9]], rooms: ['진료실', '코디네이터 사무공간', '장루교육/처치실', '외래반송실', '교육실', '신체계측'] },
+    { id: '2-st', name: 'Hospital Street', cat: 'pub', r: [[4.0, 4.9, 5.2, 14.6]], rooms: ['공용 홀'] },
+    { id: '2-endo', name: '내시경센터', cat: 'central', r: [[5.2, 13.6, 9.4, 16.3]], rooms: ['내시경검사실', 'ERCP·조정실', '간초음파실', '회복실', '투약준비실', '소독물품·건조실', '판독실'] },
+    { id: '2-hd', name: '인공신장실', cat: 'central', r: [[9.4, 12.9, 13.5, 16.3], [9.0, 12.9, 9.4, 13.6]], rooms: ['혈액투석실', '감염격리투석실', '정수실', '장비창고', '접수', '교육실'] },
+    { id: '2-blood', name: '외래채혈', cat: 'opd', r: [[5.2, 10.6, 7.0, 13.6]], rooms: ['채혈실', '채뇨실', '소아채혈실', '채담실', '검체'] },
+    { id: '2-carm', name: 'C-ARM실', cat: 'central', r: [[7.0, 11.6, 9.0, 13.6]], rooms: ['C-ARM실', '휴게공간'] },
+    { id: '2-chemo', name: '특수조제실', cat: 'supply', r: [[9.0, 11.6, 12.0, 12.9]], rooms: ['TPN 조제', '조제후실', '약품 준비실'] },
+    { id: '2-cancer', name: '암센터', cat: 'opd', r: [[5.2, 7.9, 9.6, 10.6], [7.0, 10.6, 9.6, 11.6]], rooms: ['다학제 진료실', '연구상담실', '진료실', '처치실', '접수'] },
+    { id: '2-day', name: '통원치료센터(일반·항암)', cat: 'central', r: [[9.6, 7.9, 13.5, 11.6]], rooms: ['항암주사실', '외래주사실', '1인실', '4인실', '5인실', '투약준비실'] },
+    { id: '2-opd2', name: '외래진료부', cat: 'opd', r: [[5.2, 4.9, 8.6, 7.9]], rooms: ['진료실', '시력검사', '레이저실', '소아발달평가실', '초음파시술실'] },
+    { id: '2-rt', name: '재활치료실', cat: 'central', r: [[8.6, 4.9, 13.5, 7.9]], rooms: ['일상생활동작훈련', '운동치료실', '언어치료실', '소아운동치료실', '소아작업치료실', '암재활-통증치료실'] } ] },
+  { id: '3F', name: '지상3층', h: 5.0, area: '10,465.27㎡', use: '외래진료부·진단검사의학과·병리과·산모신생아통합치료센터·내과계중환자실', shell: [POD], zrect: POD, depts: [
+    { id: '3-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.6, 3.6, 16.3]], rooms: ['공조실'] },
+    { id: '3-conv', name: '편의시설', cat: 'amen', r: [[3.6, 14.6, 5.2, 16.3]], rooms: ['편의시설'] },
+    { id: '3-psy', name: '정신건강의학과', cat: 'opd', r: [[0.0, 13.4, 4.0, 14.6]], rooms: ['뉴로모듈레이션', '집단치료실', '심층정신치료실', '심리검사실', '진료실'] },
+    { id: '3-fert', name: '가임력보존센터·소아청소년과', cat: 'opd', r: [[0.0, 11.0, 4.0, 13.4]], rooms: ['난자채취실', '정자채취실', '회복실', '소아청소년과 진료실', '환자대기실'] },
+    { id: '3-opd', name: '외래진료부(산부인과 등)', cat: 'opd', r: [[0.0, 8.6, 4.0, 11.0]], rooms: ['산전관리실', '초음파실', '기저귀교환실', '간호사실', '주사·처치실'] },
+    { id: '3-uro', name: '비뇨의학과·외래진료부', cat: 'opd', r: [[0.0, 4.9, 4.0, 8.6]], rooms: ['방광내시경실', '체외충격파실', '예비시술실', '진료실', '처치실'] },
+    { id: '3-st', name: 'Hospital Street', cat: 'pub', r: [[4.0, 4.9, 5.2, 14.6]], rooms: ['공용 홀'] },
+    { id: '3-path', name: '병리과', cat: 'central', r: [[5.2, 14.4, 8.8, 16.3]], rooms: ['검체은행', '육안검사실', '서류보관장', '냉장고실', '암실'] },
+    { id: '3-lab', name: '진단검사의학과', cat: 'central', r: [[8.8, 11.8, 13.5, 16.3], [5.2, 13.4, 8.8, 14.4]], rooms: ['항온배양실', '검체처리실', '핵형분석실', '특수화학검사실', '혈청·세포면역검사실', '특수혈액·결핵검사실', '진단혈액검사실', '자동화검사실', '혈액은행'] },
+    { id: '3-ent', name: '이비인후과', cat: 'opd', r: [[5.2, 11.0, 8.8, 13.4]], rooms: ['비강분무치료실', '후각/비강검사실', '인공와우/보청기실', '진료실', '접수'] },
+    { id: '3-opdc', name: '외래 공용(소아발달·도뇨교육)', cat: 'opd', r: [[5.2, 4.9, 6.4, 7.9], [5.2, 7.9, 6.0, 9.2]], rooms: ['소아발달검사실', '도뇨교육실', '사진실', '반송실', '접수/수납', '학생휴게공간', '회의실'] },
+    { id: '3-mnc', name: '산모신생아통합치료센터', cat: 'ward', r: [[6.0, 7.9, 13.5, 11.8]], rooms: ['신생아중환자실(개방병상)', '고위험산모중환자실', '분만실', '가족분만실', '진통실', '수술실', '조유실', '다학제협진실'] },
+    { id: '3-micu', name: '내과계 중환자실', cat: 'ward', r: [[6.4, 4.9, 13.5, 7.9]], rooms: ['1인실', '예비음압격리실', '음압격리실', '전담의실', '당직실', '실장실'] } ] },
+  { id: '4F', name: '지상4층', h: 6.0, area: '10,883.48㎡', use: '수술부·외과계/심혈관계 중환자실·뇌혈관센터·심혈관조영실', shell: [POD], zrect: POD, depts: [
+    { id: '4-orx', name: '수술실 확장 예비공간', cat: 'central', r: [[3.6, 13.6, 8.0, 15.0]], rooms: ['예비표준수술실 4개'] },
+    { id: '4-or', name: '수술부', cat: 'central', r: [[8.0, 8.2, 13.5, 16.3], [1.0, 15.0, 8.0, 16.3]], rooms: ['표준수술실', '대수술실', '하이브리드수술실', '소수술실', '청결홀', '마취준비실', '회복실', '인공심폐기실', '간호부장실'] },
+    { id: '4-anes', name: '마취통증의학과', cat: 'central', r: [[5.2, 10.6, 8.0, 13.6]], rooms: ['마취통증의학과 사무', '회의실', '안정실'] },
+    { id: '4-sim', name: '실습실B(수술 시뮬레이션)', cat: 'edu', r: [[0.0, 10.8, 3.6, 15.0]], rooms: ['실습실B', '린넨실', '물품'] },
+    { id: '4-neuro', name: '뇌혈관센터', cat: 'central', r: [[0.0, 8.2, 4.0, 10.8]], rooms: ['ANGIO', '예비 ANGIO', 'ANGIO 기계실', '판독실', '의사실', '조정복도'] },
+    { id: '4-angio', name: '심혈관조영실', cat: 'central', r: [[0.0, 4.9, 3.0, 8.2]], rooms: ['심혈관조영실', '조정복도', '준비실', '청결물실'] },
+    { id: '4-cicu', name: '심혈관계 중환자실', cat: 'ward', r: [[3.0, 4.9, 6.0, 8.2]], rooms: ['1인실', '당직실', '전문의실', '회의실'] },
+    { id: '4-sicu', name: '외과계 중환자실', cat: 'ward', r: [[6.0, 4.9, 13.5, 8.2]], rooms: ['1인실', '개방병상', '음압격리실', '전담의실', '당직실', '실장실'] },
+    { id: '4-hold', name: '수술 접수·보호자대기', cat: 'central', r: [[5.2, 8.2, 8.0, 10.6]], rooms: ['접수', '환자대기실', '상담실', '안정실', '투약준비실', '청결물보관실', '혈액은행', '물품보관실'] },
+    { id: '4-st', name: '홀', cat: 'pub', r: [[4.0, 8.2, 5.2, 10.6]], rooms: ['홀'] } ] },
+  { id: '5F', name: '지상5층', h: 6.0, area: '6,155.55㎡', use: '대강당·대회의실·교수실·관리/의료행정·전산실·공조실', shell: [POD], open: true, depts: [
+    { id: '5-prof', name: '교수실', cat: 'edu', r: [[5.0, 12.6, 8.2, 15.6]], rooms: ['교수실', '소회의실'] },
+    { id: '5-hall', name: '대강당', cat: 'edu', r: [[8.2, 12.6, 11.0, 15.6]], rooms: ['대강당', '대기실', '방송실'] },
+    { id: '5-conf', name: '대회의실·세미나실', cat: 'edu', r: [[8.2, 9.0, 11.0, 12.6]], rooms: ['대회의실', '중회의실', '세미나실', '교육기자재'] },
+    { id: '5-adm', name: '관리행정·의료행정', cat: 'admin', r: [[5.0, 8.6, 8.2, 12.6]], rooms: ['인사팀', '교육수련팀', '의료사회복지팀', '소회의실', '접견실', '여직원 휴게실', '문서보관실'] },
+    { id: '5-it', name: '전산실(IDC)·시설팀', cat: 'admin', r: [[1.0, 7.4, 5.0, 9.0]], rooms: ['MDF실', '주서버실', 'IDC 관제센터', '의무기록팀', '시설팀 사무실'] },
+    { id: '5-ahu', name: '공조실', cat: 'mep', r: [[1.0, 5.5, 13.5, 7.4], [11.0, 11.5, 13.5, 15.6], [9.8, 7.4, 11.0, 9.0]], rooms: ['공조실(AHU)'] },
+    { id: '5-g1', name: '옥상정원(서)', cat: 'pub', low: true, r: [[0.5, 9.2, 4.8, 15.5]], rooms: ['옥상조경'] },
+    { id: '5-g2', name: '옥상정원(동)', cat: 'pub', low: true, r: [[11.0, 7.6, 13.5, 11.3]], rooms: ['옥상조경'] } ] },
+  { id: '6F', name: '지상6층', h: 4.2, area: '4,866.88㎡', use: '관리행정·의료행정·교수실', shell: TOWER, tower: true, depts: [
+    { id: '6-prof', name: '교수실', cat: 'edu', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ['교수실', '휴게공간'] },
+    { id: '6-adm', name: '관리행정·의료행정', cat: 'admin', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ['원장실', '기획조정실장실', '진료행정팀', '대외협력실장실', '간호부장실', '감염관리실', '간호행정팀', '회의실'] },
+    { id: '6-prof2', name: '교수실', cat: 'edu', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ['교수실', '휴게실'] } ] },
+  { id: '7F', name: '지상7층', h: 4.2, area: '4,840.05㎡', use: '표준병동A(44)·B(37)·건강검진센터·의료기기센터', shell: TOWER, tower: true, depts: [
+    { id: '7-hc', name: '건강검진센터', cat: 'central', r: [[5.0, 11.6, 9.0, 15.2]], rooms: ['초음파실', '스트레스·운동부하', 'CT검사실', '골밀도검사실', '내시경실', '운동처방실', '검진자 탈의·화장실', '접수'] },
+    { id: '7-med', name: '의료기기센터', cat: 'edu', r: [[5.0, 9.0, 9.0, 11.6]], rooms: ['의료기기연구실', '사용자적합성 시험실', '제작지원실', '시험실'] },
+    { id: '7-wb', name: '표준병동B(37)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '7-wa', name: '표준병동A(44)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: '8F', name: '지상8층', h: 4.2, area: '4,840.05㎡', use: '표준병동·임상시험센터·임상연구병동·임상약국', shell: TOWER, tower: true, depts: [
+    { id: '8-ct', name: '임상시험센터/임상연구병동/임상약국', cat: 'edu', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ['연구병실', '주사실', '채혈실', '코어랩', '임상약국·모니터링실', '심폐기능실', '약동력학실', 'CRC 사무실', '센터장실'] },
+    { id: '8-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '8-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: '9F', name: '지상9층', h: 4.2, area: '4,840.05㎡', use: '표준병동·특화연구병동(56)', shell: TOWER, tower: true, depts: [
+    { id: '9-sp', name: '특화연구병동(56)', cat: 'ward', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ROOMS.wardSp },
+    { id: '9-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '9-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: '10F', name: '지상10층', h: 4.2, area: '4,840.05㎡', use: '표준병동·특화연구병동(56)', shell: TOWER, tower: true, depts: [
+    { id: '10-sp', name: '특화연구병동(56)', cat: 'ward', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ROOMS.wardSp },
+    { id: '10-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '10-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: '11F', name: '지상11층', h: 4.2, area: '4,840.05㎡', use: '표준병동·특화연구병동(56)', shell: TOWER, tower: true, depts: [
+    { id: '11-sp', name: '특화연구병동(56)', cat: 'ward', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ROOMS.wardSp },
+    { id: '11-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '11-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: '12F', name: '지상12층', h: 4.2, area: '4,840.05㎡', use: '표준병동·SUITE병동·교육연구부·공조실', shell: TOWER, tower: true, depts: [
+    { id: '12-suite', name: 'SUITE병동', cat: 'ward', r: [[5.0, 10.6, 9.0, 15.2]], rooms: ['VIP-1', 'VIP-2', '가족실', '1인실', 'WS', '환자교육·상담실'] },
+    { id: '12-ahu', name: '공조실', cat: 'mep', r: [[5.0, 9.6, 5.9, 10.6], [8.1, 9.6, 9.0, 10.6]], rooms: ['공조실'] },
+    { id: '12-edu', name: '교육연구부(간호행정교육)', cat: 'edu', r: [[5.9, 9.0, 8.1, 10.6]], rooms: ['간호행정 교육실', '실습실D', '실습실E(간호)', '동작검사실'] },
+    { id: '12-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
+    { id: '12-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
+  { id: 'RF', name: '지붕층(옥탑)', h: 3.5, area: '99.97㎡', use: '팬룸·기계실·계단실 상부', shell: [[1.4, 6.7, 3.2, 8.3], [4.8, 6.7, 8.4, 9.2], [10.6, 6.7, 12.6, 8.3], [5.8, 12.6, 7.8, 13.9]], depts: [
+    { id: 'rf-w', name: '팬룸(서)', cat: 'mep', r: [[1.4, 6.7, 3.2, 8.3]], rooms: ['팬룸', '계단실 #2 상부'] },
+    { id: 'rf-c', name: '팬룸·기계실', cat: 'mep', r: [[4.8, 6.7, 8.4, 9.2]], rooms: ['팬룸', '기계실', '계단실 #1 상부'] },
+    { id: 'rf-e', name: '팬룸(동)', cat: 'mep', r: [[10.6, 6.7, 12.6, 8.3]], rooms: ['팬룸', '계단실 #3 상부'] },
+    { id: 'rf-n', name: '승강기 기계실·계단 상부', cat: 'mep', r: [[5.8, 12.6, 7.8, 13.9]], rooms: ['ELEV#3 OH', '계단실 #5 상부'] } ] }
+];
+
+// 층별 FFL(mm) — 2026-11-30 사용자 지시: 간섭검토 프로그램 rules\default_rules.json 값(PIT~4F) +
+// 5F는 A31 평면도 NOTE, 6F~PH ROOF는 사용자 제공. 층고 = 윗층 FFL − 이 층 FFL, 3D 높이(h)도 이 값으로 맞춘다.
+const FFL = { PIT: -8850, B1: -6000, '1F': 0, '2F': 6000, '3F': 11000, '4F': 16000, '5F': 22000,
+  '6F': 28000, '7F': 32200, '8F': 36400, '9F': 40600, '10F': 44800, '11F': 49000, '12F': 53200, RF: 57400 };
+const FFL_PHROOF = 61700, FFL_NOTE = { PIT: 'PIT 기계실 FFL −9,400' };
+LEVELS.forEach((lv, i) => {
+  if (!(lv.id in FFL)) return;
+  const up = i + 1 < LEVELS.length ? FFL[LEVELS[i + 1].id] : FFL_PHROOF;
+  lv.ffl = FFL[lv.id]; lv.fflUp = up; lv.fflUpName = i + 1 < LEVELS.length ? LEVELS[i + 1].id : 'PH ROOF';
+  if (up != null) { lv.storey = up - lv.ffl; lv.h = lv.storey / 1000; }
+});
+const fmtEl = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('en-US');
+
+// 층별 바닥 높이 계산(1층 바닥 = 0)
+(function () {
+  let y = 0;
+  const i1 = LEVELS.findIndex(l => l.id === '1F');
+  for (let i = i1; i < LEVELS.length; i++) { LEVELS[i].y = y; y += LEVELS[i].h; }
+  y = 0;
+  for (let i = i1 - 1; i >= 0; i--) { y -= LEVELS[i].h; LEVELS[i].y = y; }
+})();
+
+// 검측 체크: 작업(바닥·벽체 슬리브) × 공종(기계·소방)별 검측 완료 여부만 기록한다(사용자 2026-11-25).
+// 예전 소방 체크리스트 15종(fire-checklists.json)은 화면에서 뺐다.
+const WORKS = [['floor', '바닥 슬리브'], ['wall', '벽체 슬리브']];
+const DISCS = [['mech', '기계'], ['fire', '소방']];
+const STATUS = [['none', '미검측'], ['part', '일부 처리'], ['done', '처리 끝(완료·검측 없음)']];
+const STATUS_COLOR = { none: 0x3a3633, part: 0x9aa8ff, done: 0x86e0a6 };
+
+/* =====================================================================
+   2. 저장소 — 대시보드 서버(/api/checks). 서버가 없으면 이 브라우저에만 저장.
+   ===================================================================== */
+const TOKEN = document.querySelector('meta[name="api-token"]').content;
+// 외부 공유(보기 전용): share\share-lib.ps1이 내보낼 때 share-mode 표시를 1로 바꾼다. 서버 없이 같은 폴더의 data/·plans/ 파일을 읽고, 아무것도 저장하지 않는다.
+const SHARE = (document.querySelector('meta[name="share-mode"]') || {}).content === '1';
+if (SHARE) document.body.classList.add('share');
+let SHARE_META = null;
+const shareJson = p => fetch(p + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
+const HAS_SERVER = !SHARE && location.protocol.startsWith('http') && TOKEN && TOKEN.indexOf('__') !== 0;
+let CHECKS = {}, ZONES = null, IZONES = null, HYD = null, OPS = null, FOPS = null, PLANS = null;   // FOPS: 소방 바닥 오프닝(data\fire-openings.json)   // PLANS: 바닥에 까는 층별 평면도(data\plans)   // OPS: 기계 바닥 오프닝(data\mech-openings.json)   // HYD: 소화전함 위치(data\hydrants.json)   // IZONES: 3D 검측 조닝(PIT·B1 새 구역)
+const zoneName = id => /^\d+$/.test(id) ? id + '구역' : id;
+
+function api(path, body) {
+  const opt = { headers: { 'X-Token': TOKEN } };
+  if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  return fetch(path, opt).then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || '요청 실패'); return j; }));
+}
+function localLoad() { try { return JSON.parse(localStorage.getItem('b3d-checks') || '{}'); } catch (e) { return {}; } }
+function localSave() { try { localStorage.setItem('b3d-checks', JSON.stringify(CHECKS)); } catch (e) { } }
+
+async function loadData() {
+  if (SHARE) {
+    const [c, z, cl, mt] = await Promise.all([
+      shareJson('data/checks.json').catch(() => { toast('검측 기록을 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.'); return { items: {} }; }),
+      shareJson('data/zones.json').catch(() => null),
+      shareJson('data/checklists.json').catch(() => ({ zones: null })),
+      shareJson('data/meta.json').catch(() => null)
+    ]);
+    CHECKS = c.items || {}; ZONES = z; SHARE_META = mt;
+    IZONES = cl.zones || null; HYD = cl.hydrants || null; OPS = cl.openings || null; FOPS = cl.fireOpenings || null; PLANS = cl.plans || null;
+    return;
+  }
+  if (HAS_SERVER) {
+    const [c, z, cl] = await Promise.all([
+      api('/api/checks').catch(e => { toast('검측 체크를 불러오지 못했습니다: ' + e.message); return { items: {} }; }),
+      api('/api/zones').catch(() => null),
+      api('/api/checklists').catch(() => ({ zones: null }))
+    ]);
+    CHECKS = c.items || {}; ZONES = z;
+    IZONES = cl.zones || null;
+    HYD = cl.hydrants || null;
+    OPS = cl.openings || null;
+    FOPS = cl.fireOpenings || null;
+    PLANS = cl.plans || null;
+  } else {
+    CHECKS = localLoad();
+  }
+}
+function getEntry(key) { return CHECKS[key] || { done: null, na: null, doc: '', memo: '' }; }
+async function saveCheck(key, op, value) {
+  if (SHARE) return;   // 외부 공유 화면은 보기 전용
+  const e = JSON.parse(JSON.stringify(getEntry(key)));
+  const today = new Date().toISOString().slice(0, 10);
+  // 검측 완료와 검측 없음은 둘 중 하나만
+  if (op === 'done') { e.done = value ? today : null; if (value) e.na = null; }
+  else if (op === 'na') { e.na = value ? today : null; if (value) e.done = null; }
+  else e[op] = value;
+  e.updatedAt = today;
+  CHECKS[key] = e;
+  const withDoc = op === 'done' && value && state.docNo && !e.doc;
+  if (withDoc) e.doc = state.docNo;
+  if (HAS_SERVER) {
+    try {
+      let r = await api('/api/checks', { key, op, value }); if (r && r.entry) CHECKS[key] = r.entry;
+      if (withDoc) { r = await api('/api/checks', { key, op: 'doc', value: state.docNo }); if (r && r.entry) CHECKS[key] = r.entry; }
+    } catch (err) { toast('저장 실패: ' + err.message); }
+  } else localSave();
+  refreshColors(); renderFloorList(); if (state.open) updateCrumb();
+}
+
+/* =====================================================================
+   3. 장면
+   ===================================================================== */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = skyTexture();
+scene.fog = new THREE.Fog(0x1a1f2a, 320, 900);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
+const HOME = { pos: new THREE.Vector3(185, 125, 205), target: new THREE.Vector3(0, 18, 0) };
+camera.position.copy(HOME.pos);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 30; controls.maxDistance = 700;
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2420, 0.9));
+const sun = new THREE.DirectionalLight(0xfff1e0, 1.6);
+sun.position.set(-160, 220, 120); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 10, far: 600 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fb6ff, 0.35); fill.position.set(200, 80, -150); scene.add(fill);
+
+function skyTexture() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#0e1320'); gr.addColorStop(0.55, '#2a3346'); gr.addColorStop(1, '#4b4f5c');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// 대지: 잔디·도로·보도
+const ground = new THREE.Group(); scene.add(ground);
+(function buildGround() {
+  // 땅 높이를 층마다 떼어 둔다: 건물(B1 지붕 0) > 차선 -0.1 > 도로 -0.15 > 보도 -0.2 > 잔디 -0.4 (가까우면 깜빡임)
+  const off = m => { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 4; return m; };
+  const gmat = off(new THREE.MeshStandardMaterial({ color: 0x27331f, roughness: 1, transparent: true, opacity: 1 }));
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), gmat);
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.4; g.receiveShadow = true; ground.add(g);
+  const road = off(new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.9, transparent: true }));
+  const r1 = new THREE.Mesh(new THREE.PlaneGeometry(900, 26), road); r1.rotation.x = -Math.PI / 2; r1.position.set(0, -0.15, 92); ground.add(r1);
+  const r2 = new THREE.Mesh(new THREE.PlaneGeometry(22, 900), road); r2.rotation.x = -Math.PI / 2; r2.position.set(88, -0.15, 0); ground.add(r2);
+  const walk = off(new THREE.MeshStandardMaterial({ color: 0x5b5650, roughness: 0.9, transparent: true }));
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(150, 130), walk); w.rotation.x = -Math.PI / 2; w.position.set(5, -0.2, 2); ground.add(w);
+  // 차선
+  const lane = new THREE.MeshBasicMaterial({ color: 0xd8c27a, transparent: true });
+  for (let x = -440; x < 440; x += 14) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.4), lane); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.1, 92); ground.add(m); }
+  // 나무
+  const trunk = new THREE.MeshStandardMaterial({ color: 0x4a3a2a }), leaf = new THREE.MeshStandardMaterial({ color: 0x3f6b35, roughness: 0.9 });
+  const leaf2 = new THREE.MeshStandardMaterial({ color: 0x8a6a2c, roughness: 0.9 });
+  const treeAt = (x, z, s, autumn) => {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.35 * s, 3 * s, 6), trunk); t.position.set(x, 1.5 * s, z); ground.add(t);
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 * s, 0), autumn ? leaf2 : leaf); c.position.set(x, 4.4 * s, z); c.castShadow = true; ground.add(c);
+  };
+  for (let x = -120; x <= 75; x += 13) treeAt(x, 77, 1.1, (x / 13 | 0) % 3 === 0);
+  for (let z = -90; z <= 70; z += 14) treeAt(75, z, 1.0, (z / 14 | 0) % 4 === 0);
+  for (let i = 0; i < 26; i++) treeAt(-75 - (i % 4) * 11, -70 + (i >> 2) * 22, 0.9 + (i % 3) * 0.15, i % 5 === 0);
+})();
+
+// 주변 아파트(배경)
+(function city() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x3b4150, roughness: 0.9 });
+  const rnd = (a) => { const x = Math.sin(a * 91.7) * 43758.5; return x - Math.floor(x); };
+  for (let i = 0; i < 46; i++) {
+    const ang = rnd(i) * Math.PI * 2, d = 260 + rnd(i + 7) * 260, h = 40 + rnd(i + 3) * 70;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(18, h, 16), m);
+    b.position.set(Math.cos(ang) * d, h / 2, Math.sin(ang) * d); b.rotation.y = rnd(i + 11) * 0.5; ground.add(b);
+  }
+})();
+
+/* 외벽 텍스처 — 저층부: 가로 띠창, 고층부: 세로 창 + 알루미늄 패널 */
+function facadeTex(kind) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  if (kind === 'podium') {
+    g.fillStyle = '#c9ced5'; g.fillRect(0, 0, 256, 256);
+    const gr = g.createLinearGradient(0, 70, 0, 256); gr.addColorStop(0, '#6e86a3'); gr.addColorStop(1, '#3b4d63');
+    g.fillStyle = gr; g.fillRect(0, 74, 256, 182);
+    g.fillStyle = 'rgba(255,214,150,.22)'; g.fillRect(0, 150, 256, 70);
+    g.fillStyle = '#d8dce2'; for (let x = 0; x < 256; x += 32) g.fillRect(x, 74, 3, 182);
+  } else if (kind === 'tower') {
+    g.fillStyle = '#e1e5ea'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#c8cdd4'; for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 2, 256);
+    const gr = g.createLinearGradient(0, 40, 0, 220); gr.addColorStop(0, '#5a7290'); gr.addColorStop(1, '#34465b');
+    g.fillStyle = gr; for (let x = 14; x < 256; x += 64) g.fillRect(x, 46, 30, 170);
+    g.fillStyle = 'rgba(255,214,150,.25)'; for (let x = 14; x < 256; x += 128) g.fillRect(x, 120, 30, 96);
+  } else {
+    g.fillStyle = '#5a5d63'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#4a4d52'; for (let y = 0; y < 256; y += 32) g.fillRect(0, y, 256, 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const TEX = { podium: facadeTex('podium'), tower: facadeTex('tower'), base: facadeTex('base') };
+
+/* =====================================================================
+   4. 층 만들기
+   ===================================================================== */
+const levelGroups = {};          // id → { group, shells[], depts[], zones[], slab, lv }
+const pickables = [];
+const labelsEl = document.getElementById('labels');
+let labelItems = [];
+
+function rectToBox(r) { const [x1, z1] = P(r[0], r[1]), [x2, z2] = P(r[2], r[3]); return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: Math.abs(x2 - x1), d: Math.abs(z2 - z1) }; }
+
+function facadeMaterials(kind, w, h, d) {
+  const tex = kind === 'tower' ? TEX.tower : kind === 'base' ? TEX.base : TEX.podium;
+  const tile = kind === 'tower' ? 8.4 : 8;
+  const mk = (len) => {
+    const t = tex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(len / tile)), 1);
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, metalness: 0.15, transparent: true, opacity: 1 });
+  };
+  const top = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.8, transparent: true, opacity: 1 });
+  return [mk(d), mk(d), top, top.clone(), mk(w), mk(w)];
+}
+
+function buildLevel(lv) {
+  const group = new THREE.Group(); group.position.y = lv.y; scene.add(group);
+  const entry = { group, shells: [], depts: [], zones: [], lv, lift: 0, liftTarget: 0, fade: 1, fadeTarget: 1 };
+  const kind = lv.tower ? 'tower' : (lv.id === 'PIT' || lv.id === 'B1' || lv.id === 'RF') ? 'base' : 'podium';
+  // 외벽 박스
+  lv.shell.forEach(r => {
+    const b = rectToBox(r), h = lv.h - 0.05;
+    const mats = facadeMaterials(kind, b.w, h, b.d);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, h, b.d), mats);
+    m.position.set(b.x, h / 2, b.z); m.castShadow = true; m.receiveShadow = true;
+    m.userData = { type: 'level', level: lv.id };
+    group.add(m); entry.shells.push(m); pickables.push(m);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
+    edges.position.copy(m.position); group.add(edges); m.userData.edges = edges;
+  });
+  // 바닥 슬래브(열렸을 때 보임)
+  const slabs = [];
+  lv.shell.forEach(r => {
+    const b = rectToBox(r);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.35, b.d), new THREE.MeshStandardMaterial({ color: 0x6b6762, roughness: 0.9, transparent: true, opacity: 0 }));
+    s.position.set(b.x, 0.17, b.z); s.visible = false; s.receiveShadow = true; group.add(s); slabs.push(s);
+  });
+  entry.slabs = slabs;
+  // 층 전체 검측 단위(구역도가 없는 층, 또는 층 단위로 검측할 때)
+  entry.units = lv.shell.map(r => {
+    const b = rectToBox(r);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, b.w - 1), 1.2, Math.max(0.5, b.d - 1)),
+      new THREE.MeshStandardMaterial({ color: 0x3a3633, roughness: 0.7, transparent: true, opacity: 0.75 }));
+    m.position.set(b.x, 1.0, b.z); m.visible = false;
+    m.userData = { type: 'floor', level: lv.id };
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
+    e.position.copy(m.position); e.visible = false; group.add(e); m.userData.edges = e;
+    group.add(m); pickables.push(m);
+    return m;
+  });
+  // 부서 블록
+  lv.depts.forEach(d => {
+    const parts = [];
+    d.r.forEach(r => {
+      const b = rectToBox(r), hh = d.low ? 0.6 : Math.min(lv.h * 0.62, 3.2);
+      const mat = new THREE.MeshStandardMaterial({ color: CAT[d.cat].color, roughness: 0.6, transparent: true, opacity: 0.9, emissive: 0x000000 });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, b.w - 0.8), hh, Math.max(0.5, b.d - 0.8)), mat);
+      m.position.set(b.x, 0.35 + hh / 2, b.z); m.castShadow = true; m.visible = false;
+      m.userData = { type: 'dept', level: lv.id, dept: d.id };
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
+      e.position.copy(m.position); e.visible = false; group.add(e); m.userData.edges = e;
+      group.add(m); parts.push(m); pickables.push(m);
+    });
+    entry.depts.push({ def: d, meshes: parts });
+  });
+  levelGroups[lv.id] = entry;
+}
+
+// 구역 출처: PIT·B1은 3D 검측 조닝(inspection-zones.json, 9구역+폐우수조·기계실·전기실),
+// 나머지는 2D 검측 준비의 zones.json. 조닝 파일 값이 "B1" 같은 문자열이면 그 층과 같다는 뜻.
+function zoneSource(fid) {
+  const iz = IZONES && IZONES.floors;
+  if (iz && iz[fid]) {
+    let v = iz[fid];
+    // 문자열이면 그 층과 같다: 조닝 파일에 있으면 그것, 없으면 zones.json의 그 층(예: 1F → 2F)
+    if (typeof v === 'string') v = iz[v] || (ZONES && ZONES.floors && ZONES.floors[v]);
+    if (v && v.zones) return { fz: v, own: true };
+  }
+  if (ZONES && ZONES.floors && ZONES.floors[fid]) return { fz: ZONES.floors[fid], own: false };
+  return null;
+}
+/* 다각형 안에서 경계와 가장 먼 점(격자 탐색). pts = [[x, z], ...] */
+function labelPoint(pts) {
+  const inside = (x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, zi] = pts[i], [xj, zj] = pts[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz; let t = L ? ((x - a[0]) * dx + (z - a[1]) * dz) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
+  const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  // 면적 중심(띠 모양 구역에서 한쪽 끝으로 쏠리지 않게, 경계와 거의 가장 먼 점들 중 이 점에 가까운 것을 고른다)
+  let A = 0, gx = 0, gz = 0;
+  for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) { const c = pts[b][0] * pts[a][1] - pts[a][0] * pts[b][1]; A += c; gx += (pts[b][0] + pts[a][0]) * c; gz += (pts[b][1] + pts[a][1]) * c; }
+  const g = A ? [gx / (3 * A), gz / (3 * A)] : [(x0 + x1) / 2, (z0 + z1) / 2];
+  const cand = []; let bd = -1; const N = 48;
+  for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) {
+    const x = x0 + (x1 - x0) * i / N, z = z0 + (z1 - z0) * k / N;
+    if (!inside(x, z)) continue;
+    let d = Infinity; for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) d = Math.min(d, segD(x, z, pts[a], pts[b]));
+    cand.push([x, z, d]); bd = Math.max(bd, d);
+  }
+  let best = null, bg = Infinity;
+  cand.forEach(([x, z, d]) => { if (d < bd * 0.8) return; const e = Math.hypot(x - g[0], z - g[1]); if (e < bg) { bg = e; best = [x, z]; } });
+  if (best) return best;
+  return [xs.reduce((s, v) => s + v, 0) / xs.length, zs.reduce((s, v) => s + v, 0) / zs.length];
+}
+function buildZones() {
+  LEVELS.forEach(lv => {
+    const fid = lv.id, entry = levelGroups[fid], src = zoneSource(fid);
+    if (!entry || !lv.zrect || !src) return;
+    const R = lv.zrect, fz = src.fz;
+    entry.ownZones = src.own;
+    const stairOf = {};
+    Object.keys(fz.stairs || {}).forEach(s => { const z = String(fz.stairs[s]); (stairOf[z] = stairOf[z] || []).push('#' + s); });
+    Object.keys(fz.zones).forEach(zid => {
+      const pts = fz.zones[zid].map(q => P(R[0] + q[0] * (R[2] - R[0]), R[3] - q[1] * (R[3] - R[1])));   // R = [서, 남, 동, 북] 격자
+      const shape = new THREE.Shape();
+      pts.forEach((p, i) => i ? shape.lineTo(p[0], -p[1]) : shape.moveTo(p[0], -p[1]));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.2, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3a3633, roughness: 0.7, transparent: true, opacity: 0.75 });
+      const m = new THREE.Mesh(geo, mat); m.position.y = 0.4; m.visible = false;
+      m.userData = { type: 'zone', level: fid, zone: zid, stairs: stairOf[zid] || [] };
+      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
+      line.position.copy(m.position); line.visible = false; m.userData.edges = line;
+      // 이름 위치: 꼭짓점 평균은 ㄱ자 구역에서 밖으로 나가므로, 구역 안에서 경계와 가장 먼 점을 쓴다
+      const [cx, cz] = labelPoint(pts);
+      m.userData.center = new THREE.Vector3(cx, 1.6, cz);
+      entry.group.add(m); entry.group.add(line); entry.zones.push(m); pickables.push(m);
+    });
+  });
+}
+
+/* =====================================================================
+   4-1. 계단실·물품용승강기·P/S(입상 샤프트)
+   위치·크기: 6.pdf(지하1~5층 바닥슬리브 설치 평면도) 회색 코어 + A31 병원동 평면도 REV2의 계단실 이름 위치(격자 좌표).
+   P/S 층 범위는 시공상세도 이름(무영-시상-설비-005·006·012·013·014·016호, 입상샤프트 슬리브도면) 기준.
+   코어 안 배치(계단 서쪽, P/S 동쪽 띠)는 그림 표현용이고 실제 배치는 샤프트 상세도 확인 필요.
+   그 층 외곽 밖에 떨어지는 코어는 그리지 않는다(고층부 T자 밖 등).
+   ===================================================================== */
+// 코어 사각형 [서 gx, 남 gy, 동 gx, 북 gy] — 6.pdf 회색 코어를 격자로 읽음, 이름 위치는 A31 평면도 '계단실#N'과 일치
+// 층 범위는 A31 평면도에 계단실 이름이 나오는 층(PIT: #1·#2·#3·#5 — #2·#3은 사용자 확인 2026-11-25, B1~4F: 7개, 5F~지붕: #1·#2·#3·#5, 물품용승강기 B1~12F).
+// P/S 범위는 시공상세도 이름 기준이고 계단실이 없는 층은 그리지 않는다.
+const CORES = [
+  { no: '1', r: [5.2, 6.9, 6.8, 8.06], range: ['PIT', 'RF'], ps: ['B1', '5F'] },
+  { no: '2', r: [1.4, 6.9, 3.0, 8.06], range: ['PIT', 'RF'], ps: ['B1', 'RF'] },
+  { no: '3', r: [10.85, 6.9, 12.4, 8.06], range: ['PIT', 'RF'], ps: ['B1', 'RF'] },
+  { no: '4', r: [5.9, 10.75, 7.6, 11.6], range: ['B1', '4F'], ps: ['2F', '4F'] },
+  { no: '5', r: [5.9, 12.8, 7.6, 13.7], range: ['PIT', 'RF'], ps: ['B1', '12F'] },
+  { no: '6', r: [1.0, 12.8, 2.75, 13.7], range: ['B1', '4F'], ps: ['B1', '4F'] },
+  { no: '7', r: [11.5, 12.8, 13.3, 13.7], range: ['B1', '4F'], ps: ['B1', '4F'] },
+  { no: 'EV', ev: true, r: [5.9, 8.3, 7.6, 9.2], range: ['B1', '12F'], ps: ['B1', '12F'] }
+];
+const lvIndex = id => LEVELS.findIndex(l => l.id === id);
+const inRange = (id, r) => lvIndex(id) >= lvIndex(r[0]) && lvIndex(id) <= lvIndex(r[1]);
+const insideShell = (lv, gx, gy) => lv.shell.some(r => gx > r[0] && gx < r[2] && gy > r[1] && gy < r[3]);
+
+const coreMat = {
+  wall: new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: 0.8, transparent: true, opacity: 0.2, depthWrite: false }),
+  step: new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.7 }),
+  rail: new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }),
+  car: new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.5, metalness: 0.4 }),
+  door: new THREE.MeshStandardMaterial({ color: 0xf3c572, emissive: 0x553d10, roughness: 0.4 }),
+  ps: new THREE.MeshStandardMaterial({ map: psTexture(), color: 0xffffff, emissive: 0x0a4a55, roughness: 0.5, transparent: true, opacity: 0.85 })
+};
+function psTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#1f9fb0'; g.fillRect(0, 0, 128, 256);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 6;
+  for (let i = -256; i < 256; i += 26) { g.beginPath(); g.moveTo(i, 256); g.lineTo(i + 256, 0); g.stroke(); }
+  g.fillStyle = '#fff'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('P/S', 64, 140);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function enclosure(g, w, h, d) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), coreMat.wall.clone()); wall.position.y = h / 2; g.add(wall); g.userData.wall = wall;
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(wall.geometry), coreMat.rail); e.position.y = h / 2; g.add(e);
+}
+// 계단 코어: 서쪽 70%에 2단 꺾임 계단(동서 방향 판 두 개 + 층계참), 동쪽 30%는 P/S 자리
+function stairCore(w, d, h) {
+  const g = new THREE.Group(), sw = w * 0.7, x0 = -w / 2, n = 9;
+  const run = (sw - 2.2) / n, rise = h / 2 / n, tread = d / 2 - 0.5;
+  const geo = new THREE.BoxGeometry(run, rise, tread);
+  for (let i = 0; i < n; i++) {
+    const a = new THREE.Mesh(geo, coreMat.step); a.position.set(x0 + 0.3 + run * (i + 0.5), rise * (i + 0.5), -d / 4); g.add(a);
+    const b = new THREE.Mesh(geo, coreMat.step); b.position.set(x0 + 0.3 + (sw - 2.2) - run * (i + 0.5), h / 2 + rise * (i + 0.5), d / 4); g.add(b);
+  }
+  const land = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, d - 0.6), coreMat.step);
+  land.position.set(x0 + sw - 1.1, h / 2, 0); g.add(land);
+  enclosure(g, w, h, d);
+  return g;
+}
+// 물품용승강기: 서쪽에 승강로 2개(문 표시), 동쪽은 전실
+function evCore(w, d, h) {
+  const g = new THREE.Group(), cw = Math.min(3.2, w * 0.24), cd = d - 1.6;
+  [0, 1].forEach(i => {
+    const car = new THREE.Mesh(new THREE.BoxGeometry(cw, h - 0.2, cd), coreMat.car);
+    const x = -w / 2 + 0.6 + cw / 2 + i * (cw + 0.5); car.position.set(x, h / 2, -0.4); g.add(car);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(cw * 0.6, 2.4, 0.15), coreMat.door); door.position.set(x, 1.3, -0.4 + cd / 2 + 0.08); g.add(door);
+  });
+  enclosure(g, w, h, d);
+  return g;
+}
+function buildCores() {
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id]; en.cores = []; en.coreLabels = []; en.stairs = [];
+    const h = lv.h - 0.1;
+    CORES.forEach(c => {
+      const cgx = (c.r[0] + c.r[2]) / 2, cgy = (c.r[1] + c.r[3]) / 2;
+      if (!inRange(lv.id, c.range) || !insideShell(lv, cgx, cgy)) return;
+      const b = rectToBox(c.r), w = b.w, d = b.d, x = b.x, z = b.z;
+      const g = c.ev ? evCore(w, d, h) : stairCore(w, d, h);
+      g.position.set(x, 0.35, z); g.visible = false; en.group.add(g); en.cores.push(g);
+      // 계단실(물품용승강기 포함)도 검측 단위: 벽을 누르면 검측 체크
+      const wall = g.userData.wall; wall.userData = { type: 'stair', level: lv.id, no: c.no }; pickables.push(wall); en.stairs.push({ no: c.no, wall: wall });
+      en.coreLabels.push({ text: c.ev ? '물품용승강기' : '계단실 #' + c.no, cls: 'stair', at: new THREE.Vector3(x - w * 0.15, h + 0.8, z) });
+      if (inRange(lv.id, c.ps) && lv.id !== 'PIT' && lv.id !== 'RF') {
+        const pw = c.ev ? w * 0.22 : w * 0.26;
+        const ps = new THREE.Mesh(new THREE.BoxGeometry(pw, h, d - 0.6), coreMat.ps);
+        ps.position.set(x + w / 2 - pw / 2 - 0.2, h / 2 + 0.35, z); ps.visible = false; en.group.add(ps); en.cores.push(ps);
+        en.coreLabels.push({ text: 'P/S ' + (c.ev ? '승강기' : '#' + c.no), cls: 'ps', at: new THREE.Vector3(x + w / 2 - pw / 2, h + 2.4, z) });
+      }
+    });
+  });
+}
+
+/* 층별 평면도를 바닥에 깐다. 그림은 격자 범위로 잘라 둔 것이라 P(gx, gy)로 네 모서리를 맞춘다 */
+const texLoader = new THREE.TextureLoader();
+function buildPlans() {
+  if (!PLANS || !PLANS.floors) return;
+  const G = PLANS.grid;
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id], pf = PLANS.floors[lv.id]; if (!pf) return;
+    const [xw, zn] = P(G.gx0, G.gy1), [xe, zs] = P(G.gx1, G.gy0);
+    const geo = new THREE.PlaneGeometry(xe - xw, zs - zn); geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xd9dee3, transparent: true, opacity: 0.95, depthWrite: false });
+    const m = new THREE.Mesh(geo, mat); m.position.set((xw + xe) / 2, 0.37, (zn + zs) / 2); m.visible = false; m.renderOrder = 1;
+    en.group.add(m); en.plan = { mesh: m, file: pf.file, loaded: false };
+  });
+}
+function ensurePlan(en) {
+  if (!en.plan || en.plan.loaded || !(HAS_SERVER || SHARE)) return;
+  en.plan.loaded = true;
+  texLoader.load((SHARE ? 'plans/' : '/plans/') + en.plan.file, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); en.plan.mesh.material.map = t; en.plan.mesh.material.needsUpdate = true; },
+    undefined, () => { en.plan.loaded = false; toast(SHARE ? '평면도 그림을 불러오지 못했습니다.' : '평면도 그림을 불러오지 못했습니다. 대시보드를 다시 켜 주세요.'); });
+}
+// 항목 위치를 현장 말로: "X3 동쪽 0.5m · Y7 북쪽 2.9m · 영상의학과"
+function bayM(axis, i, other) { const a = axis === 'x' ? P(i, other) : P(other, i), b = axis === 'x' ? P(i + 1, other) : P(other, i + 1); return axis === 'x' ? b[0] - a[0] : a[1] - b[1]; }
+function roomAt(level, gx, gy) {
+  const lv = LEVELS.find(l => l.id === level); const d = lv.depts.find(d => d.r.some(r => gx >= r[0] && gx <= r[2] && gy >= r[1] && gy <= r[3]));
+  return d ? d.name : '';
+}
+function locText(level, gx, gy) {
+  // 가장 가까운 격자선 기준(동·서 / 북·남)
+  const ix = Math.round(gx), iy = Math.round(gy);
+  const ex = (gx - ix) * bayM('x', gx >= ix ? ix : ix - 1, gy), ny = (gy - iy) * bayM('y', gy >= iy ? iy : iy - 1, gx), room = roomAt(level, gx, gy);
+  return `<div class="loc">위치: <b>X${ix}</b> ${ex >= 0 ? '동쪽' : '서쪽'} ${Math.abs(ex).toFixed(1)}m · <b>Y${iy}</b> ${ny >= 0 ? '북쪽' : '남쪽'} ${Math.abs(ny).toFixed(1)}m${room ? ' · ' + esc(room) : ''}</div>`;
+}
+
+/* 위치 파악용 기둥: 그 층 외곽 안의 격자 교점(X1~X13 × Y0~Y16)에 0.8m 각 기둥. 실제 기둥 배치와 다를 수 있음(개략) */
+function buildColumns() {
+  const colMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.85 });
+  LEVELS.forEach(lv => {
+    if (lv.id === 'RF') return;
+    const en = levelGroups[lv.id], pts = [];
+    for (let gx = 1; gx <= 13; gx++) for (let gy = 0; gy <= 16; gy++) {
+      if (lv.shell.some(r => gx >= r[0] - 0.02 && gx <= r[2] + 0.02 && gy >= r[1] - 0.02 && gy <= r[3] + 0.02)) pts.push([gx, gy]);
+    }
+    const h = lv.h - 0.4, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, h, 0.8), colMat, pts.length), mt = new THREE.Matrix4();
+    pts.forEach((p, i) => { const [x, z] = P(p[0], p[1]); mt.makeTranslation(x, 0.35 + h / 2, z); im.setMatrixAt(i, mt); });
+    im.visible = false; en.group.add(im); en.cols = im;
+  });
+}
+/* 기계 바닥 오프닝(TPS실 급기·배기): 확대평면도의 격자선 기준 거리로 놓은 개략 위치 */
+const CIRC = ['', '①', '②', '③', '④'];
+function buildOpenings() {
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id]; en.ops = [];
+    if (!OPS || !(OPS.floors || []).includes(lv.id)) return;
+    OPS.items.forEach(o => {
+      const id = o.tps + '-' + o.no, s = o.no <= 2 ? 0.4 : 0.5;
+      let [x, z] = P(o.gx, o.gy); x += o.dE; z -= o.dN;
+      const mat = new THREE.MeshStandardMaterial({ color: 0x6fcbff, emissive: 0x0a2a3a, roughness: 0.4, transparent: true, opacity: 0.95 });
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(Math.max(s, 0.9), 0.15, Math.max(s, 0.9)), mat);
+      plate.position.set(x, 0.45, z);
+      const mark = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 10), mat);
+      mark.position.set(x, 1.7, z);
+      [plate, mark].forEach(m => { m.visible = false; m.userData = { type: 'op', level: lv.id, id }; en.group.add(m); pickables.push(m); });
+      en.ops.push({ id, item: o, plate, mark, mat });
+    });
+  });
+}
+const opKey = (level, id) => `${level}|op:${id}|mech|open`;
+const opState = (level, id) => { const e = CHECKS[opKey(level, id)]; return e && e.done ? 'ok' : e && e.na ? 'na' : 'todo'; };
+/* 소방 바닥 오프닝(제연 하부 급기·전실 급기): 바닥오픈 평면도 DXF의 사각형을 격자 비례 좌표로. 실제 크기(w 동서 × h 남북 mm)로 그림 */
+function buildFireOpenings() {
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id]; en.fops = [];
+    const list = FOPS && FOPS.floors ? FOPS.floors[lv.id] : null; if (!list) return;
+    list.forEach(o => {
+      const [x, z] = P(o.gx, o.gy);
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0x3a1a00, roughness: 0.4, transparent: true, opacity: 0.95 });
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(Math.max(o.w / 1000, 0.6), 0.15, Math.max(o.h / 1000, 0.6)), mat);
+      plate.position.set(x, 0.45, z);
+      const mark = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 10), mat);
+      mark.position.set(x, 1.7, z);
+      [plate, mark].forEach(m => { m.visible = false; m.userData = { type: 'fop', level: lv.id, id: o.id }; en.group.add(m); pickables.push(m); });
+      en.fops.push({ id: o.id, item: o, plate, mark, mat });
+    });
+  });
+}
+const fopKey = (level, id) => `${level}|fop:${id}|fire|open`;
+const fopState = (level, id) => { const e = CHECKS[fopKey(level, id)]; return e && e.done ? 'ok' : 'todo'; };
+const opName = it => `${it.tps} ${CIRC[it.no]} ${(OPS.types[it.no] || {}).use || ''}`;
+
+/* 소화전함: 도면(소화전 배치평면도-261123) 자홍 기호 위치. 소방 설치 검측 여부만 체크 */
+const hydMat = () => new THREE.MeshStandardMaterial({ color: 0xff4a3a, emissive: 0x3a0a05, roughness: 0.45, metalness: 0.2 });
+function buildHydrants() {
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id]; en.hyds = [];
+    const list = HYD && HYD.floors && HYD.floors[lv.id]; if (!list) return;
+    list.forEach(o => {
+      const [x, z] = P(o.gx, o.gy);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, 0.9), hydMat());
+      m.position.set(x, 0.35 + 0.8, z); m.visible = false;
+      m.userData = { type: 'hyd', level: lv.id, id: o.id };
+      en.group.add(m); pickables.push(m); en.hyds.push({ id: o.id, mesh: m });
+    });
+  });
+}
+const hydKey = (level, id) => `${level}|hyd:${id}|fire|box`;
+const hydState = (level, id) => { const e = CHECKS[hydKey(level, id)]; return e && e.done ? 'ok' : e && e.na ? 'na' : 'todo'; };
+
+/* =====================================================================
+   5. 상태·색
+   ===================================================================== */
+// 검측 단위: 구역(unit = 'zone:N') 또는 층 전체(unit = 'floor'). 실·부서는 참고용이고 체크하지 않는다.
+const state = { mode: 'both', layer: 'zone', open: null, sel: null, hover: null };   // mode: off·both·mech·fire
+const keyOf = (level, unit, disc, work) => `${level}|${unit}|${disc}|${work}`;
+const isDone = (level, unit, disc, work) => { const e = CHECKS[keyOf(level, unit, disc, work)]; return !!(e && e.done); };
+// 처리된 칸: 검측 완료 또는 검측 없음
+const isResolved = (level, unit, disc, work) => { const e = CHECKS[keyOf(level, unit, disc, work)]; return !!(e && (e.done || e.na)); };
+const modeDiscs = () => state.mode === 'mech' || state.mode === 'fire' ? [state.mode] : ['mech', 'fire'];
+// 단위(들)의 대표 상태: 보는 공종의 작업 칸이 모두 완료면 완료, 하나라도 완료면 일부
+function unitState(level, unit) {
+  let n = 0, d = 0;
+  [].concat(unit).forEach(u => modeDiscs().forEach(ds => WORKS.forEach(w => { n++; if (isResolved(level, u, ds, w[0])) d++; })));
+  return d === 0 ? 'none' : d === n ? 'done' : 'part';
+}
+const deptUnits = d => ['dept:' + d.id].concat(d.rooms.map((r, i) => `room:${d.id}.${i}`));
+// 실별: 부서 전체 기록이 있으면 그것으로, 없으면 실들 중 하나라도 완료면 '일부'
+function deptState(level, d) {
+  const own = unitState(level, 'dept:' + d.id);
+  if (own !== 'none') return own;
+  return d.rooms.some((r, i) => unitState(level, `room:${d.id}.${i}`) !== 'none') ? 'part' : 'none';
+}
+function refreshColors() {
+  const on = state.mode !== 'off';
+  Object.values(levelGroups).forEach(en => {
+    en.depts.forEach(d => d.meshes.forEach(m => m.material.color.setHex(on ? STATUS_COLOR[deptState(en.lv.id, d.def)] : CAT[d.def.cat].color)));
+    const paint = (m, unit) => m.material.color.setHex(on ? STATUS_COLOR[unitState(en.lv.id, unit)] : 0x4f6170);
+    en.zones.forEach(m => paint(m, 'zone:' + m.userData.zone));
+    en.units.forEach(m => paint(m, 'floor'));
+    (en.stairs || []).forEach(s => {
+      const st = unitState(en.lv.id, 'stair:' + s.no);
+      s.wall.material.color.setHex(on && st !== 'none' ? STATUS_COLOR[st] : 0xb8bec6);
+      s.wall.material.opacity = on && st !== 'none' ? 0.42 : 0.22;
+    });
+    (en.hyds || []).forEach(hd => { const s = hydState(en.lv.id, hd.id); hd.mesh.material.color.setHex(s === 'ok' ? 0x5fd39a : s === 'na' ? 0x7a7a7a : 0xff4a3a); });
+    (en.ops || []).forEach(op => { const s = opState(en.lv.id, op.id); op.mat.color.setHex(s === 'ok' ? 0x5fd39a : s === 'na' ? 0x7a7a7a : 0x6fcbff); });
+    (en.fops || []).forEach(o => { o.mat.color.setHex(fopState(en.lv.id, o.id) === 'ok' ? 0x5fd39a : 0xffa040); });
+  });
+  highlight();
+}
+function highlight() {
+  pickables.forEach(m => { if (m.material && m.material.emissive && !Array.isArray(m.material)) m.material.emissive.setHex(0x000000); });
+  Object.values(levelGroups).forEach(en => en.shells.forEach(s => s.material.forEach(mm => mm.emissive && mm.emissive.setHex(0x000000))));
+  const glow = (m, hex) => { if (!m) return; if (Array.isArray(m.material)) m.material.forEach(mm => mm.emissive.setHex(hex)); else m.material.emissive.setHex(hex); };
+  if (state.hover) {
+    if (state.hover.userData.type === 'level') levelGroups[state.hover.userData.level].shells.forEach(s => glow(s, 0x3a2418));
+    else glow(state.hover, 0x2a2a2a);
+  }
+  if (state.sel && state.sel.mesh) {
+    const ms = (state.sel.kind === 'dept' || state.sel.kind === 'room') ? findDept(state.sel.level, state.sel.dept).meshes : state.sel.kind === 'floor' ? levelGroups[state.sel.level].units : [state.sel.mesh];
+    ms.forEach(m => glow(m, 0x553322));
+  }
+}
+function findDept(level, id) { return levelGroups[level].depts.find(d => d.def.id === id); }
+
+/* =====================================================================
+   6. 층 열기(투시) — 위층은 들어 올려 흐리게, 고른 층은 외벽을 비운다
+   ===================================================================== */
+function openLevel(id) {
+  state.open = id; state.sel = null; showDetail(null);
+  const idx = LEVELS.findIndex(l => l.id === id);
+  LEVELS.forEach((lv, i) => {
+    const en = levelGroups[lv.id];
+    en.above = i > idx;
+    if (i > idx) { en.liftTarget = 55 + (i - idx) * 1.5; en.fadeTarget = 0; }
+    else if (i === idx) { en.liftTarget = 0; en.fadeTarget = 0.06; }
+    else { en.liftTarget = 0; en.fadeTarget = 0.35; }
+  });
+  applyLayer();
+  const lv = LEVELS[idx];
+  const box = lv.shell.map(rectToBox);
+  let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
+  box.forEach(b => { minx = Math.min(minx, b.x - b.w / 2); maxx = Math.max(maxx, b.x + b.w / 2); minz = Math.min(minz, b.z - b.d / 2); maxz = Math.max(maxz, b.z + b.d / 2); });
+  const c = new THREE.Vector3((minx + maxx) / 2, lv.y + 1, (minz + maxz) / 2), span = Math.max(maxx - minx, maxz - minz);
+  const far = Math.max(span, 110);
+  flyTo(new THREE.Vector3(c.x + far * 0.4, c.y + far * 1.45, c.z + far * 1.1), c);
+  // 지하층(PIT·B1)을 열면 땅·나무·도로를 흐리게 하고 깊이도 쓰지 않게 해서, 카메라를 낮춰도 아래층 구역을 가리지 않는다
+  const under = lv.y < 0;
+  ground.children.forEach(m => { if (m.material) { m.material.transparent = true; m.material.opacity = under ? 0.12 : 1; m.material.depthWrite = !under; m.renderOrder = under ? 2 : 0; } });
+  updateCrumb(); renderFloorList(); renderLegend();
+  if (state.layer === 'hyd') showHydList(id);
+  if (state.layer === 'op') showOpList(id);
+  if (state.layer === 'fop') showFopList(id);
+}
+function closeLevel() {
+  state.open = null; state.sel = null; showDetail(null);
+  Object.values(levelGroups).forEach(en => { en.liftTarget = 0; en.fadeTarget = 1; en.above = false; });
+  applyLayer();
+  ground.children.forEach(m => { if (m.material) { m.material.opacity = 1; m.material.depthWrite = true; m.renderOrder = 0; } });
+  flyTo(HOME.pos.clone(), HOME.target.clone());
+  updateCrumb(); renderFloorList(); renderLegend();
+}
+function applyLayer() {
+  Object.values(levelGroups).forEach(en => {
+    const isOpen = en.lv.id === state.open;
+    const hasZones = en.zones.length > 0;
+    const insp = isOpen && state.layer === 'zone', hydTab = ['hyd', 'op', 'fop'].includes(state.layer);   // 점 확인 탭(소화전함·기계/소방 오프닝)
+    const showZones = insp && hasZones, showUnit = insp && !hasZones;
+    en.depts.forEach(d => d.meshes.forEach(m => { m.visible = isOpen && state.layer === 'dept'; m.userData.edges.visible = m.visible; }));
+    en.zones.forEach(m => { m.visible = showZones; m.userData.edges.visible = showZones; });
+    en.units.forEach(m => { m.visible = showUnit; m.userData.edges.visible = showUnit; });
+    en.slabs.forEach(s => { s.visible = isOpen; s.material.opacity = isOpen ? 0.95 : 0; });
+    // 계단실·P/S: 열린 층에서는 그 층만, 투시 모드(층 안 열림)에서는 전 층
+    (en.cores || []).forEach(c => { c.visible = (isOpen && !hydTab) || (state.xray && !state.open); });
+    (en.hyds || []).forEach(hd => { hd.mesh.visible = isOpen && state.layer !== 'op' && state.layer !== 'fop'; });
+    (en.ops || []).forEach(op => { op.plate.visible = op.mark.visible = isOpen && state.layer !== 'hyd' && state.layer !== 'fop'; });
+    (en.fops || []).forEach(o => { o.plate.visible = o.mark.visible = isOpen && state.layer === 'fop'; });
+    if (en.cols) en.cols.visible = isOpen && hydTab;   // 기둥은 오프닝·소화전함 확인 탭에서만(사용자 11/25)
+    if (en.plan) { en.plan.mesh.visible = isOpen && state.plan; if (en.plan.mesh.visible) ensurePlan(en); }
+    const thin = isOpen && state.plan && !!en.plan;
+    en.zones.forEach(m => { m.material.opacity = thin ? 0.3 : 0.75; });
+    en.units.forEach(m => { m.material.opacity = thin ? 0.22 : 0.75; });
+    en.depts.forEach(d => d.meshes.forEach(m => { m.material.opacity = thin ? 0.38 : 0.9; m.material.depthWrite = !thin; }));
+  });
+  if (!state.open) Object.values(levelGroups).forEach(en => { en.fadeTarget = state.xray ? 0.1 : 1; });
+  updateCrumb();
+  buildLabels();
+}
+
+let fly = null;
+function flyTo(pos, target) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
+
+/* =====================================================================
+   7. 라벨(HTML) — 열린 층의 부서/구간 이름, 전체 보기에서는 층 이름
+   ===================================================================== */
+function buildLabels() {
+  labelsEl.innerHTML = ''; labelItems = [];
+  if (!state.open && state.xray) {
+    // 투시: 계단실·P/S마다 가장 높은 층에 이름 하나
+    const top = {};
+    LEVELS.forEach(lv => (levelGroups[lv.id].coreLabels || []).forEach(c => { top[c.text] = { c, en: levelGroups[lv.id] }; }));
+    Object.values(top).forEach(({ c, en }) => addLabel(c.text, c.cls, () => c.at.clone().add(new THREE.Vector3(0, en.group.position.y, 0))));
+    return;
+  }
+  if (state.open) {
+    const en0 = levelGroups[state.open];
+    if (!['hyd', 'op', 'fop'].includes(state.layer)) (en0.coreLabels || []).forEach(c => addLabel(c.text, c.cls, () => c.at.clone().add(new THREE.Vector3(0, en0.group.position.y, 0))));
+    if (['hyd', 'op', 'fop'].includes(state.layer)) gridLabels(en0);
+    if (state.layer !== 'hyd' && state.layer !== 'fop') (en0.ops || []).forEach(op => { const s = opState(state.open, op.id); addLabel(op.item.tps.slice(4) + CIRC[op.item.no], 'opl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(op.mark.position.x, en0.group.position.y + 3.3, op.mark.position.z)); });
+    if (state.layer === 'fop') (en0.fops || []).forEach(o => { const s = fopState(state.open, o.id); addLabel(o.id.split('-')[1], 'opl fopl' + (s === 'ok' ? ' ok' : ''), () => new THREE.Vector3(o.mark.position.x, en0.group.position.y + 3.3, o.mark.position.z)); });
+    if (state.layer !== 'op' && state.layer !== 'fop') (en0.hyds || []).forEach(hd => { const s = hydState(state.open, hd.id); addLabel(hd.id.split('-')[1], 'hydl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(hd.mesh.position.x, en0.group.position.y + 2.5, hd.mesh.position.z)); });
+  }
+  if (!state.open) {
+    LEVELS.forEach(lv => {
+      if (lv.id === 'PIT' || lv.id === 'RF') return;
+      const b = rectToBox(lv.shell[lv.shell.length - 1]);
+      addLabel(lv.id, 'flr', () => new THREE.Vector3(b.x + b.w / 2 + 3, levelGroups[lv.id].group.position.y + lv.h / 2, b.z + b.d / 2));
+    });
+    return;
+  }
+  const en = levelGroups[state.open];
+  if (['hyd', 'op', 'fop'].includes(state.layer)) {
+    const none = state.layer === 'hyd' ? !(en.hyds || []).length : state.layer === 'op' ? !(en.ops || []).length : !(en.fops || []).length;
+    if (none) addLabel(en.lv.name + (state.layer === 'hyd' ? ' — 소화전함 도면 없음' : state.layer === 'op' ? ' — 기계 오프닝 도면 없음' : ' — 소방 오프닝 도면 없음'), 'zone', () => new THREE.Vector3(en.units[0].position.x, en.group.position.y + 2.4, en.units[0].position.z));
+    // 어느 부위인지 알 수 있게 부서·실 이름을 흐리게
+    en.depts.forEach(d => { const b = rectToBox(d.def.r[0]); addLabel(d.def.name, 'faint', () => new THREE.Vector3(b.x, en.group.position.y + 0.6, b.z)); });
+    return;
+  }
+  if (state.layer === 'zone' && en.zones.length) {
+    // 계단실은 3D 계단으로 그리므로 구역 이름에 붙이지 않는다
+    en.zones.forEach(m => addLabel(zoneName(m.userData.zone), 'zone',
+      () => m.userData.center.clone().add(new THREE.Vector3(0, en.group.position.y, 0))));
+  } else if (state.layer === 'zone') {
+    const m = en.units[0];
+    addLabel(en.lv.name + ' 전체 (구역도 없음 · 층 단위 검측)', 'zone', () => new THREE.Vector3(m.position.x, en.group.position.y + 2.4, m.position.z));
+  } else {
+    en.depts.forEach(d => {
+      const m = d.meshes[0];
+      addLabel(d.def.name, '', () => new THREE.Vector3(m.position.x, en.group.position.y + m.position.y + 2.2, m.position.z));
+    });
+  }
+}
+// 격자 번호: 열린 층 외곽의 북쪽(X)과 서쪽(Y) 가장자리에
+function gridLabels(en) {
+  const sh = en.lv.shell, x0 = Math.min(...sh.map(r => r[0])), x1 = Math.max(...sh.map(r => r[2])), y0 = Math.min(...sh.map(r => r[1])), y1 = Math.max(...sh.map(r => r[3]));
+  for (let gx = Math.ceil(x0); gx <= Math.floor(x1); gx++) { const [x, z] = P(gx, y1); addLabel('X' + gx, 'grid', () => new THREE.Vector3(x, en.group.position.y + 0.5, z - 3)); }
+  for (let gy = Math.ceil(y0); gy <= Math.floor(y1); gy++) { const [x, z] = P(x0, gy); addLabel('Y' + gy, 'grid', () => new THREE.Vector3(x - 3.5, en.group.position.y + 0.5, z)); }
+}
+function addLabel(text, cls, posFn) {
+  const el = document.createElement('div'); el.className = 'lbl ' + cls; el.textContent = text; labelsEl.appendChild(el);
+  labelItems.push({ el, posFn });
+}
+const tmpV = new THREE.Vector3();
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  labelItems.forEach(it => {
+    tmpV.copy(it.posFn()).project(camera);
+    if (tmpV.z > 1) { it.el.style.display = 'none'; return; }
+    it.el.style.display = '';
+    it.el.style.left = ((tmpV.x + 1) / 2 * w) + 'px'; it.el.style.top = ((1 - tmpV.y) / 2 * h) + 'px';
+  });
+}
+
+/* =====================================================================
+   8. 선택·상세 패널
+   ===================================================================== */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const vis = pickables.filter(m => m.visible && isShown(m));
+  const hit = ray.intersectObjects(vis, false)[0];
+  return hit ? hit.object : null;
+}
+function isShown(m) {
+  // 층 외벽: 전체 보기에서는 모두, 층이 열렸을 때는 그 아래층만 누를 수 있다.
+  if (m.userData.type === 'level') return state.open == null || (!isAboveOpen(m.userData.level) && m.userData.level !== state.open);
+  if (m.userData.type === 'stair') return m.userData.level === state.open && !['hyd', 'op', 'fop'].includes(state.layer);   // 점 검측 탭에서는 계단실 숨김
+  if (m.userData.type === 'hyd') return m.userData.level === state.open && state.layer !== 'op' && state.layer !== 'fop';
+  if (m.userData.type === 'op') return m.userData.level === state.open && state.layer !== 'hyd' && state.layer !== 'fop';
+  if (m.userData.type === 'fop') return m.userData.level === state.open && state.layer === 'fop';   // 열린 층의 계단실·소화전함만
+  return true;
+}
+function isAboveOpen(id) { return LEVELS.findIndex(l => l.id === id) > LEVELS.findIndex(l => l.id === state.open); }
+
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5 || e.button !== 0) return;
+  const m = pick(e);
+  if (!m) return;
+  const u = m.userData;
+  if (u.type === 'level') { openLevel(u.level); return; }
+  if (u.type === 'dept') { state.sel = { kind: 'dept', level: u.level, dept: u.dept, id: u.dept, mesh: m }; showDetail(state.sel); highlight(); }
+  if (u.type === 'zone') { state.sel = { kind: 'zone', level: u.level, id: u.zone, mesh: m }; showDetail(state.sel); highlight(); }
+  if (u.type === 'floor') { selectFloorUnit(u.level); }
+  if (u.type === 'stair') { state.sel = { kind: 'stair', level: u.level, id: u.no, mesh: m }; showDetail(state.sel); highlight(); }
+  if (u.type === 'hyd') { state.sel = { kind: 'hyd', level: u.level, id: u.id, mesh: m }; showDetail(state.sel); highlight(); }
+  if (u.type === 'op') { const op = levelGroups[u.level].ops.find(o => o.id === u.id); state.sel = { kind: 'op', level: u.level, id: u.id, mesh: op.plate }; showDetail(state.sel); highlight(); }
+  if (u.type === 'fop') { const o = levelGroups[u.level].fops.find(x => x.id === u.id); state.sel = { kind: 'fop', level: u.level, id: u.id, mesh: o.plate }; showDetail(state.sel); highlight(); }
+});
+renderer.domElement.addEventListener('dblclick', () => closeLevel());
+renderer.domElement.addEventListener('pointermove', e => {
+  const m = pick(e);
+  if (m !== state.hover) { state.hover = m; highlight(); renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; }
+});
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function showDetail(sel) {
+  const box = $('detail'), body = $('dbody');
+  if (!sel) { box.classList.remove('show'); return; }
+  const keep = box.classList.contains('show') ? box.scrollTop : 0;
+  requestAnimationFrame(() => { box.scrollTop = keep; });
+  box.classList.add('show');
+  const lv = LEVELS.find(l => l.id === sel.level);
+  let html = '';
+  if (sel.kind === 'hyd' || sel.kind === 'hydlist') { body.innerHTML = hydHtml(sel, lv); bindHyd(sel); return; }
+  if (sel.kind === 'op' || sel.kind === 'oplist') { body.innerHTML = opHtml(sel, lv); bindOp(sel); return; }
+  if (sel.kind === 'fop' || sel.kind === 'foplist') { body.innerHTML = fopHtml(sel, lv); bindFop(sel); return; }
+  if (sel.kind === 'dept' || sel.kind === 'room') {
+    // 실별 검측: 부서 전체로 하거나, 실을 골라 실 하나로 한다.
+    const d = findDept(sel.level, sel.dept).def;
+    if (sel.kind === 'dept') {
+      html += `<h2>${esc(d.name)}</h2><div class="sub">${esc(lv.name)} · ${esc(CAT[d.cat].name)} · 부서 전체 검측</div>`;
+    } else {
+      html += `<h2>${esc(d.rooms[sel.room])}</h2><div class="sub">${esc(lv.name)} · ${esc(d.name)} · 실 검측</div>`;
+      html += `<div class="acts" style="margin-top:0"><button class="btn" data-act="dept">← ${esc(d.name)} 전체로</button></div>`;
+    }
+    html += `<div class="sec">실 고르기 (실별 검측)</div><div>${d.rooms.map((r, i) => {
+      const s = unitState(sel.level, `room:${d.id}.${i}`), on = sel.kind === 'room' && sel.room === i;
+      return `<button class="chip pill ${s}" data-room="${i}" style="cursor:pointer;${on ? 'background:#3a2a22;color:var(--text)' : ''}">${esc(r)}</button>`;
+    }).join('')}</div>`;
+  } else if (sel.kind === 'zone') {
+    const m = sel.mesh, st = m.userData.stairs, own = levelGroups[sel.level].ownZones;
+    html += `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))}</h2><div class="sub">${own ? '검측 조닝도(9구역·폐우수조·기계실·전기실)' : '검측 구역(현황도)'}${st.length ? ' · 계단실 ' + esc(st.join(' ')) : ''} · 위치는 개략</div>`;
+    html += `<div class="acts" style="margin-top:0"><button class="btn" data-act="floor">${esc(lv.name)} 전체로 검측</button></div>`;
+    const near = deptsInZone(sel.level, m);
+    if (near.length) html += `<div class="sec">이 구역에 걸친 부서(참고)</div><div>${near.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`;
+  } else if (sel.kind === 'stair') {
+    html += `<h2>${esc(lv.name)} ${sel.id === 'EV' ? '물품용승강기 전실' : '계단실 #' + esc(sel.id)}</h2><div class="sub">계단실 단위 검측 · 바닥·벽체 슬리브</div>`;
+  } else {
+    const hasZones = levelGroups[sel.level].zones.length > 0;
+    html += `<h2>${esc(lv.name)} 전체</h2><div class="sub">층 단위 검측${lv.area ? ' · ' + esc(lv.area) : ''} · ${esc(lv.use)}</div>`;
+    if (hasZones) html += `<div class="later" style="margin-top:0">이 층은 구역도가 있습니다. 구역별로 하려면 도면의 구역을 누르세요.</div>`;
+  }
+  html += `<div class="sec">검측 여부 — 위 칸: 검측 완료/취소 · 아래 칸: 검측 없음</div>` + matrixHtml(sel);
+  html += `<div class="acts"><button class="btn mech" data-act="req" data-disc="mech">기계 검측요청서</button><button class="btn fire" data-act="req" data-disc="fire">소방 검측요청서</button></div>`;
+  body.innerHTML = html;
+  bindDetail(sel);
+}
+function unitOf(sel) {
+  if (sel.kind === 'zone') return 'zone:' + sel.id;
+  if (sel.kind === 'dept') return 'dept:' + sel.dept;
+  if (sel.kind === 'room') return `room:${sel.dept}.${sel.room}`;
+  if (sel.kind === 'stair') return 'stair:' + sel.id;
+  return 'floor';
+}
+function selectFloorUnit(level) {
+  const en = levelGroups[level];
+  state.sel = { kind: 'floor', level, id: 'floor', mesh: en.units[0] };
+  showDetail(state.sel); highlight();
+}
+function deptsInZone(level, zm) {
+  const lv = LEVELS.find(l => l.id === level), c = zm.userData.center, out = [];
+  zm.geometry.computeBoundingBox(); const bb = zm.geometry.boundingBox;
+  lv.depts.forEach(d => d.r.forEach(r => {
+    const b = rectToBox(r);
+    if (b.x + b.w / 2 > bb.min.x && b.x - b.w / 2 < bb.max.x && b.z + b.d / 2 > bb.min.z && b.z - b.d / 2 < bb.max.z && out.indexOf(d.name) < 0) out.push(d.name);
+  }));
+  return out;
+}
+function showOpList(level) {
+  if (!(levelGroups[level].ops || []).length) { showDetail(null); return; }
+  state.sel = { kind: 'oplist', level, id: null, mesh: null }; showDetail(state.sel); highlight();
+}
+function opHtml(sel, lv) {
+  const list = levelGroups[sel.level].ops || [];
+  const okN = list.filter(op => opState(sel.level, op.id) === 'ok').length, naN = list.filter(op => opState(sel.level, op.id) === 'na').length;
+  let t = '';
+  if (sel.kind === 'op') {
+    const op = list.find(o => o.id === sel.id), ty = OPS.types[op.item.no] || {}, e = getEntry(opKey(sel.level, sel.id)), s = opState(sel.level, sel.id);
+    t += `<h2>${esc(opName(op.item))} 오프닝</h2><div class="sub">${esc(lv.name)} · 기계 · 건축 바닥 오프닝 시공 여부 확인 · ${esc(ty.open || '')} (덕트 ${esc(ty.duct || '')}) · ${esc(ty.fan || '')}</div>`;
+    const it = op.item; t += `<div class="loc">위치: <b>X${it.gx}</b> ${it.dE >= 0 ? '동쪽' : '서쪽'} ${Math.abs(it.dE).toFixed(1)}m · <b>Y${it.gy}</b> ${it.dN >= 0 ? '북쪽' : '남쪽'} ${Math.abs(it.dN).toFixed(1)}m · ${esc(it.tps)}실</div>`;
+    t += `<table class="mx"><tr><td><button type="button" data-ok="${esc(sel.id)}" data-op="done" data-on="${s === 'ok' ? 1 : 0}" class="${s === 'ok' ? 'on' : s === 'na' ? 'na' : ''}">${s === 'ok' ? '✓ 오프닝 시공됨' : '미시공'}${e.done ? `<small>${esc(e.done)}</small>` : ''}</button></td></tr></table>`;
+  } else {
+    t += `<h2>${esc(lv.name)} 기계 바닥 오프닝</h2><div class="sub">TPS실 급기·배기 · 건축 오프닝 시공 여부만 확인 · 이름을 누르면 시공됨/미시공 · ${esc(OPS.slab || '')}</div>`;
+  }
+  t += `<div class="sec">이 층 오프닝 — 시공 확인 ${okN} / ${list.length}<button type="button" class="btn onlytodo" data-todo="1">${state.onlyTodo ? '전체 보기' : '미시공만'}</button></div><div class="hgrid op">`;
+  list.forEach(op => { const s = opState(sel.level, op.id); if (state.onlyTodo && s !== 'todo' && sel.id !== op.id) return; t += `<button type="button" data-oq="${esc(op.id)}" class="${s === 'ok' ? 'ok' : s === 'na' ? 'na' : ''}${sel.id === op.id ? ' cur' : ''}">${esc(op.item.tps.slice(4) + CIRC[op.item.no] + ' ' + ((OPS.types[op.item.no] || {}).use || ''))}${s === 'ok' ? ' ✓' : ''}</button>`; });
+  t += '</div><div class="later">위치는 바닥 오픈 확대평면도(1층~3층)의 격자선 기준 거리로 놓은 개략 위치입니다.</div>';
+  return t;
+}
+function bindOp(sel) {
+  const body = $('dbody');
+  body.querySelectorAll('[data-todo]').forEach(b => b.addEventListener('click', () => { state.onlyTodo = !state.onlyTodo; showDetail(sel); }));
+  body.querySelectorAll('[data-ok]').forEach(b => b.addEventListener('click', async () => { await saveCheck(opKey(sel.level, b.dataset.ok), b.dataset.op, b.dataset.on !== '1'); buildLabels(); showDetail(sel); }));
+  body.querySelectorAll('[data-oq]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.oq; await saveCheck(opKey(sel.level, id), 'done', opState(sel.level, id) !== 'ok'); buildLabels(); showDetail(sel);
+  }));
+}
+function showFopList(level) {
+  if (!(levelGroups[level].fops || []).length) { showDetail(null); return; }
+  state.sel = { kind: 'foplist', level, id: null, mesh: null }; showDetail(state.sel); highlight();
+}
+function fopHtml(sel, lv) {
+  const list = levelGroups[sel.level].fops || [];
+  const okN = list.filter(o => fopState(sel.level, o.id) === 'ok').length;
+  let t = '';
+  if (sel.kind === 'fop') {
+    const o = list.find(x => x.id === sel.id), it = o.item, e = getEntry(fopKey(sel.level, sel.id)), s = fopState(sel.level, sel.id);
+    t += `<h2>소방 오프닝 ${esc(sel.id)}</h2><div class="sub">${esc(lv.name)} · 소방 · 제연 ${esc(it.type)} 바닥 오프닝 ${esc(it.size)} · 건축 시공 여부 확인</div>`;
+    t += locText(sel.level, it.gx, it.gy);
+    t += `<table class="mx"><tr><td><button type="button" data-fok="${esc(sel.id)}" class="${s === 'ok' ? 'on' : ''}">${s === 'ok' ? '✓ 오프닝 시공됨' : '미시공'}${e.done ? `<small>${esc(e.done)}</small>` : ''}</button></td></tr></table>`;
+  } else {
+    t += `<h2>${esc(lv.name)} 소방 바닥 오프닝</h2><div class="sub">제연 하부 급기·전실 급기 · 건축 오프닝 시공 여부만 확인 · 번호를 누르면 시공됨/미시공</div>`;
+  }
+  t += `<div class="sec">이 층 소방 오프닝 — 시공 확인 ${okN} / ${list.length}<button type="button" class="btn onlytodo" data-todo="1">${state.onlyTodo ? '전체 보기' : '미시공만'}</button></div><div class="hgrid">`;
+  list.forEach(o => { const s = fopState(sel.level, o.id); if (state.onlyTodo && s !== 'todo' && sel.id !== o.id) return; t += `<button type="button" data-fq="${esc(o.id)}" title="${esc(o.item.type + ' ' + o.item.size)}" class="${s === 'ok' ? 'ok' : ''}${sel.id === o.id ? ' cur' : ''}">${esc(o.id.split('-')[1] + ' ' + (o.item.type === '전실 급기' ? '전실' : '하부'))}${s === 'ok' ? ' ✓' : ''}</button>`; });
+  t += `</div><div class="later">위치·크기는 ${esc(FOPS.source || '')}의 사각형을 격자선 비례로 옮긴 개략 위치입니다.</div>`;
+  return t;
+}
+function bindFop(sel) {
+  const body = $('dbody');
+  body.querySelectorAll('[data-todo]').forEach(b => b.addEventListener('click', () => { state.onlyTodo = !state.onlyTodo; showDetail(sel); }));
+  body.querySelectorAll('[data-fok], [data-fq]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.fok || b.dataset.fq; await saveCheck(fopKey(sel.level, id), 'done', fopState(sel.level, id) !== 'ok'); refreshColors(); buildLabels(); renderFloorList(); showDetail(sel);
+  }));
+}
+function showHydList(level) {
+  if (!(levelGroups[level].hyds || []).length) { showDetail(null); return; }
+  state.sel = { kind: 'hydlist', level, id: null, mesh: null }; showDetail(state.sel); highlight();
+}
+function hydHtml(sel, lv) {
+  const en = levelGroups[sel.level], list = en.hyds || [];
+  const okN = list.filter(hd => hydState(sel.level, hd.id) === 'ok').length, naN = list.filter(hd => hydState(sel.level, hd.id) === 'na').length;
+  let t = '';
+  if (sel.kind === 'hyd') {
+    const e = getEntry(hydKey(sel.level, sel.id)), s = hydState(sel.level, sel.id);
+    t += `<h2>소화전함 ${esc(sel.id)}</h2><div class="sub">${esc(lv.name)} · 소방 · 설치 검측 · 위치는 소화전 배치평면도 기준</div>`;
+    const ho = (HYD.floors[sel.level] || []).find(o => o.id === sel.id); if (ho) t += locText(sel.level, ho.gx, ho.gy);
+    t += `<table class="mx"><tr><td><button type="button" data-hk="${esc(sel.id)}" data-op="done" data-on="${s === 'ok' ? 1 : 0}" class="${s === 'ok' ? 'on' : s === 'na' ? 'na' : ''}">${s === 'ok' ? '✓ 검측 완료' : s === 'na' ? '— 검측 없음' : '미검측'}${e.done ? `<small>${esc(e.done)}</small>` : ''}</button>` +
+      `<button type="button" class="nab${s === 'na' ? ' on' : ''}" data-hk="${esc(sel.id)}" data-op="na" data-on="${s === 'na' ? 1 : 0}">${s === 'na' ? '검측 없음 취소' : '검측 없음'}</button></td></tr></table>`;
+  } else {
+    t += `<h2>${esc(lv.name)} 소화전함</h2><div class="sub">소방 · 설치 검측 · 번호를 누르면 바로 완료/취소</div>`;
+  }
+  t += `<div class="sec">이 층 소화전함 — 완료 ${okN} / ${list.length}${naN ? ' · 검측 없음 ' + naN : ''} (누르면 완료/취소)<button type="button" class="btn onlytodo" data-todo="1">${state.onlyTodo ? '전체 보기' : '미검측만'}</button></div><div class="hgrid">`;
+  list.forEach(hd => { const s = hydState(sel.level, hd.id); if (state.onlyTodo && s !== 'todo' && sel.id !== hd.id) return; t += `<button type="button" data-quick="${esc(hd.id)}" class="${s === 'ok' ? 'ok' : s === 'na' ? 'na' : ''}${sel.id === hd.id ? ' cur' : ''}">${esc(hd.id.split('-')[1])}${s === 'ok' ? ' ✓' : ''}</button>`; });
+  t += '</div>';
+  const legend = HYD && HYD.legend && HYD.legend[sel.level];
+  if (legend && legend !== list.length) t += `<div class="later">도면 범례 수량은 ${legend}개인데 위치를 찾은 것은 ${list.length}개입니다. 빠진 함은 도면을 확인해 주세요.</div>`;
+  return t;
+}
+function bindHyd(sel) {
+  const body = $('dbody');
+  body.querySelectorAll('[data-todo]').forEach(b => b.addEventListener('click', () => { state.onlyTodo = !state.onlyTodo; showDetail(sel); }));
+  body.querySelectorAll('[data-hk]').forEach(b => b.addEventListener('click', async () => {
+    await saveCheck(hydKey(sel.level, b.dataset.hk), b.dataset.op, b.dataset.on !== '1'); buildLabels(); showDetail(sel);
+  }));
+  body.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.quick, done = hydState(sel.level, id) === 'ok';
+    await saveCheck(hydKey(sel.level, id), 'done', !done); buildLabels(); showDetail(sel);
+  }));
+}
+function matrixHtml(sel) {
+  const unit = unitOf(sel);
+  let t = '<table class="mx"><tr><th></th>' + DISCS.map(d => `<th class="${d[0]}">${d[1]}</th>`).join('') + '</tr>';
+  WORKS.forEach(w => {
+    t += `<tr><th class="w">${w[1]}</th>`;
+    DISCS.forEach(d => {
+      const key = keyOf(sel.level, unit, d[0], w[0]), e = getEntry(key), on = !!e.done, na = !!e.na;
+      t += `<td><button type="button" data-op="done" data-key="${esc(key)}" data-on="${on ? 1 : 0}" class="${on ? 'on' : na ? 'na' : ''}">${on ? '✓ 검측 완료' : na ? '— 검측 없음' : '미검측'}${on ? `<small>${esc(e.done)}</small>` : na ? `<small>${esc(e.na)}</small>` : ''}</button>` +
+        `<button type="button" class="nab${na ? ' on' : ''}" data-op="na" data-key="${esc(key)}" data-on="${na ? 1 : 0}">${na ? '검측 없음 취소' : '검측 없음'}</button></td>`;
+    });
+    t += '</tr>';
+  });
+  return t + '</table>';
+}
+function whereText(sel) {
+  const lv = LEVELS.find(l => l.id === sel.level);
+  if (sel.kind === 'zone') return `${lv.name} ${zoneName(sel.id)}` + (sel.mesh.userData.stairs.length ? `(계단실 ${sel.mesh.userData.stairs.join(' ')})` : '');
+  if (sel.kind === 'dept') return `${lv.name} ${findDept(sel.level, sel.dept).def.name}`;
+  if (sel.kind === 'room') { const d = findDept(sel.level, sel.dept).def; return `${lv.name} ${d.name} ${d.rooms[sel.room]}`; }
+  if (sel.kind === 'stair') return sel.id === 'EV' ? `${lv.name} 물품용승강기 전실` : `${lv.name} 계단실 #${sel.id}`;
+  return `${lv.name} 전체`;
+}
+function bindDetail(sel) {
+  const body = $('dbody');
+  body.querySelectorAll('.mx button').forEach(b => b.addEventListener('click', async () => {
+    await saveCheck(b.dataset.key, b.dataset.op, b.dataset.on !== '1'); showDetail(sel);
+  }));
+  body.querySelectorAll('[data-room]').forEach(b => b.addEventListener('click', () => {
+    state.sel = { kind: 'room', level: sel.level, dept: sel.dept, id: sel.dept, room: +b.dataset.room, mesh: sel.mesh };
+    showDetail(state.sel);
+  }));
+  body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.act;
+    if (act === 'floor') selectFloorUnit(sel.level);
+    else if (act === 'dept') { state.sel = { kind: 'dept', level: sel.level, dept: sel.dept, id: sel.dept, mesh: sel.mesh }; showDetail(state.sel); }
+    else if (act === 'req') {
+      const disc = b.dataset.disc;
+      post({ type: 'b3d-compose', leaf: disc === 'mech' ? 'inspection-mech' : 'inspection-fire', text: `${whereText(sel)} 슬리브 검측요청서 작성해줘.` });
+    }
+  }));
+}
+/* ---------- 검측 문서번호·골라서 검측요청서 (2026-11-25) ---------- */
+state.docNo = ''; state.pick = false; state.picked = new Set();
+function docBar() {
+  return `<div class="docbar">이번 검측 문서번호 <input id="docNoIn" placeholder="예: J923-HD-검측-소기-010 (완료 누를 때 같이 기록)" value="${esc(state.docNo)}"></div>`;
+}
+function plainLoc(level, gx, gy) { return locText(level, gx, gy).replace(/<[^>]+>/g, '').replace(/^위치: /, ''); }
+/* ---------- 외부 공유(보기 전용) 화면 ---------- */
+// 상세 창: 입력 칸·고르기 없이 문서번호만 글자로 보여 주고, 누르는 방법 안내 글귀를 뺀다.
+const SHARE_DROP = [' — 위 칸: 검측 완료/취소 · 아래 칸: 검측 없음', ' · 번호를 누르면 바로 완료/취소', ' (누르면 완료/취소)', ' · 이름을 누르면 시공됨/미시공', ' · 번호를 누르면 시공됨/미시공'];
+function decorateShare(sel) {
+  const body = $('dbody');
+  body.querySelectorAll('.mx button[data-op="done"][data-key]').forEach(b => {
+    const e = CHECKS[b.dataset.key]; if (e && e.done && e.doc) { const s = document.createElement('span'); s.className = 'doc'; s.textContent = e.doc; b.appendChild(s); }
+  });
+  if (sel.kind === 'hyd') {
+    const e = getEntry(hydKey(sel.level, sel.id)), mx = body.querySelector('.mx');
+    if (e.doc && mx) { const d = document.createElement('div'); d.className = 'docbar'; d.textContent = '검측 문서번호 ' + e.doc; mx.after(d); }
+  }
+  body.querySelectorAll('.sub, .sec').forEach(el => el.childNodes.forEach(n => {
+    if (n.nodeType === 3) SHARE_DROP.forEach(t => { if (n.nodeValue.includes(t)) n.nodeValue = n.nodeValue.replace(t, ''); });
+  }));
+}
+// 전체 진행률: 층 목록 숫자(levelProgress)와 같은 기준 — 보고 있는 방식의 단위 + 계단실, 완료만 센다. 검측 없음 칸은 전체 수에서 뺀다.
+function shareTotals() {
+  const out = {};
+  DISCS.forEach(d => {
+    let n = 0, all = 0;
+    LEVELS.forEach(lv => levelUnits(lv).forEach(u => WORKS.forEach(w => {
+      const e = getEntry(keyOf(lv.id, u, d[0], w[0]));
+      if (e.done) { n++; all++; } else if (!e.na) all++;
+    })));
+    out[d[0]] = [n, all];
+  });
+  return out;
+}
+function renderShareBar() {
+  if (!SHARE) return;
+  const t = shareTotals(), dt = SHARE_META && SHARE_META.updatedAt ? new Date(SHARE_META.updatedAt) : null;
+  const p2 = n => String(n).padStart(2, '0');
+  const when = dt && !isNaN(dt) ? `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}` : '-';
+  $('sharebar').innerHTML = `<b>배곧서울대병원 1공구 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>` +
+    `<span style="color:var(--mech)">기계 ${t.mech[0]}/${t.mech[1]}</span><span style="color:var(--fire)">소방 ${t.fire[0]}/${t.fire[1]}</span>`;
+}
+if (SHARE) {
+  // 번호판·표를 눌러도 저장하지 않는다. 번호를 누르면 그 항목 상세만 연다.
+  $('dbody').addEventListener('click', ev => {
+    const sel = state.sel; if (!sel) return;
+    const b = ev.target.closest('button'); if (!b || !$('dbody').contains(b)) return;
+    const en = levelGroups[sel.level];
+    let next = null;
+    if (b.dataset.quick) { const h = (en.hyds || []).find(x => x.id === b.dataset.quick); if (h) next = { kind: 'hyd', level: sel.level, id: h.id, mesh: h.mesh }; }
+    else if (b.dataset.oq) { const o = (en.ops || []).find(x => x.id === b.dataset.oq); if (o) next = { kind: 'op', level: sel.level, id: o.id, mesh: o.plate }; }
+    else if (b.dataset.fq) { const o = (en.fops || []).find(x => x.id === b.dataset.fq); if (o) next = { kind: 'fop', level: sel.level, id: o.id, mesh: o.plate }; }
+    else if (!b.closest('.mx')) return;   // 미검측만·실 고르기·층 전체로 등은 그대로 둔다
+    ev.stopPropagation(); ev.preventDefault();
+    if (next) { state.sel = next; showDetail(next); highlight(); }
+  }, true);
+  // 열어 둔 화면: 5분마다 새 기록을 읽는다(?poll=초 로 바꿀 수 있음, 시험용). 실패하면 화면을 그대로 둔다.
+  const pollSec = Math.max(5, +new URLSearchParams(location.search).get('poll') || 300);
+  setInterval(async () => {
+    try {
+      const [c, mt] = await Promise.all([shareJson('data/checks.json'), shareJson('data/meta.json').catch(() => SHARE_META)]);
+      CHECKS = c.items || {}; SHARE_META = mt;
+      refreshColors(); renderFloorList(); buildLabels(); renderShareBar();
+      if (state.open) updateCrumb();
+      if (state.sel) showDetail(state.sel);
+    } catch (e) { /* 신호가 끊겼을 때: 다음 차례에 다시 */ }
+  }, pollSec * 1000);
+  // 휴대폰: 층·메뉴 판을 접었다 편다
+  $('navBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  $('flist').addEventListener('click', () => document.body.classList.remove('nav-open'));
+  $('help').textContent = '끌기: 회전 · 두 손가락/오른쪽 끌기: 이동 · 휠/벌리기: 확대';
+  document.title = '배곧서울대병원 1공구 검측 현황';
+}
+function decorate(sel) {
+  const body = $('dbody'); if (!body) return;
+  if (SHARE) { decorateShare(sel); return; }
+  if (['op', 'oplist', 'fop', 'foplist'].includes(sel.kind)) return;   // 오프닝은 시공 여부 확인만(문서번호·요청서 없음)
+  const point = ['hyd', 'hydlist'].includes(sel.kind);
+  // 한 항목: 문서번호 칸
+  let key = null;
+  if (sel.kind === 'hyd') key = hydKey(sel.level, sel.id);
+  if (key) {
+    const e = getEntry(key), mx = body.querySelector('.mx');
+    const d = document.createElement('div'); d.className = 'docbar';
+    d.innerHTML = `검측 문서번호 <input id="docOne" placeholder="예: J923-HD-검측-소기-010" value="${esc(e.doc || '')}">`;
+    if (mx) mx.after(d);
+    d.querySelector('input').addEventListener('change', async ev => { await saveCheck(key, 'doc', ev.target.value.trim()); toast('문서번호를 저장했습니다.'); });
+  }
+  // 구역·계단실 표: 완료 칸에 문서번호 표시, '이번 검측 문서번호' 칸
+  body.querySelectorAll('.mx button[data-op="done"].on, .mx button[data-op="done"][data-key]').forEach(b => {
+    const e = CHECKS[b.dataset.key]; if (e && e.done && e.doc) { const s = document.createElement('span'); s.className = 'doc'; s.textContent = e.doc; b.appendChild(s); }
+  });
+  const sec = point ? body.querySelector('.hgrid') : body.querySelector('.mx');
+  if (sec && !key) {
+    const w = document.createElement('div'); w.innerHTML = docBar(); sec.before(w.firstChild);
+  }
+  const din = body.querySelector('#docNoIn'); if (din) din.addEventListener('input', ev => { state.docNo = ev.target.value.trim(); });
+  // 번호판: 골라서 검측요청서
+  const grid = body.querySelector('.hgrid');
+  if (!grid) return;
+  const isHyd = sel.kind === 'hyd' || sel.kind === 'hydlist';
+  const bar = document.createElement('div'); bar.className = 'pickbar';
+  bar.innerHTML = `<button type="button" class="btn${state.pick ? ' on' : ''}" data-pk="mode">${state.pick ? '요청서 고르기 끝' : '요청서용 고르기'}</button>` +
+    (state.pick ? `<button type="button" class="btn" data-pk="todo">미검측 모두 고르기</button><button type="button" class="btn" data-pk="clear">고른 것 지우기</button><button type="button" class="btn ${isHyd ? 'fire' : 'mech'}" data-pk="go">고른 ${state.picked.size}개로 ${isHyd ? '소방' : '기계'} 검측요청서</button>` : '');
+  grid.after(bar);
+  if (state.pick) grid.querySelectorAll('button').forEach(b => {
+    const id = b.dataset.quick || b.dataset.oq; if (state.picked.has(id)) b.classList.add('picked');
+    // 고르기 중에는 번호를 눌러도 완료로 바뀌지 않고 골라지기만
+    b.addEventListener('click', ev => { ev.stopImmediatePropagation(); state.picked.has(id) ? state.picked.delete(id) : state.picked.add(id); showDetail(sel); }, true);
+  });
+  bar.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.pk, en = levelGroups[sel.level];
+    if (k === 'mode') { state.pick = !state.pick; if (!state.pick) state.picked.clear(); }
+    if (k === 'clear') state.picked.clear();
+    if (k === 'todo') (isHyd ? en.hyds : en.ops).forEach(x => { if ((isHyd ? hydState(sel.level, x.id) : opState(sel.level, x.id)) === 'todo') state.picked.add(x.id); });
+    if (k === 'go') { requestText(sel, isHyd); return; }
+    showDetail(sel);
+  }));
+}
+function requestText(sel, isHyd) {
+  const lv = LEVELS.find(l => l.id === sel.level), en = levelGroups[sel.level];
+  const ids = [...state.picked].sort();
+  if (!ids.length) { toast('요청서에 넣을 항목을 먼저 고르세요.'); return; }
+  let text;
+  if (isHyd) {
+    const parts = ids.map(id => { const o = (HYD.floors[sel.level] || []).find(x => x.id === id); return o ? `${id.split('-')[1]}(${plainLoc(sel.level, o.gx, o.gy)})` : id; });
+    text = `${lv.name} 소화전함 ${ids.length}개 설치 검측요청서 작성해줘. 번호·위치: ${parts.join(', ')}` + (state.docNo ? ` / 문서번호 ${state.docNo}` : '');
+  } else {
+    const parts = ids.map(id => { const op = en.ops.find(o => o.id === id), ty = OPS.types[op.item.no] || {}; return `${op.item.tps} ${CIRC[op.item.no]} ${ty.use || ''} ${ty.open || ''}`; });
+    text = `${lv.name} TPS실 바닥 오프닝 ${ids.length}개 검측요청서 작성해줘. 대상: ${parts.join(', ')}` + (state.docNo ? ` / 문서번호 ${state.docNo}` : '');
+  }
+  post({ type: 'b3d-compose', leaf: isHyd ? 'inspection-fire' : 'inspection-mech', text });
+  state.pick = false; state.picked.clear();
+}
+// 상세 패널을 그릴 때마다 덧붙인다
+const showDetailBase = showDetail;
+showDetail = function (sel) { showDetailBase(sel); if (sel) decorate(sel); };
+function post(msg) {
+  if (window.parent && window.parent !== window) window.parent.postMessage(msg, location.origin);
+  else toast('대시보드 안에서 열면 이 버튼이 동작합니다.');
+}
+$('close').addEventListener('click', () => { state.sel = null; showDetail(null); highlight(); });
+
+/* =====================================================================
+   9. 왼쪽 목록·범례·안내
+   ===================================================================== */
+// 층의 검측 진행: 보고 있는 방식(구역별/실별)의 단위 + 계단실에서 완료된 칸 수(공종별)
+function levelUnits(lv) {
+  const en = levelGroups[lv.id];
+  const base = state.layer === 'dept' ? [].concat(...lv.depts.map(deptUnits)) : (en.zones.length ? en.zones.map(m => 'zone:' + m.userData.zone) : ['floor']);
+  return base.concat((en.stairs || []).map(s => 'stair:' + s.no));
+}
+function opCount(lv) {
+  const list = (levelGroups[lv.id] && levelGroups[lv.id].ops) || []; if (!list.length) return '';
+  const ok = list.filter(op => opState(lv.id, op.id) === 'ok').length;
+  return `<span style="color:var(--mech)">오프닝 ${ok}/${list.length}</span>`;
+}
+function fopCount(lv) {
+  const list = (levelGroups[lv.id] && levelGroups[lv.id].fops) || []; if (!list.length) return '';
+  const ok = list.filter(o => fopState(lv.id, o.id) === 'ok').length;
+  return `<span style="color:#ffa040">소방 오프닝 ${ok}/${list.length}</span>`;
+}
+function hydCount(lv) {
+  const list = (levelGroups[lv.id] && levelGroups[lv.id].hyds) || []; if (!list.length) return '';
+  const ok = list.filter(hd => hydState(lv.id, hd.id) === 'ok').length;
+  return `<span style="color:#ff8f7a">소화전 ${ok}/${list.length}</span>`;
+}
+function levelProgress(lv) {
+  const out = {};
+  DISCS.forEach(d => { let n = 0; levelUnits(lv).forEach(u => WORKS.forEach(w => { if (isDone(lv.id, u, d[0], w[0])) n++; })); out[d[0]] = n; });
+  return out;
+}
+function renderFloorList() {
+  const box = $('flist'); box.innerHTML = '';
+  LEVELS.slice().reverse().forEach(lv => {
+    const d = document.createElement('div'); d.className = 'fl' + (state.open === lv.id ? ' on' : '');
+    const p = levelProgress(lv), hc = hydCount(lv), oc = opCount(lv);
+    d.innerHTML = `<span class="code">${lv.id}</span>${lv.ffl != null ? `<span class="ffl" title="${esc(FFL_NOTE[lv.id] || '')}">FFL ${fmtEl(lv.ffl)}${lv.storey ? ` · 층고 ${lv.storey.toLocaleString('en-US')}` : ''}</span>` : ''}<span class="use" title="${esc(lv.use)}">${esc(lv.use)}</span>
+      ${state.layer === 'hyd'
+        ? `<span class="bars">${hc || '<span>소화전함 도면 없음</span>'}</span>`
+        : state.layer === 'op'
+        ? `<span class="bars">${oc || '<span>오프닝 도면 없음</span>'}</span>`
+        : state.layer === 'fop'
+        ? `<span class="bars">${fopCount(lv) || '<span>소방 오프닝 도면 없음</span>'}</span>`
+        : `<span class="bars" title="검측 완료 칸 수(작업×단위)"><span style="color:var(--mech)">기계 ${p.mech}</span><span style="color:var(--fire)">소방 ${p.fire}</span>${hc}${oc}</span>`}`;
+    d.addEventListener('click', () => state.open === lv.id ? closeLevel() : openLevel(lv.id));
+    box.appendChild(d);
+  });
+}
+function renderLegend() {
+  const L = $('legend');
+  if (state.layer === 'op') {
+    L.innerHTML = '<span><b>기계 바닥 오프닝 · 건축 시공 여부 확인</b></span><span><i style="background:#6fcbff"></i>미시공</span><span><i style="background:#5fd39a"></i>시공 확인</span>';
+    return;
+  }
+  if (state.layer === 'fop') {
+    L.innerHTML = '<span><b>소방 바닥 오프닝 · 건축 시공 여부 확인</b></span><span><i style="background:#ffa040"></i>미시공</span><span><i style="background:#5fd39a"></i>시공 확인</span>';
+    return;
+  }
+  if (state.layer === 'hyd') {
+    L.innerHTML = '<span><b>소화전함 · 소방 설치 검측</b></span><span><i style="background:#ff4a3a"></i>미검측</span><span><i style="background:#5fd39a"></i>검측 완료</span><span><i style="background:#7a7a7a"></i>검측 없음</span>';
+    return;
+  }
+  if (state.mode === 'off' && state.layer === 'dept') {
+    L.innerHTML = Object.values(CAT).map(c => `<span><i style="background:#${c.color.toString(16).padStart(6, '0')}"></i>${c.name}</span>`).join('');
+  } else if (state.mode !== 'off') {
+    const nm = { both: '기계+소방', mech: '기계', fire: '소방' }[state.mode];
+    L.innerHTML = `<span><b>${nm} · 바닥·벽체 슬리브</b></span>` +
+      STATUS.map(s => `<span><i style="background:#${STATUS_COLOR[s[0]].toString(16).padStart(6, '0')}"></i>${s[1]}</span>`).join('');
+  } else {
+    L.innerHTML = '<span>검측 상태 색 꺼짐</span>';
+  }
+}
+function updateCrumb() {
+  const c = $('crumb'), back = $('back');
+  if (!state.open) { c.innerHTML = '<b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다'; back.style.display = 'none'; return; }
+  const lv = LEVELS.find(l => l.id === state.open);
+  const ffl = lv.ffl == null ? '' : ` <span class="cffl">FFL ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} FFL ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
+  c.innerHTML = `<b>${esc(lv.name)}</b>${ffl}${lv.area ? ' · ' + esc(lv.area) : ''} · ${esc(lv.use)}` +
+    (state.layer === 'zone' ? ` <button class="btn" id="floorUnitBtn" style="margin-left:6px;padding:2px 8px">층 전체 검측</button>` : '');
+  const fb = $('floorUnitBtn'); if (fb) fb.addEventListener('click', () => selectFloorUnit(state.open));
+  const hl = (levelGroups[state.open].hyds || []);
+  if (hl.length) {
+    const hb = document.createElement('button'); hb.className = 'btn'; hb.style.cssText = 'margin-left:6px;padding:2px 8px;color:#ff8f7a';
+    hb.textContent = '소화전함 ' + hl.filter(hd => hydState(state.open, hd.id) === 'ok').length + '/' + hl.length;
+    hb.addEventListener('click', () => { state.sel = { kind: 'hydlist', level: state.open, id: null, mesh: null }; showDetail(state.sel); });
+    c.appendChild(hb);
+  }
+  const ol = (levelGroups[state.open].ops || []);
+  if (ol.length) {
+    const ob = document.createElement('button'); ob.className = 'btn'; ob.style.cssText = 'margin-left:6px;padding:2px 8px;color:var(--mech)';
+    ob.textContent = '기계 오프닝 ' + ol.filter(op => opState(state.open, op.id) === 'ok').length + '/' + ol.length;
+    ob.addEventListener('click', () => { state.sel = { kind: 'oplist', level: state.open, id: null, mesh: null }; showDetail(state.sel); });
+    c.appendChild(ob);
+  }
+  back.style.display = '';
+}
+$('back').addEventListener('click', closeLevel);
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  state.mode = b.dataset.mode; refreshColors(); renderFloorList(); renderLegend();
+}));
+document.querySelectorAll('#layerSeg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#layerSeg button').forEach(x => x.classList.toggle('on', x === b));
+  state.layer = b.dataset.layer; state.sel = null; showDetail(null); applyLayer(); renderFloorList(); renderLegend();
+  if (state.layer === 'hyd' && state.open) showHydList(state.open);
+  if (state.layer === 'op' && state.open) showOpList(state.open);
+  if (state.layer === 'fop' && state.open) showFopList(state.open);
+}));
+state.plan = true;
+$('planBtn').addEventListener('click', () => {
+  state.plan = !state.plan; $('planBtn').classList.toggle('on', state.plan); $('planBtn').textContent = state.plan ? '도면 바닥 켜짐' : '도면 바닥 꺼짐'; applyLayer();
+});
+$('xrayBtn').addEventListener('click', () => {
+  state.xray = !state.xray; $('xrayBtn').classList.toggle('on', state.xray);
+  if (state.open) closeLevel(); else applyLayer();
+});
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 2600); }
+
+// 대시보드가 특정 층을 열어 달라고 할 때
+window.addEventListener('message', ev => {
+  if (ev.origin !== location.origin || !ev.data) return;
+  if (ev.data.type === 'b3d-open' && levelGroups[ev.data.floor]) openLevel(ev.data.floor);
+  if (ev.data.type === 'b3d-reload') loadData().then(() => { refreshColors(); renderFloorList(); if (state.sel) showDetail(state.sel); });
+});
+
+/* =====================================================================
+   10. 시작
+   ===================================================================== */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+  camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+// 시간 기준 애니메이션: 화면이 느려도(프레임이 적어도) 같은 시간에 끝난다
+let lastT = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now(), dt = Math.min(0.5, (now - lastT) / 1000); lastT = now;
+  const ease = 1 - Math.pow(0.88, dt * 60);
+  if (fly) {
+    fly.k = Math.min(1, fly.k + dt / 0.5); const t = 1 - Math.pow(1 - fly.k, 3);
+    camera.position.lerpVectors(fly.p0, fly.p1, t); controls.target.lerpVectors(fly.t0, fly.t1, t);
+    if (fly.k >= 1) fly = null;
+  }
+  Object.values(levelGroups).forEach(en => {
+    en.lift += (en.liftTarget - en.lift) * ease; en.fade += (en.fadeTarget - en.fade) * ease;
+    en.group.position.y = en.lv.y + en.lift;
+    en.group.visible = !(en.above && en.fade < 0.03);   // 열린 층 위는 떠오르며 사라진다
+    en.shells.forEach(s => {
+      s.material.forEach(mm => { mm.opacity = en.fade; mm.depthWrite = en.fade > 0.6; });
+      s.castShadow = en.fade > 0.6; s.userData.edges.material.opacity = en.above ? 0.05 : 0.12 + (1 - en.fade) * 0.35;
+    });
+  });
+  controls.update();
+  renderer.render(scene, camera);
+  placeLabels();
+}
+
+(async function start() {
+  resize();
+  LEVELS.forEach(buildLevel);
+  try { await loadData(); } catch (e) { toast(e.message); }
+  buildZones(); buildCores(); buildHydrants(); buildOpenings(); buildFireOpenings(); buildColumns(); buildPlans();
+  refreshColors(); renderFloorList(); renderLegend(); updateCrumb(); buildLabels(); renderShareBar();
+  if (SHARE && !(PLANS && PLANS.floors)) $('planBtn').style.display = 'none';   // 평면도를 내보내지 않은 공유 화면
+  if (!HAS_SERVER && !SHARE) toast('대시보드 밖에서 열려 체크는 이 브라우저에만 저장됩니다.');
+  const q = new URLSearchParams(location.search).get('floor');
+  if (q && levelGroups[q]) openLevel(q);
+  animate();
+})();
+</script>
+</body>
+</html>
