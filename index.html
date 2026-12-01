@@ -644,7 +644,9 @@ async function loadCloud() {
 function afterCloud() {
   refreshColors(); renderFloorList(); buildLabels(); renderShareBar(); renderEditBar();
   if (state.open) updateCrumb();
-  if (state.sel) showDetail(state.sel);
+  // 상세 창의 입력 칸(문서번호)에 글자를 넣는 중이면 다시 그리지 않는다 — 5분 주기 새로 읽기가 쓰던 글자를 지우지 않게
+  const a = document.activeElement, typing = !!(a && a.tagName === 'INPUT' && $('dbody').contains(a));
+  if (state.sel && !typing) showDetail(state.sel);
 }
 
 /* ---------- 자체 시험: 주소 끝에 ?selftest=1 을 붙여 열면 window.__b3dSelfTest = { pass, fail[] } ----------
