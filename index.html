@@ -189,7 +189,9 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
   body.share #crumb .btn, body.share #back { padding: 6px 10px !important; font-size: 12px; }
   body.share #detail .hgrid button, body.share .mx button, body.share #detail .btn, body.share #detail button.chip { min-height: 36px; }
   body.share .fl { padding-top: 8px; padding-bottom: 8px; }
-  body.share #legend, body.share #help { display: none; }
+  body.share #legend { display: none; }
+  body.share #help { left: 8px; right: 8px; bottom: 10px; text-align: center; font-size: 12px; color: var(--text-2); pointer-events: none; }
+  body.share #detail.show ~ #help { display: none; }
   body.share #detail { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 48dvh; border-radius: 14px 14px 0 0; }
 }
 </style>
@@ -1467,7 +1469,6 @@ if (SHARE) {
     document.body.classList.remove('nav-open');
   }, true);
   $('back').textContent = '← 건물 전체';
-  $('help').textContent = '끌기: 회전 · 두 손가락/오른쪽 끌기: 이동 · 휠/벌리기: 확대';
   document.title = '배곧서울대병원 1공구 검측 현황';
 }
 function decorate(sel) {
@@ -1612,6 +1613,8 @@ function renderLegend() {
 }
 function updateCrumb() {
   const c = $('crumb'), back = $('back');
+  // 외부 공유 화면: 아래 안내줄에 나가는 방법을 적는다(사용자 2026-12-01)
+  if (SHARE) $('help').textContent = state.open ? '건물 밖 빈 곳을 두 번 누르면 건물 전체로 나갑니다' : '층을 누르면 열립니다 · 끌기: 회전 · 두 손가락: 이동·확대';
   if (!state.open) { c.innerHTML = '<b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다'; back.style.display = 'none'; return; }
   const lv = LEVELS.find(l => l.id === state.open);
   const ffl = lv.ffl == null ? '' : ` <span class="cffl">FFL ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} FFL ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
