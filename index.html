@@ -178,7 +178,14 @@ body.share .mx button { cursor: default; }
   body.share #flist { min-height: 120px; }
   body.share #layerSeg { overflow-x: auto; }
   body.share #layerSeg button { flex: none; padding: 7px 10px; white-space: nowrap; }
-  body.share #top { left: 112px; right: 8px; top: 8px; }
+  body.share #top { left: 8px; right: 8px; top: 8px; gap: 6px; }
+  body.share #sharebar { flex-basis: auto; flex: 1 1 0; min-width: 0; margin-left: 104px; min-height: 33px; box-sizing: border-box; padding: 5px 10px; }
+  body.share #sharebar b { font-size: 12px; }
+  body.share #crumb { flex: 1 1 100%; min-width: 0; box-sizing: border-box; font-size: 11px; max-height: 30dvh; overflow: auto; }
+  body.share #crumb .cffl { white-space: normal; margin-left: 0; display: inline-block; }
+  body.share #crumb .btn, body.share #back { padding: 6px 10px !important; font-size: 12px; }
+  body.share #detail .hgrid button, body.share .mx button, body.share #detail .btn, body.share #detail button.chip { min-height: 36px; }
+  body.share .fl { padding-top: 8px; padding-bottom: 8px; }
   body.share #legend, body.share #help { display: none; }
   body.share #detail { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 48dvh; border-radius: 14px 14px 0 0; }
 }
@@ -1058,7 +1065,13 @@ function applyLayer() {
 }
 
 let fly = null;
-function flyTo(pos, target) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
+// 세로로 긴 화면(휴대폰)에서는 건물이 옆으로 잘리지 않게 카메라를 더 뒤로 뺀다. 가로 화면은 그대로.
+function portraitFit(pos, target) {
+  if (camera.aspect >= 1) return pos;
+  const k = Math.min(2.4, 0.8 / camera.aspect);
+  return k <= 1 ? pos : target.clone().add(pos.clone().sub(target).multiplyScalar(k));
+}
+function flyTo(pos, target) { pos = portraitFit(pos, target); fly ={ p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
 
 /* =====================================================================
    7. 라벨(HTML) — 열린 층의 부서/구간 이름, 전체 보기에서는 층 이름
@@ -1154,10 +1167,11 @@ function isShown(m) {
 }
 function isAboveOpen(id) { return LEVELS.findIndex(l => l.id === id) > LEVELS.findIndex(l => l.id === state.open); }
 
-let downAt = null;
-renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+let downAt = null, lastTouch = false;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; lastTouch = e.pointerType === 'touch'; });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5 || e.button !== 0) return;
+  // 손가락은 누르는 동안 조금 밀리므로 누르기로 보는 거리를 넉넉히 준다
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (e.pointerType === 'touch' ? 14 : 5) || e.button !== 0) return;
   const m = pick(e);
   if (!m) return;
   const u = m.userData;
@@ -1170,7 +1184,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (u.type === 'op') { const op = levelGroups[u.level].ops.find(o => o.id === u.id); state.sel = { kind: 'op', level: u.level, id: u.id, mesh: op.plate }; showDetail(state.sel); highlight(); }
   if (u.type === 'fop') { const o = levelGroups[u.level].fops.find(x => x.id === u.id); state.sel = { kind: 'fop', level: u.level, id: u.id, mesh: o.plate }; showDetail(state.sel); highlight(); }
 });
-renderer.domElement.addEventListener('dblclick', () => closeLevel());
+// 손가락으로 빠르게 두 번 누르면(항목 두 개를 연달아 고를 때) 층이 닫히지 않게 한다. 휴대폰에서는 '전체 보기' 단추로 닫는다.
+renderer.domElement.addEventListener('dblclick', () => { if (!lastTouch) closeLevel(); });
 renderer.domElement.addEventListener('pointermove', e => {
   const m = pick(e);
   if (m !== state.hover) { state.hover = m; highlight(); renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; }
@@ -1397,26 +1412,13 @@ function decorateShare(sel) {
     if (n.nodeType === 3) SHARE_DROP.forEach(t => { if (n.nodeValue.includes(t)) n.nodeValue = n.nodeValue.replace(t, ''); });
   }));
 }
-// 전체 진행률: 층 목록 숫자(levelProgress)와 같은 기준 — 보고 있는 방식의 단위 + 계단실, 완료만 센다. 검측 없음 칸은 전체 수에서 뺀다.
-function shareTotals() {
-  const out = {};
-  DISCS.forEach(d => {
-    let n = 0, all = 0;
-    LEVELS.forEach(lv => levelUnits(lv).forEach(u => WORKS.forEach(w => {
-      const e = getEntry(keyOf(lv.id, u, d[0], w[0]));
-      if (e.done) { n++; all++; } else if (!e.na) all++;
-    })));
-    out[d[0]] = [n, all];
-  });
-  return out;
-}
+// 머리줄: 제목과 마지막 갱신 시각만(전체 진행률은 사용자 2026-12-01 지시로 뺌).
 function renderShareBar() {
   if (!SHARE) return;
-  const t = shareTotals(), dt = SHARE_META && SHARE_META.updatedAt ? new Date(SHARE_META.updatedAt) : null;
+  const dt = SHARE_META && SHARE_META.updatedAt ? new Date(SHARE_META.updatedAt) : null;
   const p2 = n => String(n).padStart(2, '0');
   const when = dt && !isNaN(dt) ? `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}` : '-';
-  $('sharebar').innerHTML = `<b>배곧서울대병원 1공구 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>` +
-    `<span style="color:var(--mech)">기계 ${t.mech[0]}/${t.mech[1]}</span><span style="color:var(--fire)">소방 ${t.fire[0]}/${t.fire[1]}</span>`;
+  $('sharebar').innerHTML = `<b>배곧서울대병원 1공구 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>`;
 }
 if (SHARE) {
   // 번호판·표를 눌러도 저장하지 않는다. 번호를 누르면 그 항목 상세만 연다.
@@ -1611,7 +1613,7 @@ function updateCrumb() {
     ob.addEventListener('click', () => { state.sel = { kind: 'oplist', level: state.open, id: null, mesh: null }; showDetail(state.sel); });
     c.appendChild(ob);
   }
-  back.style.display = '';
+  back.style.display = SHARE ? 'inline-block' : '';   // 외부 공유 화면(휴대폰)에서는 '전체 보기' 단추로 층을 닫는다
 }
 $('back').addEventListener('click', closeLevel);
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
@@ -1680,6 +1682,7 @@ function animate() {
 
 (async function start() {
   resize();
+  camera.position.copy(portraitFit(HOME.pos.clone(), HOME.target));
   LEVELS.forEach(buildLevel);
   try { await loadData(); } catch (e) { toast(e.message); }
   buildZones(); buildCores(); buildHydrants(); buildOpenings(); buildFireOpenings(); buildColumns(); buildPlans();
