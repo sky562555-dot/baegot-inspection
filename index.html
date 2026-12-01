@@ -65,6 +65,7 @@ button { cursor: pointer; }
 .fl { display: grid; grid-template-columns: 44px 1fr; gap: 2px 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
 .fl:hover { background: var(--raise); }
 .fl.on { background: var(--raise-2); border-color: var(--coral-dim); }
+.flh { position: sticky; top: -4px; z-index: 1; padding: 7px 8px 5px; font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--coral-strong); background: #111110; border-bottom: 1px solid var(--hair); }
 .fl .ffl { font-size: 11px; color: #9ad0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fl .code { grid-row: span 3; font-weight: 700; font-size: 13px; align-self: center; color: var(--text); }
 .fl .use { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,7 +201,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
 <div id="stage"></div>
 <div id="labels"></div>
 <div id="floors">
-  <div id="brand" class="card"><b>배곧서울대병원 3D</b><span>지하1층·지상12층 · 실시설계설명서 층별 조닝</span></div>
+  <div id="brand" class="card"><b>배곧서울대병원 3D</b><span>병원동 지하1층·지상12층 · 주차동 지상3층</span></div>
   <div id="modes" class="card">
     <div class="seg" id="layerSeg">
       <button data-layer="zone" class="on">구역별 검측</button><button data-layer="dept">실별 검측</button><button data-layer="op">기계 오프닝</button><button data-layer="fop">소방 오프닝</button><button data-layer="hyd">소화전함</button>
@@ -273,7 +274,8 @@ const CAT = {
   edu:    { name: '교육연구부',   color: 0xa58be0 },
   amen:   { name: '편의·부대',    color: 0xe8d36a },
   mep:    { name: '기계·전기·공조', color: 0x8c949c },
-  pub:    { name: '공용(홀·가로)', color: 0xbfc5cc }
+  pub:    { name: '공용(홀·가로)', color: 0xbfc5cc },
+  park:   { name: '주차장',       color: 0x6f8196 }
 };
 
 const ROOMS = {
@@ -433,6 +435,60 @@ const fmtEl = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleSt
   for (let i = i1 - 1; i >= 0; i--) { y -= LEVELS[i].h; LEVELS[i].y = y; }
 })();
 
+/* =====================================================================
+   1-1. 주차동(2026-12-01 추가) — 건축 「A131 주차동 평면도」「A133 주차동 주단면도」「A101 주차동 면적산출표」
+   (02_도면\01_건축(BF,업데이트)-261106, 모형 X-PLAN(주차동)·S-ST_주심(주차동)), 위치는 「A12-002 확대 배치도」.
+   지상 3층 + 옥상 주차: 1층 EL±0 · 2층 +3,200 · 3층 +6,400 · 옥상 SL +9,600 · 승강기 옥탑 +15,200(층고 각 3,200).
+   좌표는 주차동 격자 번호(ga = A1~A10 동서, gb = B1~B16 남북)이고 PK(ga, gb)가 3D 위치로 바꾼다.
+   격자 간격은 구조 기둥 배치에서 읽었고, 외곽은 격자에서 300 밖(평면도 외벽선)이다. ㄱ자 평면(북서쪽 A1~A2 × B8~B16이 빠짐).
+   연결통로는 3층에서 병원동 2층(EL+6,000)으로 간다(A8~A10은 연결통로 기둥열).
+   실 범위는 평면도의 실 이름·블록 위치로 잡은 개략이고, 계단·AV 옥탑 높이(3.15m)는 AV 상부 T/SLAB +12,750에 맞춘 가정이다.
+   배치도의 B1~B16 치수(114,600)는 구조 기둥 간격 합(116,100)과 다르다 — 외곽 길이(116,700)와 맞는 구조 값을 썼다.
+   ===================================================================== */
+const PAX = [[1, 25.1], [2, 33.7], [3, 38.9], [4, 46.5], [5, 56.1], [6, 63.7], [7, 69.9], [8, 71.95], [9, 86.95], [10, 101.95]];   // 주차동 평면 좌표(m)
+const PBY = [[1, 28.9], [2, 33.7], [3, 42.8], [4, 51.1], [5, 57.0], [6, 65.4], [7, 73.8], [8, 82.2], [9, 90.6], [10, 99.0], [11, 107.4], [12, 115.8], [13, 124.2], [14, 132.6], [15, 140.2], [16, 145.0]];
+// 배치도: 주차동 평면 좌표 + (21.605, 37.395) = 배치도 좌표(m). 병원동 X0 = 126.01 · Y0 = 50.9, X0~X13 = 110.1m.
+// 이 3D는 병원동 격자를 실제보다 0.8% 작게 잡고 있어(X0~X13 109.2m) 주차동도 같은 비율(PKS)로 놓는다.
+const PKS = (P(13, 0)[0] - P(0, 0)[0]) / 110.1;
+const PK = (ga, gb) => [P(0, 0)[0] + (gpt(ga, PAX) + 21.605 - 126.01) * PKS, P(0, 0)[1] - (gpt(gb, PBY) + 37.395 - 50.9) * PKS];
+
+// 사각형은 병원동과 같이 [서 ga, 남 gb, 동 ga, 북 gb]
+const PSHELL = [[0.965, 0.9375, 7.146, 8.036], [1.965, 8.036, 7.146, 16.0625]];   // 남쪽 A1~A7 × B1~B8, 북쪽 A2~A7 × B8~B16
+const PWC = [5.70, 8.05, 6.79, 8.61], PAV = [2.11, 15.06, 2.38, 15.94], PBRIDGE = [7.146, 7.60, 10.17, 8.07];
+const pkDepts = (p, cars, more) => [{ id: p + '-park', name: `주차장 (${cars}대)`, cat: 'park', low: true, r: PSHELL, rooms: [] }].concat(more);
+const pkRamp = (p, r) => ({ id: p + '-ramp', name: '주차경사로#2', cat: 'pub', r: [r], rooms: [] });
+const pkWc = (p, rooms) => ({ id: p + '-wc', name: '화장실·PS', cat: 'mep', r: [PWC], rooms });
+const pkAv = p => ({ id: p + '-av', name: 'AV', cat: 'mep', r: [PAV], rooms: [] });
+const PLEVELS = [
+  { id: 'P1F', name: '주차동 1층', area: '4,635.83㎡', use: '주차장 133대 · 주차관리사무실·경비실 · 주차경사로#2', depts: pkDepts('p1', 133, [
+    pkRamp('p1', [1.07, 3.0, 1.93, 5.19]),
+    { id: 'p1-office', name: '주차관리사무실·경비실', cat: 'admin', r: [[1.03, 6.0, 1.9, 6.97]], rooms: ['주차관리사무실', '경비실', '샤워실', '화장실'] },
+    pkWc('p1', ['화장실(남)', '화장실(여)', '청소도구', 'PS']),
+    { id: 'p1-rest', name: '주차요원 휴게실', cat: 'amen', r: [[2.39, 15.17, 3.0, 15.94]], rooms: ['주차요원 휴게실'] },
+    pkAv('p1') ]) },
+  { id: 'P2F', name: '주차동 2층', area: '4,635.83㎡', use: '주차장 138대 · 주차경사로#2', depts: pkDepts('p2', 138, [
+    pkRamp('p2', [1.07, 3.0, 1.93, 6.88]), pkWc('p2', ['화장실(남)', '화장실(여)', 'PS']), pkAv('p2') ]) },
+  { id: 'P3F', name: '주차동 3층', area: '4,756.18㎡', use: '주차장 133대 · 연결통로(병원동 2층) · 주차경사로#2',
+    tops: [{ r: PBRIDGE, h: 4.1, y0: -0.4 }],   // 연결통로: 바닥 EL+6,400 → +6,000, 지붕 EL+10,150
+    depts: pkDepts('p3', 133, [
+    pkRamp('p3', [1.07, 3.0, 1.93, 6.88]), pkWc('p3', ['화장실(남)', '화장실(여)', '장애인 화장실', 'PS']), pkAv('p3'),
+    { id: 'p3-bridge', name: '연결통로(병원동 2층)', cat: 'pub', r: [PBRIDGE], rooms: [] } ]) },
+  { id: 'PRF', name: '주차동 옥상', area: null, use: '옥상 주차장 151대 · 계단·승강기 옥탑', roof: true, h: 1.2, coreH: 3.2, elTag: 'SL',
+    tops: [{ r: [6.15, 0.9375, 7.146, 1.85], h: 3.15 }, { r: [6.15, 15.15, 7.146, 16.0625], h: 3.15 }, { r: [5.9, 7.3, 7.146, 8.036], h: 5.6 }, { r: PAV, h: 3.15 }],   // 계단 #1·#2, 승강기(옥탑 +15,200), AV
+    depts: pkDepts('pr', 151, [ pkRamp('pr', [1.07, 3.42, 1.93, 6.88]), pkAv('pr') ]) }
+];
+const PFFL = { P1F: 0, P2F: 3200, P3F: 6400, PRF: 9600 };
+PLEVELS.forEach((lv, i) => {
+  Object.assign(lv, { bldg: 'P', kind: 'park', P: PK, axes: ['A', 'B'], gridX: [1, 7], gridY: [1, 16], shell: PSHELL });
+  const up = PLEVELS[i + 1];
+  lv.ffl = PFFL[lv.id]; lv.y = lv.ffl / 1000;
+  if (up) { lv.fflUp = PFFL[up.id]; lv.fflUpName = up.id; lv.fflUpTag = up.elTag; lv.storey = lv.fflUp - lv.ffl; lv.h = lv.storey / 1000; }
+});
+// 두 건물의 층을 함께 다룰 때
+const ALL_LEVELS = LEVELS.concat(PLEVELS);
+const levelById = id => ALL_LEVELS.find(l => l.id === id);
+const levelsOf = lv => lv.bldg === 'P' ? PLEVELS : LEVELS;   // 그 층이 속한 건물의 층 목록(아래 → 위)
+
 // 검측 체크: 작업(바닥·벽체 슬리브) × 공종(기계·소방)별 검측 완료 여부만 기록한다(사용자 2026-11-25).
 // 예전 소방 체크리스트 15종(fire-checklists.json)은 화면에서 뺐다.
 const WORKS = [['floor', '바닥 슬리브'], ['wall', '벽체 슬리브']];
@@ -526,15 +582,16 @@ stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = skyTexture();
-scene.fog = new THREE.Fog(0x1a1f2a, 320, 900);
+scene.fog = new THREE.Fog(0x1a1f2a, 430, 1200);   // 두 건물을 함께 보려고 카메라가 멀어져서 안개를 뒤로 물림(전: 320~900)
 
 const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
-const HOME = { pos: new THREE.Vector3(185, 125, 205), target: new THREE.Vector3(0, 18, 0) };
+const HOME = { pos: new THREE.Vector3(-150, 150, 290), target: new THREE.Vector3(-55, 12, -5) };   // 남서쪽 위에서: 앞에 주차동, 뒤에 병원동이 함께 보이게(2026-12-01, 전에는 남동쪽에서 병원동만: 185·125·205 → 0·18·0)
+const HOME_TALL = { pos: new THREE.Vector3(-335, 215, 70), target: new THREE.Vector3(-45, 8, -5) };   // 세로로 긴 화면: 서쪽 위에서(실제 자리·거리는 homeView가 화면에 맞춘다)
 camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 30; controls.maxDistance = 700;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 30; controls.maxDistance = 900;
 
 scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2420, 0.9));
 const sun = new THREE.DirectionalLight(0xfff1e0, 1.6);
@@ -577,7 +634,13 @@ const ground = new THREE.Group(); scene.add(ground);
   };
   for (let x = -120; x <= 75; x += 13) treeAt(x, 77, 1.1, (x / 13 | 0) % 3 === 0);
   for (let z = -90; z <= 70; z += 14) treeAt(75, z, 1.0, (z / 14 | 0) % 4 === 0);
-  for (let i = 0; i < 26; i++) treeAt(-75 - (i % 4) * 11, -70 + (i >> 2) * 22, 0.9 + (i % 3) * 0.15, i % 5 === 0);
+  // 주차동 자리(둘레 3m 포함)에는 나무를 심지 않고, 건물 밑과 두 건물 사이에 포장 바닥을 깐다
+  const [pkW, pkN] = PK(0.965, 16.0625), [pkE, pkS] = PK(7.146, 0.9375);
+  const inPark = (x, z) => x > pkW - 3 && x < pkE + 3 && z > pkN - 3 && z < pkS + 3;
+  for (let i = 0; i < 26; i++) { const x = -75 - (i % 4) * 11, z = -70 + (i >> 2) * 22; if (!inPark(x, z)) treeAt(x, z, 0.9 + (i % 3) * 0.15, i % 5 === 0); }
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(P(0, 0)[0] - pkW + 16, pkS - pkN + 16), walk); yard.rotation.x = -Math.PI / 2; yard.position.set((pkW - 8 + P(0, 0)[0] + 8) / 2, -0.23, (pkN + pkS) / 2); yard.receiveShadow = true; ground.add(yard);
+  const base = off(new THREE.MeshStandardMaterial({ color: 0x4a4744, roughness: 0.9, transparent: true }));
+  PSHELL.forEach(r => { const b = rectToBox(r, { P: PK }); const m = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.6, 0.3, b.d + 0.6), base); m.position.set(b.x, -0.16, b.z); m.receiveShadow = true; ground.add(m); });
 })();
 
 // 주변 아파트(배경)
@@ -606,13 +669,20 @@ function facadeTex(kind) {
     const gr = g.createLinearGradient(0, 40, 0, 220); gr.addColorStop(0, '#5a7290'); gr.addColorStop(1, '#34465b');
     g.fillStyle = gr; for (let x = 14; x < 256; x += 64) g.fillRect(x, 46, 30, 170);
     g.fillStyle = 'rgba(255,214,150,.25)'; for (let x = 14; x < 256; x += 128) g.fillRect(x, 120, 30, 96);
+  } else if (kind === 'park') {
+    // 주차동: 위아래 패널 띠 + 가운데 열린 층(어두운 띠)과 세로 살
+    g.fillStyle = '#b4bac2'; g.fillRect(0, 0, 256, 256);
+    const gr = g.createLinearGradient(0, 70, 0, 190); gr.addColorStop(0, '#39424e'); gr.addColorStop(1, '#232a33');
+    g.fillStyle = gr; g.fillRect(0, 70, 256, 120);
+    g.fillStyle = '#8d959e'; for (let x = 0; x < 256; x += 16) g.fillRect(x, 70, 3, 120);
+    g.fillStyle = '#9aa1a9'; g.fillRect(0, 66, 256, 4); g.fillRect(0, 190, 256, 4);
   } else {
     g.fillStyle = '#5a5d63'; g.fillRect(0, 0, 256, 256);
     g.fillStyle = '#4a4d52'; for (let y = 0; y < 256; y += 32) g.fillRect(0, y, 256, 2);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }
-const TEX = { podium: facadeTex('podium'), tower: facadeTex('tower'), base: facadeTex('base') };
+const TEX = { podium: facadeTex('podium'), tower: facadeTex('tower'), base: facadeTex('base'), park: facadeTex('park') };
 
 /* =====================================================================
    4. 층 만들기
@@ -622,10 +692,11 @@ const pickables = [];
 const labelsEl = document.getElementById('labels');
 let labelItems = [];
 
-function rectToBox(r) { const [x1, z1] = P(r[0], r[1]), [x2, z2] = P(r[2], r[3]); return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: Math.abs(x2 - x1), d: Math.abs(z2 - z1) }; }
+// lv를 주면 그 층 건물의 격자(주차동은 lv.P = PK)로 바꾼다. 없으면 병원동 격자
+function rectToBox(r, lv) { const Pf = (lv && lv.P) || P, [x1, z1] = Pf(r[0], r[1]), [x2, z2] = Pf(r[2], r[3]); return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, w: Math.abs(x2 - x1), d: Math.abs(z2 - z1) }; }
 
 function facadeMaterials(kind, w, h, d) {
-  const tex = kind === 'tower' ? TEX.tower : kind === 'base' ? TEX.base : TEX.podium;
+  const tex = kind === 'tower' ? TEX.tower : kind === 'base' ? TEX.base : kind === 'park' ? TEX.park : TEX.podium;
   const tile = kind === 'tower' ? 8.4 : 8;
   const mk = (len) => {
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(len / tile)), 1);
@@ -638,29 +709,31 @@ function facadeMaterials(kind, w, h, d) {
 function buildLevel(lv) {
   const group = new THREE.Group(); group.position.y = lv.y; scene.add(group);
   const entry = { group, shells: [], depts: [], zones: [], lv, lift: 0, liftTarget: 0, fade: 1, fadeTarget: 1 };
-  const kind = lv.tower ? 'tower' : (lv.id === 'PIT' || lv.id === 'B1' || lv.id === 'RF') ? 'base' : 'podium';
-  // 외벽 박스
-  lv.shell.forEach(r => {
-    const b = rectToBox(r), h = lv.h - 0.05;
+  const kind = lv.kind || (lv.tower ? 'tower' : (lv.id === 'PIT' || lv.id === 'B1' || lv.id === 'RF') ? 'base' : 'podium');
+  // 외벽 박스. lv.tops는 그 층에 얹는 덩어리(주차동 옥탑·연결통로): { r, h, y0 } — 외벽과 똑같이 다룬다
+  const addShell = (r, h, y0) => {
+    const b = rectToBox(r, lv);
     const mats = facadeMaterials(kind, b.w, h, b.d);
     const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, h, b.d), mats);
-    m.position.set(b.x, h / 2, b.z); m.castShadow = true; m.receiveShadow = true;
+    m.position.set(b.x, y0 + h / 2, b.z); m.castShadow = true; m.receiveShadow = true;
     m.userData = { type: 'level', level: lv.id };
     group.add(m); entry.shells.push(m); pickables.push(m);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
     edges.position.copy(m.position); group.add(edges); m.userData.edges = edges;
-  });
+  };
+  lv.shell.forEach(r => addShell(r, lv.h - 0.05, 0));
+  (lv.tops || []).forEach(t => addShell(t.r, t.h, t.y0 || 0));
   // 바닥 슬래브(열렸을 때 보임)
   const slabs = [];
   lv.shell.forEach(r => {
-    const b = rectToBox(r);
+    const b = rectToBox(r, lv);
     const s = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.35, b.d), new THREE.MeshStandardMaterial({ color: 0x6b6762, roughness: 0.9, transparent: true, opacity: 0 }));
     s.position.set(b.x, 0.17, b.z); s.visible = false; s.receiveShadow = true; group.add(s); slabs.push(s);
   });
   entry.slabs = slabs;
   // 층 전체 검측 단위(구역도가 없는 층, 또는 층 단위로 검측할 때)
   entry.units = lv.shell.map(r => {
-    const b = rectToBox(r);
+    const b = rectToBox(r, lv);
     const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, b.w - 1), 1.2, Math.max(0.5, b.d - 1)),
       new THREE.MeshStandardMaterial({ color: 0x3a3633, roughness: 0.7, transparent: true, opacity: 0.75 }));
     m.position.set(b.x, 1.0, b.z); m.visible = false;
@@ -674,7 +747,7 @@ function buildLevel(lv) {
   lv.depts.forEach(d => {
     const parts = [];
     d.r.forEach(r => {
-      const b = rectToBox(r), hh = d.low ? 0.6 : Math.min(lv.h * 0.62, 3.2);
+      const b = rectToBox(r, lv), hh = d.low ? 0.6 : Math.min(lv.h * 0.62, 3.2);
       const mat = new THREE.MeshStandardMaterial({ color: CAT[d.cat].color, roughness: 0.6, transparent: true, opacity: 0.9, emissive: 0x000000 });
       const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, b.w - 0.8), hh, Math.max(0.5, b.d - 0.8)), mat);
       m.position.set(b.x, 0.35 + hh / 2, b.z); m.castShadow = true; m.visible = false;
@@ -770,8 +843,14 @@ const CORES = [
   { no: '7', r: [11.5, 12.8, 13.3, 13.7], range: ['B1', '4F'], ps: ['B1', '4F'] },
   { no: 'EV', ev: true, r: [5.9, 8.3, 7.6, 9.2], range: ['B1', '12F'], ps: ['B1', '12F'] }
 ];
-const lvIndex = id => LEVELS.findIndex(l => l.id === id);
-const inRange = (id, r) => lvIndex(id) >= lvIndex(r[0]) && lvIndex(id) <= lvIndex(r[1]);
+// 주차동 코어: 계단#1·#2(동쪽 남·북 끝), 승객용 승강기 ELEV#1·#2 — 평면도 계단·승강기 블록 위치. 1층~옥상
+const PCORES = [
+  { no: '1', r: [6.22, 1.03, 6.97, 1.77], range: ['P1F', 'PRF'], label: '계단 #1' },
+  { no: '2', r: [6.22, 15.23, 6.97, 15.97], range: ['P1F', 'PRF'], label: '계단 #2' },
+  { no: 'EV', ev: true, r: [5.96, 7.37, 7.0, 8.0], range: ['P1F', 'PRF'], label: '승강기 #1·#2' }
+];
+// 계단실(검측 단위) 이름: 병원동은 계단실 #N·물품용승강기, 주차동은 계단 #N·승강기 #1·#2
+const stairName = (lv, no) => lv.bldg === 'P' ? (no === 'EV' ? '승강기 #1·#2' : '계단 #' + no) : (no === 'EV' ? '물품용승강기 전실' : '계단실 #' + no);
 const insideShell = (lv, gx, gy) => lv.shell.some(r => gx > r[0] && gx < r[2] && gy > r[1] && gy < r[3]);
 
 const coreMat = {
@@ -820,19 +899,21 @@ function evCore(w, d, h) {
   return g;
 }
 function buildCores() {
-  LEVELS.forEach(lv => {
+  ALL_LEVELS.forEach(lv => {
     const en = levelGroups[lv.id]; en.cores = []; en.coreLabels = []; en.stairs = [];
-    const h = lv.h - 0.1;
-    CORES.forEach(c => {
+    const h = (lv.coreH || lv.h) - 0.1;
+    // 층 범위는 그 건물의 층 순서로 따진다
+    const list = levelsOf(lv), ix = id => list.findIndex(l => l.id === id), inRange = (id, r) => ix(id) >= ix(r[0]) && ix(id) <= ix(r[1]);
+    (lv.bldg === 'P' ? PCORES : CORES).forEach(c => {
       const cgx = (c.r[0] + c.r[2]) / 2, cgy = (c.r[1] + c.r[3]) / 2;
       if (!inRange(lv.id, c.range) || !insideShell(lv, cgx, cgy)) return;
-      const b = rectToBox(c.r), w = b.w, d = b.d, x = b.x, z = b.z;
+      const b = rectToBox(c.r, lv), w = b.w, d = b.d, x = b.x, z = b.z;
       const g = c.ev ? evCore(w, d, h) : stairCore(w, d, h);
       g.position.set(x, 0.35, z); g.visible = false; en.group.add(g); en.cores.push(g);
       // 계단실(물품용승강기 포함)도 검측 단위: 벽을 누르면 검측 체크
       const wall = g.userData.wall; wall.userData = { type: 'stair', level: lv.id, no: c.no }; pickables.push(wall); en.stairs.push({ no: c.no, wall: wall });
-      en.coreLabels.push({ text: c.ev ? '물품용승강기' : '계단실 #' + c.no, cls: 'stair', at: new THREE.Vector3(x - w * 0.15, h + 0.8, z) });
-      if (inRange(lv.id, c.ps) && lv.id !== 'PIT' && lv.id !== 'RF') {
+      en.coreLabels.push({ text: c.label || (c.ev ? '물품용승강기' : '계단실 #' + c.no), cls: 'stair', at: new THREE.Vector3(x - w * 0.15, h + 0.8, z) });
+      if (c.ps && inRange(lv.id, c.ps) && lv.id !== 'PIT' && lv.id !== 'RF') {
         const pw = c.ev ? w * 0.22 : w * 0.26;
         const ps = new THREE.Mesh(new THREE.BoxGeometry(pw, h, d - 0.6), coreMat.ps);
         ps.position.set(x + w / 2 - pw / 2 - 0.2, h / 2 + 0.35, z); ps.visible = false; en.group.add(ps); en.cores.push(ps);
@@ -865,7 +946,7 @@ function ensurePlan(en) {
 // 항목 위치를 현장 말로: "X3 동쪽 0.5m · Y7 북쪽 2.9m · 영상의학과"
 function bayM(axis, i, other) { const a = axis === 'x' ? P(i, other) : P(other, i), b = axis === 'x' ? P(i + 1, other) : P(other, i + 1); return axis === 'x' ? b[0] - a[0] : a[1] - b[1]; }
 function roomAt(level, gx, gy) {
-  const lv = LEVELS.find(l => l.id === level); const d = lv.depts.find(d => d.r.some(r => gx >= r[0] && gx <= r[2] && gy >= r[1] && gy <= r[3]));
+  const lv = levelById(level); const d = lv.depts.find(d => d.r.some(r => gx >= r[0] && gx <= r[2] && gy >= r[1] && gy <= r[3]));
   return d ? d.name : '';
 }
 function locText(level, gx, gy) {
@@ -878,21 +959,21 @@ function locText(level, gx, gy) {
 /* 위치 파악용 기둥: 그 층 외곽 안의 격자 교점(X1~X13 × Y0~Y16)에 0.8m 각 기둥. 실제 기둥 배치와 다를 수 있음(개략) */
 function buildColumns() {
   const colMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.85 });
-  LEVELS.forEach(lv => {
-    if (lv.id === 'RF') return;
-    const en = levelGroups[lv.id], pts = [];
-    for (let gx = 1; gx <= 13; gx++) for (let gy = 0; gy <= 16; gy++) {
+  ALL_LEVELS.forEach(lv => {
+    if (lv.id === 'RF' || lv.roof) return;
+    const en = levelGroups[lv.id], pts = [], Pf = lv.P || P, gxr = lv.gridX || [1, 13], gyr = lv.gridY || [0, 16];   // 주차동은 A1~A7 × B1~B16
+    for (let gx = gxr[0]; gx <= gxr[1]; gx++) for (let gy = gyr[0]; gy <= gyr[1]; gy++) {
       if (lv.shell.some(r => gx >= r[0] - 0.02 && gx <= r[2] + 0.02 && gy >= r[1] - 0.02 && gy <= r[3] + 0.02)) pts.push([gx, gy]);
     }
     const h = lv.h - 0.4, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, h, 0.8), colMat, pts.length), mt = new THREE.Matrix4();
-    pts.forEach((p, i) => { const [x, z] = P(p[0], p[1]); mt.makeTranslation(x, 0.35 + h / 2, z); im.setMatrixAt(i, mt); });
+    pts.forEach((p, i) => { const [x, z] = Pf(p[0], p[1]); mt.makeTranslation(x, 0.35 + h / 2, z); im.setMatrixAt(i, mt); });
     im.visible = false; en.group.add(im); en.cols = im;
   });
 }
 /* 기계 바닥 오프닝(TPS실 급기·배기): 확대평면도의 격자선 기준 거리로 놓은 개략 위치 */
 const CIRC = ['', '①', '②', '③', '④'];
 function buildOpenings() {
-  LEVELS.forEach(lv => {
+  ALL_LEVELS.forEach(lv => {
     const en = levelGroups[lv.id]; en.ops = [];
     if (!OPS || !(OPS.floors || []).includes(lv.id)) return;
     OPS.items.forEach(o => {
@@ -912,7 +993,7 @@ const opKey = (level, id) => `${level}|op:${id}|mech|open`;
 const opState = (level, id) => { const e = CHECKS[opKey(level, id)]; return e && e.done ? 'ok' : e && e.na ? 'na' : 'todo'; };
 /* 소방 바닥 오프닝(제연 하부 급기·전실 급기): 바닥오픈 평면도 DXF의 사각형을 격자 비례 좌표로. 실제 크기(w 동서 × h 남북 mm)로 그림 */
 function buildFireOpenings() {
-  LEVELS.forEach(lv => {
+  ALL_LEVELS.forEach(lv => {
     const en = levelGroups[lv.id]; en.fops = [];
     const list = FOPS && FOPS.floors ? FOPS.floors[lv.id] : null; if (!list) return;
     list.forEach(o => {
@@ -934,7 +1015,7 @@ const opName = it => `${it.tps} ${CIRC[it.no]} ${(OPS.types[it.no] || {}).use ||
 /* 소화전함: 도면(소화전 배치평면도-261123) 자홍 기호 위치. 소방 설치 검측 여부만 체크 */
 const hydMat = () => new THREE.MeshStandardMaterial({ color: 0xff4a3a, emissive: 0x3a0a05, roughness: 0.45, metalness: 0.2 });
 function buildHydrants() {
-  LEVELS.forEach(lv => {
+  ALL_LEVELS.forEach(lv => {
     const en = levelGroups[lv.id]; en.hyds = [];
     const list = HYD && HYD.floors && HYD.floors[lv.id]; if (!list) return;
     list.forEach(o => {
@@ -1010,22 +1091,26 @@ function findDept(level, id) { return levelGroups[level].depts.find(d => d.def.i
    ===================================================================== */
 function openLevel(id) {
   state.open = id; state.sel = null; showDetail(null);
-  const idx = LEVELS.findIndex(l => l.id === id);
-  LEVELS.forEach((lv, i) => {
-    const en = levelGroups[lv.id];
+  const lv = levelById(id), list = levelsOf(lv), idx = list.indexOf(lv);
+  ALL_LEVELS.forEach(o => {
+    const en = levelGroups[o.id];
+    if (levelsOf(o) !== list) { en.above = false; en.liftTarget = 0; en.fadeTarget = 1; return; }   // 다른 건물(병원동 ↔ 주차동)은 그대로 둔다
+    const i = list.indexOf(o);
     en.above = i > idx;
     if (i > idx) { en.liftTarget = 55 + (i - idx) * 1.5; en.fadeTarget = 0; }
     else if (i === idx) { en.liftTarget = 0; en.fadeTarget = 0.06; }
     else { en.liftTarget = 0; en.fadeTarget = 0.35; }
   });
   applyLayer();
-  const lv = LEVELS[idx];
-  const box = lv.shell.map(rectToBox);
+  const box = lv.shell.map(r => rectToBox(r, lv));
   let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
   box.forEach(b => { minx = Math.min(minx, b.x - b.w / 2); maxx = Math.max(maxx, b.x + b.w / 2); minz = Math.min(minz, b.z - b.d / 2); maxz = Math.max(maxz, b.z + b.d / 2); });
   const c = new THREE.Vector3((minx + maxx) / 2, lv.y + 1, (minz + maxz) / 2), span = Math.max(maxx - minx, maxz - minz);
   const far = Math.max(span, 110);
-  flyTo(new THREE.Vector3(c.x + far * 0.4, c.y + far * 1.45, c.z + far * 1.1), c);
+  // 열린 층(격자 번호 자리 5m 포함)이 화면의 빈 자리에 다 들어오게 맞춘다. 보는 방향은 전과 같다(남동쪽 위).
+  const pts = []; box.forEach(b => [-1, 1].forEach(sx => [-1, 1].forEach(sz => pts.push(new THREE.Vector3(b.x + sx * (b.w / 2 + 5), lv.y + 0.4, b.z + sz * (b.d / 2 + 5))))));
+  const fv = fitView(new THREE.Vector3(far * 0.4, far * 1.45, far * 1.1), c, pts, 0.45);
+  flyTo(fv.pos, fv.target, true);
   // 지하층(PIT·B1)을 열면 땅·나무·도로를 흐리게 하고 깊이도 쓰지 않게 해서, 카메라를 낮춰도 아래층 구역을 가리지 않는다
   const under = lv.y < 0;
   ground.children.forEach(m => { if (m.material) { m.material.transparent = true; m.material.opacity = under ? 0.12 : 1; m.material.depthWrite = !under; m.renderOrder = under ? 2 : 0; } });
@@ -1039,7 +1124,7 @@ function closeLevel() {
   Object.values(levelGroups).forEach(en => { en.liftTarget = 0; en.fadeTarget = 1; en.above = false; });
   applyLayer();
   ground.children.forEach(m => { if (m.material) { m.material.opacity = 1; m.material.depthWrite = true; m.renderOrder = 0; } });
-  flyTo(HOME.pos.clone(), HOME.target.clone());
+  const hv = homeView(); flyTo(hv.pos, hv.target, true);   // 건물 전체 보기는 homeView가 화면에 맞춰 둔 자리 그대로
   updateCrumb(); renderFloorList(); renderLegend();
 }
 function applyLayer() {
@@ -1070,13 +1155,60 @@ function applyLayer() {
 }
 
 let fly = null;
+// 건물 전체 보기의 카메라 자리: 병원동과 주차동이 화면의 빈 곳(왼쪽 층 목록 판·위 안내줄을 뺀 자리)에 모두 들어오도록
+// 보는 방향은 그대로 두고 거리와 좌우·앞뒤 자리만 맞춘다. 세로로 긴 화면(휴대폰)은 서쪽에서 본다(앞에 주차동, 뒤에 병원동).
+let scenePts = null;
+// 화면에서 3D를 가리지 않는 자리(NDC): 왼쪽 층 목록 판(넓은 화면)과 위 안내줄, 아래 안내 한 줄을 뺀다
+function freeArea() {
+  const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), fl = document.getElementById('floors'), tp = document.getElementById('top');
+  const left = w > 720 && fl && getComputedStyle(fl).display !== 'none' ? fl.getBoundingClientRect().right + 14 : 14;
+  const top = Math.min(h * 0.45, (tp ? tp.getBoundingClientRect().bottom : 0) + 12), bottom = 56, right = 16;
+  return { x0: -1 + 2 * left / w, x1: 1 - 2 * right / w, y0: -1 + 2 * bottom / h, y1: 1 - 2 * top / h, aspect: (w - left - right) / Math.max(1, h - top - bottom) };
+}
+// 보는 방향(dir0 = 카메라 − 목표)은 그대로 두고, 점들(pts)이 빈 자리에 모두 들어오는 가장 가까운 거리와 자리를 찾는다
+function fitView(dir0, target0, pts, kMin) {
+  const fa = freeArea(), cam = camera.clone(), th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), v = new THREE.Vector3();
+  const fwd = new THREE.Vector3(-dir0.x, 0, -dir0.z).normalize(), sinE = Math.max(0.2, dir0.y / dir0.length());
+  const span = (pos, target) => {
+    cam.position.copy(pos); cam.lookAt(target); cam.updateMatrixWorld();
+    let a = 9, b = -9, c = 9, d = -9;
+    pts.forEach(p => { v.copy(p).project(cam); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); });
+    return [a, b, c, d];
+  };
+  for (let k = kMin || 0.5; k <= 3.001; k += 0.05) {
+    const shift = new THREE.Vector3(), dist = dir0.length() * k;
+    let pos, target;
+    for (let it = 0; it < 4; it++) {
+      target = target0.clone().add(shift); pos = target.clone().add(dir0.clone().multiplyScalar(k));
+      const [a, b, c, d] = span(pos, target);
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); right.y = 0; right.normalize();
+      shift.add(right.multiplyScalar(((a + b) / 2 - (fa.x0 + fa.x1) / 2) * dist * th * cam.aspect)).add(fwd.clone().multiplyScalar(((c + d) / 2 - (fa.y0 + fa.y1) / 2) * dist * th / sinE));
+    }
+    target = target0.clone().add(shift); pos = target.clone().add(dir0.clone().multiplyScalar(k));
+    const [a, b, c, d] = span(pos, target);
+    if (a >= fa.x0 && b <= fa.x1 && c >= fa.y0 && d <= fa.y1) return { pos, target };
+  }
+  return { pos: target0.clone().add(dir0), target: target0.clone() };
+}
+function homeView() {
+  const base = freeArea().aspect < 1 ? HOME_TALL : HOME;
+  if (!scenePts) {
+    // 땅 위 층들의 외벽 모서리
+    scenePts = [];
+    ALL_LEVELS.forEach(lv => { if (lv.y < 0) return; lv.shell.map(r => [r, lv.h, 0]).concat((lv.tops || []).map(t => [t.r, t.h, t.y0 || 0])).forEach(([r, hh, y0]) => {
+      const b = rectToBox(r, lv);
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => scenePts.push(new THREE.Vector3(b.x + sx * b.w / 2, lv.y + y0 + t * hh, b.z + sz * b.d / 2)))));
+    }); });
+  }
+  return fitView(base.pos.clone().sub(base.target), base.target, scenePts, 0.5);
+}
 // 세로로 긴 화면(휴대폰)에서는 건물이 옆으로 잘리지 않게 카메라를 더 뒤로 뺀다. 가로 화면은 그대로.
 function portraitFit(pos, target) {
   if (camera.aspect >= 1) return pos;
   const k = Math.min(2.4, 0.8 / camera.aspect);
   return k <= 1 ? pos : target.clone().add(pos.clone().sub(target).multiplyScalar(k));
 }
-function flyTo(pos, target) { pos = portraitFit(pos, target); fly ={ p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
+function flyTo(pos, target, fitted) { if (!fitted) pos = portraitFit(pos, target); fly ={ p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0 }; }
 
 /* =====================================================================
    7. 라벨(HTML) — 열린 층의 부서/구간 이름, 전체 보기에서는 층 이름
@@ -1086,7 +1218,7 @@ function buildLabels() {
   if (!state.open && state.xray) {
     // 투시: 계단실·P/S마다 가장 높은 층에 이름 하나
     const top = {};
-    LEVELS.forEach(lv => (levelGroups[lv.id].coreLabels || []).forEach(c => { top[c.text] = { c, en: levelGroups[lv.id] }; }));
+    ALL_LEVELS.forEach(lv => (levelGroups[lv.id].coreLabels || []).forEach(c => { top[c.text] = { c, en: levelGroups[lv.id] }; }));
     Object.values(top).forEach(({ c, en }) => addLabel(c.text, c.cls, () => c.at.clone().add(new THREE.Vector3(0, en.group.position.y, 0))));
     return;
   }
@@ -1099,11 +1231,14 @@ function buildLabels() {
     if (state.layer !== 'op' && state.layer !== 'fop') (en0.hyds || []).forEach(hd => { const s = hydState(state.open, hd.id); addLabel(hd.id.split('-')[1], 'hydl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(hd.mesh.position.x, en0.group.position.y + 2.5, hd.mesh.position.z)); });
   }
   if (!state.open) {
-    LEVELS.forEach(lv => {
+    ALL_LEVELS.forEach(lv => {
       if (lv.id === 'PIT' || lv.id === 'RF') return;
-      const b = rectToBox(lv.shell[lv.shell.length - 1]);
+      const b = rectToBox(lv.shell[lv.bldg === 'P' ? 0 : lv.shell.length - 1], lv);   // 주차동은 남쪽 덩어리의 남동 모서리
       addLabel(lv.id, 'flr', () => new THREE.Vector3(b.x + b.w / 2 + 3, levelGroups[lv.id].group.position.y + lv.h / 2, b.z + b.d / 2));
     });
+    // 건물 이름: 주차동 위에
+    const pTop = PLEVELS[PLEVELS.length - 1], pb = rectToBox(PSHELL[1], pTop);
+    addLabel('주차동', 'zone', () => new THREE.Vector3(pb.x, levelGroups[pTop.id].group.position.y + 5, pb.z));
     return;
   }
   const en = levelGroups[state.open];
@@ -1111,7 +1246,7 @@ function buildLabels() {
     const none = state.layer === 'hyd' ? !(en.hyds || []).length : state.layer === 'op' ? !(en.ops || []).length : !(en.fops || []).length;
     if (none) addLabel(en.lv.name + (state.layer === 'hyd' ? ' — 소화전함 도면 없음' : state.layer === 'op' ? ' — 기계 오프닝 도면 없음' : ' — 소방 오프닝 도면 없음'), 'zone', () => new THREE.Vector3(en.units[0].position.x, en.group.position.y + 2.4, en.units[0].position.z));
     // 어느 부위인지 알 수 있게 부서·실 이름을 흐리게
-    en.depts.forEach(d => { const b = rectToBox(d.def.r[0]); addLabel(d.def.name, 'faint', () => new THREE.Vector3(b.x, en.group.position.y + 0.6, b.z)); });
+    en.depts.forEach(d => { const b = rectToBox(d.def.r[0], en.lv); addLabel(d.def.name, 'faint', () => new THREE.Vector3(b.x, en.group.position.y + 0.6, b.z)); });
     return;
   }
   if (state.layer === 'zone' && en.zones.length) {
@@ -1121,6 +1256,8 @@ function buildLabels() {
   } else if (state.layer === 'zone') {
     const m = en.units[0];
     addLabel(en.lv.name + ' 전체 (구역도 없음 · 층 단위 검측)', 'zone', () => new THREE.Vector3(m.position.x, en.group.position.y + 2.4, m.position.z));
+    // 주차동: 구역도가 없어 경사로·화장실 같은 자리를 알 수 있게 실 이름을 흐리게 보여 준다(주차장 전체 이름은 뺀다)
+    if (en.lv.bldg === 'P') en.depts.forEach(d => { if (d.def.low) return; const b = rectToBox(d.def.r[0], en.lv); addLabel(d.def.name, 'faint', () => new THREE.Vector3(b.x, en.group.position.y + 0.6, b.z)); });
   } else {
     en.depts.forEach(d => {
       const m = d.meshes[0];
@@ -1131,8 +1268,9 @@ function buildLabels() {
 // 격자 번호: 열린 층 외곽의 북쪽(X)과 서쪽(Y) 가장자리에
 function gridLabels(en) {
   const sh = en.lv.shell, x0 = Math.min(...sh.map(r => r[0])), x1 = Math.max(...sh.map(r => r[2])), y0 = Math.min(...sh.map(r => r[1])), y1 = Math.max(...sh.map(r => r[3]));
-  for (let gx = Math.ceil(x0); gx <= Math.floor(x1); gx++) { const [x, z] = P(gx, y1); addLabel('X' + gx, 'grid', () => new THREE.Vector3(x, en.group.position.y + 0.5, z - 3)); }
-  for (let gy = Math.ceil(y0); gy <= Math.floor(y1); gy++) { const [x, z] = P(x0, gy); addLabel('Y' + gy, 'grid', () => new THREE.Vector3(x - 3.5, en.group.position.y + 0.5, z)); }
+  const Pf = en.lv.P || P, ax = en.lv.axes || ['X', 'Y'];   // 주차동은 A·B 격자
+  for (let gx = Math.ceil(x0); gx <= Math.floor(x1); gx++) { const [x, z] = Pf(gx, y1); addLabel(ax[0] + gx, 'grid', () => new THREE.Vector3(x, en.group.position.y + 0.5, z - 3)); }
+  for (let gy = Math.ceil(y0); gy <= Math.floor(y1); gy++) { const [x, z] = Pf(x0, gy); addLabel(ax[1] + gy, 'grid', () => new THREE.Vector3(x - 3.5, en.group.position.y + 0.5, z)); }
 }
 function addLabel(text, cls, posFn) {
   const el = document.createElement('div'); el.className = 'lbl ' + cls; el.textContent = text; labelsEl.appendChild(el);
@@ -1170,7 +1308,8 @@ function isShown(m) {
   if (m.userData.type === 'fop') return m.userData.level === state.open && state.layer === 'fop';   // 열린 층의 계단실·소화전함만
   return true;
 }
-function isAboveOpen(id) { return LEVELS.findIndex(l => l.id === id) > LEVELS.findIndex(l => l.id === state.open); }
+// 열린 층보다 위인가(같은 건물 안에서만 따진다 — 다른 건물의 층은 늘 누를 수 있다)
+function isAboveOpen(id) { const a = levelById(id), o = levelById(state.open), list = levelsOf(a); return levelsOf(o) === list && list.indexOf(a) > list.indexOf(o); }
 
 let downAt = null, lastTouch = false, emptyTap = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; lastTouch = e.pointerType === 'touch'; });
@@ -1214,7 +1353,7 @@ function showDetail(sel) {
   const keep = box.classList.contains('show') ? box.scrollTop : 0;
   requestAnimationFrame(() => { box.scrollTop = keep; });
   box.classList.add('show');
-  const lv = LEVELS.find(l => l.id === sel.level);
+  const lv = levelById(sel.level);
   let html = '';
   if (sel.kind === 'hyd' || sel.kind === 'hydlist') { body.innerHTML = hydHtml(sel, lv); bindHyd(sel); return; }
   if (sel.kind === 'op' || sel.kind === 'oplist') { body.innerHTML = opHtml(sel, lv); bindOp(sel); return; }
@@ -1228,7 +1367,7 @@ function showDetail(sel) {
       html += `<h2>${esc(d.rooms[sel.room])}</h2><div class="sub">${esc(lv.name)} · ${esc(d.name)} · 실 검측</div>`;
       html += `<div class="acts" style="margin-top:0"><button class="btn" data-act="dept">← ${esc(d.name)} 전체로</button></div>`;
     }
-    html += `<div class="sec">실 고르기 (실별 검측)</div><div>${d.rooms.map((r, i) => {
+    if (d.rooms.length) html += `<div class="sec">실 고르기 (실별 검측)</div><div>${d.rooms.map((r, i) => {
       const s = unitState(sel.level, `room:${d.id}.${i}`), on = sel.kind === 'room' && sel.room === i;
       return `<button class="chip pill ${s}" data-room="${i}" style="cursor:pointer;${on ? 'background:#3a2a22;color:var(--text)' : ''}">${esc(r)}</button>`;
     }).join('')}</div>`;
@@ -1239,7 +1378,7 @@ function showDetail(sel) {
     const near = deptsInZone(sel.level, m);
     if (near.length) html += `<div class="sec">이 구역에 걸친 부서(참고)</div><div>${near.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`;
   } else if (sel.kind === 'stair') {
-    html += `<h2>${esc(lv.name)} ${sel.id === 'EV' ? '물품용승강기 전실' : '계단실 #' + esc(sel.id)}</h2><div class="sub">계단실 단위 검측 · 바닥·벽체 슬리브</div>`;
+    html += `<h2>${esc(lv.name)} ${esc(stairName(lv, sel.id))}</h2><div class="sub">계단실 단위 검측 · 바닥·벽체 슬리브</div>`;
   } else {
     const hasZones = levelGroups[sel.level].zones.length > 0;
     html += `<h2>${esc(lv.name)} 전체</h2><div class="sub">층 단위 검측${lv.area ? ' · ' + esc(lv.area) : ''} · ${esc(lv.use)}</div>`;
@@ -1263,10 +1402,10 @@ function selectFloorUnit(level) {
   showDetail(state.sel); highlight();
 }
 function deptsInZone(level, zm) {
-  const lv = LEVELS.find(l => l.id === level), c = zm.userData.center, out = [];
+  const lv = levelById(level), c = zm.userData.center, out = [];
   zm.geometry.computeBoundingBox(); const bb = zm.geometry.boundingBox;
   lv.depts.forEach(d => d.r.forEach(r => {
-    const b = rectToBox(r);
+    const b = rectToBox(r, lv);
     if (b.x + b.w / 2 > bb.min.x && b.x - b.w / 2 < bb.max.x && b.z + b.d / 2 > bb.min.z && b.z - b.d / 2 < bb.max.z && out.indexOf(d.name) < 0) out.push(d.name);
   }));
   return out;
@@ -1378,11 +1517,11 @@ function matrixHtml(sel) {
   return t + '</table>';
 }
 function whereText(sel) {
-  const lv = LEVELS.find(l => l.id === sel.level);
+  const lv = levelById(sel.level);
   if (sel.kind === 'zone') return `${lv.name} ${zoneName(sel.id)}` + (sel.mesh.userData.stairs.length ? `(계단실 ${sel.mesh.userData.stairs.join(' ')})` : '');
   if (sel.kind === 'dept') return `${lv.name} ${findDept(sel.level, sel.dept).def.name}`;
   if (sel.kind === 'room') { const d = findDept(sel.level, sel.dept).def; return `${lv.name} ${d.name} ${d.rooms[sel.room]}`; }
-  if (sel.kind === 'stair') return sel.id === 'EV' ? `${lv.name} 물품용승강기 전실` : `${lv.name} 계단실 #${sel.id}`;
+  if (sel.kind === 'stair') return `${lv.name} ${stairName(lv, sel.id)}`;
   return `${lv.name} 전체`;
 }
 function bindDetail(sel) {
@@ -1518,7 +1657,7 @@ function decorate(sel) {
   }));
 }
 function requestText(sel, isHyd) {
-  const lv = LEVELS.find(l => l.id === sel.level), en = levelGroups[sel.level];
+  const lv = levelById(sel.level), en = levelGroups[sel.level];
   const ids = [...state.picked].sort();
   if (!ids.length) { toast('요청서에 넣을 항목을 먼저 고르세요.'); return; }
   let text;
@@ -1575,11 +1714,15 @@ function fflHtml(lv) {
   if (lv.ffl == null) return '';
   const st = lv.storey ? lv.storey.toLocaleString('en-US') : '';
   if (SHARE) return st ? `<span class="ffl">층고 ${st}</span>` : '';
-  return `<span class="ffl" title="${esc(FFL_NOTE[lv.id] || '')}">FFL ${fmtEl(lv.ffl)}${st ? ` · 층고 ${st}` : ''}</span>`;
+  return `<span class="ffl" title="${esc(FFL_NOTE[lv.id] || '')}">${lv.elTag || 'FFL'} ${fmtEl(lv.ffl)}${st ? ` · 층고 ${st}` : ''}</span>`;
 }
 function renderFloorList() {
   const box = $('flist'); box.innerHTML = '';
-  LEVELS.slice().reverse().forEach(lv => {
+  // 건물별로 나눠 적는다: 병원동, 주차동
+  const head = t => { const h = document.createElement('div'); h.className = 'flh'; h.textContent = t; box.appendChild(h); };
+  head('병원동'); LEVELS.slice().reverse().forEach(floorRow);
+  head('주차동'); PLEVELS.slice().reverse().forEach(floorRow);
+  function floorRow(lv) {
     const d = document.createElement('div'); d.className = 'fl' + (state.open === lv.id ? ' on' : '');
     const p = levelProgress(lv), hc = hydCount(lv), oc = opCount(lv);
     d.innerHTML = `<span class="code">${lv.id}</span>${fflHtml(lv)}<span class="use" title="${esc(lv.use)}">${esc(lv.use)}</span>
@@ -1592,7 +1735,7 @@ function renderFloorList() {
         : `<span class="bars" title="검측 완료 칸 수(작업×단위)"><span style="color:var(--mech)">기계 ${p.mech}</span><span style="color:var(--fire)">소방 ${p.fire}</span>${hc}${oc}</span>`}`;
     d.addEventListener('click', () => state.open === lv.id ? closeLevel() : openLevel(lv.id));
     box.appendChild(d);
-  });
+  }
 }
 function renderLegend() {
   const L = $('legend');
@@ -1623,8 +1766,8 @@ function updateCrumb() {
   // 외부 공유 화면: 아래 안내줄에 나가는 방법을 적는다(사용자 2026-12-01)
   if (SHARE) $('help').textContent = state.open ? '건물 밖 빈 곳을 두 번 누르면 건물 전체로 나갑니다' : '층을 누르면 열립니다 · 끌기: 회전 · 두 손가락: 이동·확대';
   if (!state.open) { c.innerHTML = '<b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다'; back.style.display = 'none'; return; }
-  const lv = LEVELS.find(l => l.id === state.open);
-  const ffl = lv.ffl == null ? '' : SHARE ? (lv.storey ? ` <span class="cffl">층고 <b>${lv.storey.toLocaleString('en-US')}</b></span>` : '') : ` <span class="cffl">FFL ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} FFL ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
+  const lv = levelById(state.open);
+  const ffl = lv.ffl == null ? '' : SHARE ? (lv.storey ? ` <span class="cffl">층고 <b>${lv.storey.toLocaleString('en-US')}</b></span>` : '') : ` <span class="cffl">${lv.elTag || 'FFL'} ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} ${lv.fflUpTag || 'FFL'} ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
   c.innerHTML = `<b>${esc(lv.name)}</b>${ffl}${lv.area ? ' · ' + esc(lv.area) : ''} · ${esc(lv.use)}` +
     (state.layer === 'zone' ? ` <button class="btn" id="floorUnitBtn" style="margin-left:6px;padding:2px 8px">층 전체 검측</button>` : '');
   const fb = $('floorUnitBtn'); if (fb) fb.addEventListener('click', () => selectFloorUnit(state.open));
@@ -1711,8 +1854,8 @@ function animate() {
 
 (async function start() {
   resize();
-  camera.position.copy(portraitFit(HOME.pos.clone(), HOME.target));
-  LEVELS.forEach(buildLevel);
+  const hv = homeView(); camera.position.copy(hv.pos); controls.target.copy(hv.target);
+  ALL_LEVELS.forEach(buildLevel);
   try { await loadData(); } catch (e) { toast(e.message); }
   buildZones(); buildCores(); buildHydrants(); buildOpenings(); buildFireOpenings(); buildColumns(); buildPlans();
   refreshColors(); renderFloorList(); renderLegend(); updateCrumb(); buildLabels(); renderShareBar();
@@ -1720,6 +1863,7 @@ function animate() {
   if (!HAS_SERVER && !SHARE) toast('대시보드 밖에서 열려 체크는 이 브라우저에만 저장됩니다.');
   const q = new URLSearchParams(location.search).get('floor');
   if (q && levelGroups[q]) openLevel(q);
+  else { const hv2 = homeView(); camera.position.copy(hv2.pos); controls.target.copy(hv2.target); }   // 안내줄·층 목록이 그려진 뒤의 빈 자리에 다시 맞춘다
   animate();
 })();
 </script>
