@@ -1609,7 +1609,7 @@ function renderShareBar() {
   const dt = SHARE_META && SHARE_META.updatedAt ? new Date(SHARE_META.updatedAt) : null;
   const p2 = n => String(n).padStart(2, '0');
   const when = dt && !isNaN(dt) ? `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}` : '-';
-  $('sharebar').innerHTML = `<b>배곧서울대병원 1공구 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>`;
+  $('sharebar').innerHTML = `<b>배곧서울대병원 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>`;   // '1공구'는 뺌(사용자 2026-12-01: 나중에 2공구도 함께 올릴 수 있게)
 }
 if (SHARE) {
   // 번호판·표를 눌러도 저장하지 않는다. 번호를 누르면 그 항목 상세만 연다.
@@ -1646,7 +1646,7 @@ if (SHARE) {
     document.body.classList.remove('nav-open');
   }, true);
   $('back').textContent = '← 건물 전체';
-  document.title = '배곧서울대병원 1공구 검측 현황';
+  document.title = '배곧서울대병원 검측 현황';
 }
 function decorate(sel) {
   const body = $('dbody'); if (!body) return;
