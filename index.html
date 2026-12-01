@@ -778,7 +778,7 @@ async function saveCheck(key, op, value) {
    문서: checks/g2 { scope, levels: { 층: { 칸: 기록 } }, updatedAt } · roles/{메일} { owner, gong, label } · logs/{자동} { key, op, value, by, at }
    ===================================================================== */
 const FB_VER = '10.12.2';
-const G2_DEFAULT_SCOPE = ['5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', 'RF', 'P1F', 'P2F', 'P3F', 'PRF'];   // 병원동 5층~옥탑 + 주차동(사용자 확인 전 기본값, 권한 관리에서 고친다)
+const G2_DEFAULT_SCOPE = ['5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', 'RF', 'P1F', 'P2F', 'P3F', 'PRF'];   // 병원동 5층~옥탑 + 주차동(사용자 확인 2026-12-01). 문서가 없을 때 쓰는 기본값이고, 실제 범위는 권한 관리에서 고친다
 let FB = null, fbLoading = null, ADMIN = null;
 function fbLoad() {
   if (FB) return Promise.resolve(FB);
