@@ -733,6 +733,22 @@ function selfTest() {
     eq('eggStep 끝까지 가면 끝', eggStep(st, eggLen() / EGG.speed + 1), true);
     eggDispose(st);
   });
+  // 모형은 사용자가 준 Blender 스크립트(설계\forklift_cat_blender.py)의 도형을 그대로 옮긴 것: 부품 이름·수·색·자리가 스크립트와 같아야 한다
+  run('eggBuild 받은 모형', () => {
+    const st = eggNew(), n = {}; st.group.traverse(o => { if (o.name) n[o.name] = (n[o.name] || 0) + 1; });
+    eq('받은 모형 부품 수', ['Orange chassis', 'Rear counterweight', 'Seat cushion', 'Seat back', 'Front tire', 'Rear tire', 'Orange wheel hub', 'Mast left rail', 'Mast right rail', 'Mast top brace', 'Mast lower brace',
+      'Carriage plate', 'Fork tine', 'Left overhead guard', 'Right overhead guard', 'Overhead guard top', 'Cat torso', 'Cat left haunch', 'Cat right haunch', 'Cat left paw', 'Cat right paw', 'Cat head', 'Cat ear L', 'Cat ear R',
+      'Yellow eye', 'Vertical pupil', 'Eye glint', 'Muzzle left', 'Muzzle right', 'Pink nose', 'Mouth center', 'Tongue', 'Whisker', 'Hardhat dome', 'Hardhat brim', 'Helmet rivet'].map(k => n[k] || 0),
+      [1, 1, 1, 1, 2, 2, 4, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 4, 1, 1, 3]);
+    const col = name => st.group.getObjectByName(name).material.color.toArray().map(v => Math.round(v * 1000) / 1000);
+    eq('받은 모형 색(선형 RGB)', [col('Orange chassis'), col('Cat head'), col('Yellow eye'), col('Hardhat dome'), col('Fork tine'), col('Right overhead guard'), col('Left overhead guard')],
+      [[0.98, 0.3, 0.035], [0.91, 0.92, 0.94], [1, 0.83, 0.03], [0.98, 0.98, 1], [0.98, 0.3, 0.035], [0.98, 0.3, 0.035], [0.035, 0.045, 0.075]]);
+    // 자리: Blender (x, y, z) → 여기 (−x, z, y)
+    const at = name => st.group.getObjectByName(name).position.toArray().map(v => Math.round(v * 100) / 100);
+    eq('받은 모형 자리', [at('Cat_Head_Pivot'), at('Fork_Carriage_Lift'), at('Orange chassis'), at('Cat torso'), at('Pink nose'), at('Cat ear L')],
+      [[-0.32, 2.28, 0], [1.22, 0.78, 0], [-0.35, 0.63, 0], [-0.42, 1.72, 0], [0.6, -0.11, 0], [0.35, 0.4, -0.32]]);
+    eggDispose(st);
+  });
   run('eggStart·eggFrame', () => {
     const n0 = scene.children.length, cam0 = camera.position.clone(), tgt0 = controls.target.clone();
     eggStart();
@@ -2333,7 +2349,8 @@ window.addEventListener('resize', resize);
    10. 숨은 장난 — 지게차를 모는 고양이 (사용자 2026-12-02)
    층 목록에서 주차동 PRF → P3F → P2F → P1F → 병원동 RF 순서로 누르면, 안전모를 쓴 고양이가 지게차를 몰고
    건물 앞(남쪽) 도로를 두 번 왕복한 뒤 서쪽으로 나간다. 그동안 카메라가 따라가고, 끝나면 건물 전체 보기로 돌아온다.
-   모형은 기본 도형으로 이 파일 안에서 직접 만든다(바깥 그림·3D 파일·소리를 쓰지 않는다). 누르기 전에는 아무것도 만들지 않는다.
+   모형은 사용자가 준 Blender 스크립트(설계\forklift_cat_blender.py)의 도형을 이 파일 안에서 그대로 다시 만든다(바깥 그림·3D 파일·소리를 쓰지 않는다).
+   누르기 전에는 아무것도 만들지 않는다.
    시험: 주소 끝에 ?egg=1 을 붙이면 바로 나온다.
    ===================================================================== */
 const EGG_SEQ = ['PRF', 'P3F', 'P2F', 'P1F', 'RF'];
@@ -2369,19 +2386,21 @@ function eggPose(s) {
   }
   return { x: x0 - s, z: zc - r, yaw: Math.PI, done: false };   // 서쪽 밖으로
 }
-// 모형: 1 = 1m로 만들고 EGG.scale로 키운다(앞 = +x, 위 = +y, 바퀴 밑 = 0). 움직이는 부품은 userData에 담아 eggStep이 돌린다.
-// 고양이는 직접 정한 모양이다: 회색 등·흰 배, 흰 안전모에 초록 십자. 지게차는 주황 몸통에 짙은 회색 마스트.
+// 모형: 사용자가 준 Blender 스크립트(설계\forklift_cat_blender.py)의 도형을 그대로 옮겼다(2026-12-02. 이 PC에 Blender가 없어 실행하지 않고 옮김).
+// 부품 이름·치수·색은 스크립트와 같다. 자리는 Blender (x, y, z) → 여기 (−x, z, y): 스크립트는 앞이 −x·위가 z, 여기는 앞이 +x·위가 +y.
+// 스크립트 단위로 만든 뒤 0.72배(길이 약 3.2m)로 줄이고, 다시 EGG.scale로 키운다. 움직이는 부품은 userData에 담아 eggStep이 돌린다.
 function eggBuild() {
-  const g = new THREE.Group(), U = g.userData;
-  const M = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.62, metalness: 0.05 }, o));
-  const orange = M(0xf08a1c), orangeD = M(0xd6720e), steel = M(0x33383e, { roughness: 0.5, metalness: 0.3 }), plate = M(0x4a4f55), tire = M(0x1b1b1d, { roughness: 0.92 }),
-    hub = M(0xf6a623), seatM = M(0xb9c7cf), fur = M(0x9aa0a6, { roughness: 0.85 }), white = M(0xf4f4f1, { roughness: 0.8 }), pink = M(0xf2a0a8), dark = M(0x232326, { roughness: 0.4 }),
-    hat = M(0xfafafa, { roughness: 0.35 }), green = M(0x1f9d55), wood = M(0xb08a57, { roughness: 0.9 }), carton = M(0xc9a26b, { roughness: 0.95 }), tape = M(0x8f6f3d),
-    chrome = M(0xaeb4ba, { roughness: 0.3, metalness: 0.6 }), lamp = M(0xfff3c4, { emissive: 0xffe9a0, emissiveIntensity: 1.4 }), red = M(0xc8322b, { emissive: 0xa01010, emissiveIntensity: 0.8 }),
-    beaconM = M(0xffa51f, { emissive: 0xff8a00, emissiveIntensity: 0.3 });
-  const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  // 모서리가 둥근 상자(w × h × d, 둥글기 r): 모서리를 둥글린 윤곽을 밀어내고 앞뒤 모서리를 깎는다
+  const g = new THREE.Group(), U = g.userData, root = new THREE.Group(), K = 0.72;
+  root.name = 'Forklift_Root'; root.scale.setScalar(K); g.add(root);
+  // 재질: 스크립트의 Base Color(선형 RGB)·거칠기·금속성 그대로
+  const M = (c, rough, metal) => { const m = new THREE.MeshStandardMaterial({ roughness: rough === undefined ? 0.42 : rough, metalness: metal || 0 }); m.color.setRGB(c[0], c[1], c[2]); return m; };
+  const orange = M([0.98, 0.30, 0.035]), dark = M([0.035, 0.045, 0.075], 0.28, 0.25), tire = M([0.025, 0.03, 0.04], 0.7), rim = M([1, 0.48, 0.06], 0.35, 0.2),
+    white = M([0.91, 0.92, 0.94], 0.65), helmet = M([0.98, 0.98, 1], 0.25), seatmat = M([0.25, 0.42, 0.48], 0.45), eye = M([1, 0.83, 0.03], 0.22), black = M([0.012, 0.014, 0.02], 0.3),
+    pink = M([0.9, 0.16, 0.34], 0.45), whisker = M([0.12, 0.13, 0.15], 0.5);
+  // loc은 Blender 좌표 그대로 받는다
+  const put = (parent, name, geo, mat, loc) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(-loc[0], loc[2], loc[1]); m.castShadow = true; parent.add(m); return m; };
+  const empty = (name, loc, parent) => { const o = new THREE.Group(); o.name = name; o.position.set(-loc[0], loc[2], loc[1]); (parent || root).add(o); return o; };
+  // 모서리가 둥근 상자(Blender의 Bevel): w(앞뒤) × h(위아래) × d(좌우), 둥글기 r. 모서리를 둥글린 윤곽을 밀어내고 앞뒤 모서리를 깎는다
   const rbox = (w, h, d, r) => {
     const bs = Math.min(r, w / 2, h / 2, d / 2) * 0.5, a = w / 2 - bs, b = h / 2 - bs, c = Math.max(0.001, Math.min(bs, a, b)), s = new THREE.Shape();
     s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.absarc(a - c, -b + c, c, -Math.PI / 2, 0, false);
@@ -2390,109 +2409,71 @@ function eggBuild() {
     s.lineTo(-a, -b + c); s.absarc(-a + c, -b + c, c, Math.PI, Math.PI * 1.5, false);
     return new THREE.ExtrudeGeometry(s, { depth: d - 2 * bs, bevelEnabled: true, bevelThickness: bs, bevelSize: bs, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -(d - 2 * bs) / 2);
   };
-  // 두 점을 잇는 둥근 막대(팔다리)
-  const limb = (parent, p, q, r, mat) => {
-    const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), d = B.clone().sub(A);
-    const m = add(parent, new THREE.CapsuleGeometry(r, d.length(), 4, 10), mat, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m;
-  };
+  // 스크립트의 도우미와 같은 이름: cube(이름, 자리, 치수 [x, y, z], 재질, 둥글기) · sphere(이름, 자리, 배율 [x, y, z], 재질)
+  const cube = (name, loc, dim, mat, bevel, parent) => put(parent || root, name, rbox(dim[0], dim[2], dim[1], bevel), mat, loc);
+  const ball = new THREE.SphereGeometry(1, 32, 20);
+  const sphere = (name, loc, sc, mat, parent) => { const m = put(parent || root, name, ball, mat, loc); m.scale.set(sc[0], sc[2], sc[1]); return m; };
+  // 옆으로 누운 원기둥(축 = 좌우), 가장자리를 둥글린다(스크립트의 Bevel 0.045)
+  const cylGeo = (radius, depth, b) => new THREE.LatheGeometry([[0, -depth / 2], [radius - b, -depth / 2], [radius, -depth / 2 + b], [radius, depth / 2 - b], [radius - b, depth / 2], [0, depth / 2]].map(p => new THREE.Vector2(p[0], p[1])), 48).rotateX(Math.PI / 2);
 
-  // --- 지게차 몸통
-  add(g, rbox(1.75, 0.46, 1.08, 0.08), orange, -0.08, 0.50, 0);
-  add(g, rbox(0.5, 0.95, 1.08, 0.12), orangeD, -0.78, 0.76, 0);        // 뒤 무게추
-  add(g, rbox(0.72, 0.5, 0.96, 0.08), orange, -0.3, 0.97, 0);           // 좌석 밑 덮개
-  add(g, box(0.72, 0.05, 0.98), plate, 0.42, 0.755, 0);                 // 발판
-  add(g, rbox(0.16, 0.52, 0.9, 0.05), orange, 0.7, 0.99, 0);            // 계기판
-  add(g, rbox(0.5, 0.13, 0.62, 0.05), seatM, -0.36, 1.285, 0);          // 좌석
-  add(g, rbox(0.13, 0.55, 0.62, 0.05), seatM, -0.62, 1.6, 0);           // 등받이
-  // 운전대(앞으로 기울인 기둥과 둥근 손잡이)
-  const colDir = new THREE.Vector3(-0.548, 0.836, 0);
-  add(g, new THREE.CylinderGeometry(0.028, 0.028, 0.34, 8), steel, 0.565, 1.395, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), colDir);
-  add(g, new THREE.TorusGeometry(0.15, 0.022, 8, 20), dark, 0.47, 1.54, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), colDir);
-  // 머리 위 덮개: 기둥 4개 + 지붕 테두리와 살
-  [[0.74, 1.25], [-0.95, 1.2]].forEach(([x, y0]) => [-0.5, 0.5].forEach(z => add(g, new THREE.CylinderGeometry(0.035, 0.035, 2.5 - y0, 8), steel, x, (2.5 + y0) / 2, z)));
-  [-0.5, 0.5].forEach(z => add(g, box(1.76, 0.06, 0.06), steel, -0.105, 2.5, z));
-  [0.74, -0.95].forEach(x => add(g, box(0.06, 0.06, 1.06), steel, x, 2.5, 0));
-  [-0.61, -0.27, 0.07, 0.41].forEach(x => add(g, box(0.05, 0.035, 1.0), steel, x, 2.5, 0));
-  // 마스트(세로 기둥 2개 + 가로대 3개 + 유압 실린더)
-  [-0.34, 0.34].forEach(z => add(g, box(0.1, 2.45, 0.1), steel, 0.98, 1.34, z));
-  [2.5, 1.35, 0.35].forEach(y => add(g, box(0.08, 0.1, 0.68), steel, 0.98, y, 0));
-  add(g, new THREE.CylinderGeometry(0.04, 0.04, 1.6, 10), chrome, 0.92, 1.1, 0);
-  // 오르내리는 부분: 받침판 · 등받이 살 · 포크 · 짐(팔레트와 상자)
-  const lift = new THREE.Group(); g.add(lift); U.lift = lift;
-  add(lift, box(0.06, 0.42, 0.92), steel, 1.07, 0.5, 0);
-  add(lift, box(0.05, 0.05, 0.92), steel, 1.07, 1.2, 0);
-  [-0.43, -0.15, 0.15, 0.43].forEach(z => add(lift, box(0.05, 0.7, 0.05), steel, 1.07, 0.87, z));
-  [-0.27, 0.27].forEach(z => { add(lift, box(0.07, 0.5, 0.11), dark, 1.125, 0.36, z); add(lift, box(1.05, 0.05, 0.11), dark, 1.615, 0.135, z); });
-  add(lift, box(1.0, 0.03, 0.9), wood, 1.62, 0.275, 0);
-  [-0.4, 0, 0.4].forEach(z => add(lift, box(1.0, 0.085, 0.09), wood, 1.62, 0.2175, z));
-  [[0.5, 0.42, 0.5, 1.47, 0.5, -0.17, 0], [0.42, 0.34, 0.4, 1.86, 0.46, 0.2, 0.2], [0.32, 0.26, 0.32, 1.5, 0.84, -0.15, -0.3]].forEach(([w, h, d, x, y, z, ry]) => {
-    const c = add(lift, rbox(w, h, d, 0.02), carton, x, y, z); c.rotation.y = ry;
-    add(c, box(w + 0.004, 0.006, 0.065), tape, 0, h / 2, 0);            // 상자 위 테이프
+  // 몸통 · 무게추 · 좌석
+  cube('Orange chassis', [0.35, 0, 0.63], [2.15, 1.22, 0.65], orange, 0.22);
+  cube('Rear counterweight', [1.23, 0, 0.92], [0.7, 1.15, 0.78], orange, 0.2);
+  cube('Seat cushion', [0.45, 0, 1.17], [0.85, 0.72, 0.22], seatmat, 0.12);
+  cube('Seat back', [0.83, 0, 1.48], [0.25, 0.72, 0.68], seatmat, 0.12);
+  // 바퀴 4개(앞이 크다). 타이어와 가운데 원판을 한 묶음으로 굴린다
+  U.wheels = [];
+  [[-0.52, 0.43], [1.12, 0.34]].forEach(([x, rad]) => [-0.68, 0.68].forEach(y => {
+    const wg = empty('Wheel', [x, y, x < 0 ? 0.43 : 0.36]); wg.userData.r = rad * K;
+    put(wg, (x < 0 ? 'Front' : 'Rear') + ' tire', cylGeo(rad, 0.28, 0.045), tire, [0, 0, 0]);
+    put(wg, 'Orange wheel hub', cylGeo(rad * 0.48, 0.30, 0.045), rim, [0, y * 0.01, 0]);
+    U.wheels.push(wg);
+  }));
+  // 마스트
+  cube('Mast left rail', [-1.05, -0.43, 1.48], [0.22, 0.18, 2.05], dark, 0.06);
+  cube('Mast right rail', [-1.05, 0.43, 1.48], [0.22, 0.18, 2.05], dark, 0.06);
+  cube('Mast top brace', [-1.05, 0, 2.42], [0.22, 1.02, 0.16], dark, 0.06);
+  cube('Mast lower brace', [-1.05, 0, 0.62], [0.24, 1.02, 0.16], dark, 0.06);
+  // 오르내리는 포크 받침(스크립트: 높이 0.78 ↔ 1.25)
+  const carriage = empty('Fork_Carriage_Lift', [-1.22, 0, 0.78]); U.lift = carriage; U.liftY = 0.78; U.liftUp = 0.47;
+  cube('Carriage plate', [0, 0, 0], [0.22, 0.98, 0.36], dark, 0.07, carriage);
+  [-0.34, 0.34].forEach(y => cube('Fork tine', [-0.86, y, -0.73], [1.65, 0.13, 0.12], orange, 0.045, carriage));
+  // 머리 위 보호대(스크립트대로 왼쪽 기둥은 짙은 색, 오른쪽 기둥은 주황)
+  cube('Left overhead guard', [0.03, -0.53, 1.85], [0.13, 0.13, 1.7], dark, 0.06);
+  cube('Right overhead guard', [0.03, 0.53, 1.85], [0.13, 0.13, 1.7], orange, 0.06);
+  cube('Overhead guard top', [0.03, 0, 2.68], [0.13, 1.15, 0.13], dark, 0.06);
+  // 고양이: 몸 · 엉덩이 · 발
+  sphere('Cat torso', [0.42, 0, 1.72], [0.43, 0.34, 0.57], white);
+  sphere('Cat left haunch', [0.12, -0.23, 1.35], [0.27, 0.24, 0.28], white); sphere('Cat right haunch', [0.12, 0.23, 1.35], [0.27, 0.24, 0.28], white);
+  sphere('Cat left paw', [-0.03, -0.32, 1.16], [0.19, 0.15, 0.16], white); sphere('Cat right paw', [-0.03, 0.32, 1.16], [0.19, 0.15, 0.16], white);
+  // 머리(이 묶음을 돌려 두리번거리고 끄덕인다): 귀 · 눈 · 주둥이 · 코 · 입 · 혀 · 수염 · 안전모
+  const head = empty('Cat_Head_Pivot', [0.32, 0, 2.28]); U.head = head;
+  sphere('Cat head', [0, 0, 0], [0.57, 0.52, 0.52], white, head);
+  [['Cat ear L', -0.32], ['Cat ear R', 0.32]].forEach(([name, y]) => {
+    const e = put(head, name, new THREE.CylinderGeometry(0.015, 0.20, 0.38, 32), white, [-0.35, y, 0.40]); e.scale.set(0.8, 1, 1); e.rotation.z = -0.25;   // 스크립트: scale (0.8, 1, 1), rotation_euler[1] = -0.25
   });
-  // 바퀴(축 = z). 굴러가는 것이 보이게 바퀴살을 넣는다
-  U.wheels = [[0.56, 0.37, 0.27, 0.58], [0.56, 0.37, 0.27, -0.58], [-0.62, 0.31, 0.22, 0.56], [-0.62, 0.31, 0.22, -0.56]].map(([x, r, w, z]) => {
-    const wg = new THREE.Group(); wg.position.set(x, r, z); wg.userData.r = r; g.add(wg);
-    add(wg, new THREE.CylinderGeometry(r, r, w, 22).rotateX(Math.PI / 2), tire, 0, 0, 0);
-    add(wg, new THREE.CylinderGeometry(r * 0.58, r * 0.58, w + 0.03, 18).rotateX(Math.PI / 2), hub, 0, 0, 0);
-    [0, Math.PI / 2].forEach(a => { add(wg, box(r, 0.05, w + 0.05), dark, 0, 0, 0).rotation.z = a; });
-    return wg;
+  [-0.22, 0.22].forEach(y => {
+    sphere('Yellow eye', [-0.43, y, 0.08], [0.10, 0.17, 0.19], eye, head);
+    sphere('Vertical pupil', [-0.51, y, 0.08], [0.055, 0.045, 0.14], black, head);
+    sphere('Eye glint', [-0.56, y - 0.045, 0.15], [0.025, 0.035, 0.04], helmet, head);
   });
-  // 등: 앞 등 2개, 뒤 빨간 등 2개, 지붕 경광등
-  [-0.5, 0.5].forEach(z => { add(g, new THREE.SphereGeometry(0.065, 12, 8), lamp, 0.8, 2.0, z); add(g, box(0.03, 0.09, 0.14), red, -1.035, 1.05, z * 0.8); });
-  U.beacon = add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.11, 12), beaconM, -0.8, 2.585, 0.32);
-  // 뒤 표지판 "안전제일"(직접 그린 그림)
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const cx = cv.getContext('2d');
-  cx.fillStyle = '#fafafa'; cx.fillRect(0, 0, 256, 96); cx.fillStyle = '#1f9d55'; cx.fillRect(16, 38, 46, 20); cx.fillRect(29, 25, 20, 46);
-  cx.font = '700 42px "Malgun Gothic", sans-serif'; cx.textBaseline = 'middle'; cx.fillText('안전제일', 76, 50);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const sign = add(g, new THREE.PlaneGeometry(0.66, 0.2475), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), -1.034, 0.72, 0); sign.rotation.y = -Math.PI / 2; sign.castShadow = false;
-  // 바닥 그림자: 도로는 그림자를 받지 않아서 둥근 그림자를 깐다
+  sphere('Muzzle left', [-0.49, -0.10, -0.16], [0.12, 0.13, 0.10], white, head); sphere('Muzzle right', [-0.49, 0.10, -0.16], [0.12, 0.13, 0.10], white, head);
+  sphere('Pink nose', [-0.60, 0, -0.11], [0.06, 0.07, 0.045], pink, head);
+  sphere('Mouth center', [-0.58, 0, -0.22], [0.025, 0.035, 0.08], black, head);
+  sphere('Tongue', [-0.61, 0, -0.29], [0.035, 0.06, 0.06], pink, head);
+  [-0.36, 0.36].forEach(y => [-0.16, -0.23].forEach(z => { sphere('Whisker', [-0.52, y, z], [0.018, 0.23, 0.012], whisker, head).rotation.x = y > 0 ? -0.08 : 0.08; }));   // 스크립트: rotation_euler[0] = ±0.08
+  sphere('Hardhat dome', [-0.01, 0, 0.43], [0.49, 0.46, 0.25], helmet, head);
+  cube('Hardhat brim', [-0.08, 0, 0.30], [0.85, 0.96, 0.09], helmet, 0.08, head);
+  [-0.13, 0, 0.13].forEach(y => sphere('Helmet rivet', [-0.42, y, 0.50], [0.025, 0.025, 0.025], dark, head));
+  // 바닥 그림자: 도로는 그림자를 받지 않아서 둥근 그림자를 깐다(스크립트에는 없는 것)
   const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.scale.set(1.75, 0.85, 1); sh.position.set(0.5, 0.012, 0); g.add(sh);
-
-  // --- 고양이
-  const cat = new THREE.Group(); g.add(cat); U.cat = cat;
-  add(cat, new THREE.CapsuleGeometry(0.23, 0.26, 6, 16), fur, -0.36, 1.71, 0).rotation.z = -0.1;                 // 몸
-  add(cat, new THREE.SphereGeometry(0.2, 16, 12), white, -0.235, 1.66, 0).scale.set(0.72, 1.15, 0.88);          // 흰 배
-  [-1, 1].forEach(k => {
-    limb(cat, [-0.27, 1.87, 0.2 * k], [0.36, 1.57, 0.13 * k], 0.062, fur);                                      // 팔: 어깨 → 운전대
-    add(cat, new THREE.SphereGeometry(0.085, 12, 10), white, 0.4, 1.56, 0.13 * k);                              // 앞발
-    limb(cat, [-0.3, 1.43, 0.14 * k], [0.0, 1.42, 0.15 * k], 0.075, fur);                                       // 다리: 엉덩이 → 무릎
-    limb(cat, [0.0, 1.42, 0.15 * k], [0.13, 1.0, 0.15 * k], 0.07, fur);                                         //        무릎 → 발
-    add(cat, new THREE.SphereGeometry(0.09, 12, 10), white, 0.2, 0.86, 0.15 * k).scale.set(1.35, 0.7, 1);       // 뒷발
-  });
-  // 꼬리: 왼쪽 뒤로 말아 올린다. 뿌리를 기준으로 흔든다
-  const tail = new THREE.Group(); tail.position.set(-0.5, 1.45, 0.2); cat.add(tail); U.tail = tail;
-  const tc = new THREE.CatmullRomCurve3([[0, 0, 0], [-0.22, -0.03, 0.2], [-0.5, 0.1, 0.24], [-0.58, 0.45, 0.2], [-0.45, 0.67, 0.16]].map(p => new THREE.Vector3(...p)));
-  add(tail, new THREE.TubeGeometry(tc, 20, 0.05, 8, false), fur, 0, 0, 0);
-  add(tail, new THREE.SphereGeometry(0.066, 10, 8), white, -0.45, 0.67, 0.16);
-  // 머리(좌우로 두리번거린다): 얼굴 · 귀 · 안전모
-  const head = new THREE.Group(); head.position.set(-0.3, 2.13, 0); cat.add(head); U.head = head;
-  add(head, new THREE.SphereGeometry(0.27, 24, 18), fur, 0, 0, 0).scale.set(1, 0.92, 1.08);
-  add(head, new THREE.SphereGeometry(0.2, 18, 14), white, 0.1, -0.075, 0).scale.set(0.95, 0.82, 1.12);          // 얼굴 아래 흰 부분
-  add(head, new THREE.SphereGeometry(0.1, 14, 10), white, 0.235, -0.075, 0).scale.set(0.8, 0.65, 1.25);         // 주둥이
-  add(head, new THREE.SphereGeometry(0.03, 10, 8), pink, 0.312, -0.04, 0);                                       // 코
-  [-1, 1].forEach(k => {
-    add(head, new THREE.SphereGeometry(0.038, 12, 10), dark, 0.238, 0.05, 0.105 * k);                            // 눈
-    add(head, new THREE.SphereGeometry(0.013, 8, 6), white, 0.268, 0.065, 0.095 * k);                           // 눈빛
-    add(head, new THREE.TorusGeometry(0.032, 0.007, 6, 12, Math.PI), dark, 0.313, -0.085, 0.032 * k).rotation.set(Math.PI, Math.PI / 2, 0);   // 입(ω 모양)
-    [-0.2, 0.2].forEach((tilt, i) => { add(head, new THREE.CylinderGeometry(0.005, 0.005, 0.2, 5), white, 0.2, -0.045 - i * 0.05, 0.2 * k).rotation.x = Math.PI / 2 + tilt * k; });   // 수염
-    add(head, new THREE.ConeGeometry(0.105, 0.24, 14), fur, -0.02, 0.27, 0.19 * k).rotation.x = 0.35 * k;        // 귀(안전모 밖으로 나온다)
-    add(head, new THREE.ConeGeometry(0.06, 0.16, 12), pink, 0.03, 0.27, 0.195 * k).rotation.x = 0.35 * k;        // 귀 안쪽
-  });
-  add(head, new THREE.SphereGeometry(0.295, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), hat, 0, 0.04, 0).scale.set(1.03, 0.95, 1.1);   // 안전모
-  const rim = add(head, new THREE.TorusGeometry(0.286, 0.02, 8, 28), hat, 0, 0.113, 0); rim.rotation.x = Math.PI / 2; rim.scale.set(1.03, 1.1, 1);   // 테두리
-  add(head, rbox(0.16, 0.022, 0.4, 0.01), hat, 0.33, 0.1, 0).rotation.z = -0.12;                                 // 앞 챙
-  const ridge = add(head, new THREE.TorusGeometry(0.297, 0.014, 6, 18, Math.PI * 0.84), hat, 0, 0.04, 0); ridge.rotation.z = Math.PI * 0.08; ridge.scale.set(1.03, 0.95, 1);   // 가운데 솟은 줄
-  const cross = new THREE.Group(); cross.position.set(0.24, 0.226, 0); cross.rotation.z = 0.7; head.add(cross);  // 안전모 앞 초록 십자
-  add(cross, box(0.012, 0.085, 0.026), green, 0, 0, 0); add(cross, box(0.012, 0.026, 0.085), green, 0, 0, 0);
+  sh.rotation.x = -Math.PI / 2; sh.scale.set(2.45, 1.05, 1); sh.position.set(0.65, 0.02, 0); root.add(sh);
 
   g.scale.setScalar(EGG.scale);
   return g;
 }
 function eggNew() { return { s: 0, t: 0, group: eggBuild() }; }
-// dt초만큼 나아간다: 자리·방향, 바퀴, 덜컹거림, 두리번거리는 머리, 꼬리, 포크, 경광등. 끝까지 갔으면 true
+// dt초만큼 나아간다: 자리·방향, 바퀴, 덜컹거림, 두리번거리는 머리, 오르내리는 포크. 끝까지 갔으면 true
 function eggStep(st, dt) {
   const ds = EGG.speed * dt, g = st.group, U = g.userData;
   st.s += ds; st.t += dt;
@@ -2500,10 +2481,8 @@ function eggStep(st, dt) {
   g.position.set(p.x, -0.12 + Math.abs(Math.sin(st.t * 9)) * 0.03 * EGG.scale, p.z);   // 도로(-0.15) 바로 위에서 덜컹덜컹
   g.rotation.set(0, p.yaw, Math.sin(st.t * 9) * 0.012);
   U.wheels.forEach(w => { w.rotation.z -= ds / (w.userData.r * EGG.scale); });
-  U.head.rotation.y = Math.sin(st.t * 1.3) * 0.4;
-  U.tail.rotation.x = Math.sin(st.t * 5) * 0.35;
-  U.lift.position.y = 0.1 + Math.sin(st.t * 0.9) * 0.08;
-  U.beacon.material.emissiveIntensity = Math.sin(st.t * 11) > 0 ? 2.2 : 0.3;
+  U.head.rotation.set(0, Math.sin(st.t * 1.3) * 0.35, Math.sin(st.t * 2.6) * 0.1);   // 좌우로 두리번거리고 끄덕인다(스크립트의 끄덕임은 ±0.12)
+  U.lift.position.y = U.liftY + (0.5 - 0.5 * Math.cos(st.t * 1.1)) * U.liftUp;         // 포크가 천천히 오르내린다(스크립트: 0.78 ↔ 1.25)
   return p.done;
 }
 function eggDispose(st) {
@@ -2551,7 +2530,7 @@ function eggFrame(dt) {
   const text = eggSay(st.s), b = st.bubble;
   if (!b.isConnected) labelsEl.appendChild(b);   // 층 이름표를 다시 그리면 #labels가 비워지므로 그때마다 다시 붙인다
   if (text) {
-    camera.updateMatrixWorld(); tmpV.set(c.x, 2.95 * EGG.scale, c.z).project(camera);
+    camera.updateMatrixWorld(); tmpV.set(c.x, 2.5 * EGG.scale, c.z).project(camera);   // 안전모 바로 위
     b.textContent = text; b.style.display = tmpV.z > 1 ? 'none' : '';
     b.style.left = ((tmpV.x + 1) / 2 * stage.clientWidth) + 'px'; b.style.top = ((1 - tmpV.y) / 2 * stage.clientHeight) + 'px';
   } else b.style.display = 'none';
