@@ -47,6 +47,7 @@ button { cursor: pointer; }
 .hgrid button.picked { outline: 2px solid var(--safety, #f2b632); outline-offset: 1px; }
 .mx button .doc { display: block; font-size: 10px; color: var(--text-2); }
 .lbl.flr { background: none; border: none; color: var(--text-2); font-weight: 700; font-size: 11px; }
+.lbl.egg { background: #fffdf6; color: #26221e; border: 2px solid #26221e; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 12px; transform: translate(-50%, -100%); z-index: 2; }   /* 숨은 장난: 고양이 말풍선 */
 
 /* 왼쪽 층 목록 */
 #floors { position: absolute; left: 12px; top: 12px; bottom: 12px; width: 236px; display: flex; flex-direction: column; gap: 8px; }
@@ -695,6 +696,54 @@ function selfTest() {
     eq('isInApp 크롬', isInApp('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'), false);
     eq('isInApp 사파리', isInApp('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), false);
     eq('isInApp PC', isInApp('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'), false);
+  });
+  // 숨은 장난(지게차 고양이): 누르는 순서, 도로 위 자리, 모형
+  run('eggFeed', () => {
+    const feed = ids => { let h = [], hit = false; ids.forEach(id => { const r = eggFeed(h, id); h = r.hist; hit = r.hit; }); return [hit, h]; };
+    eq('eggFeed 순서대로', feed(['PRF', 'P3F', 'P2F', 'P1F', 'RF']), [true, []]);
+    eq('eggFeed 앞에 다른 층', feed(['1F', 'PRF', 'P3F', 'P2F', 'P1F', 'RF'])[0], true);
+    eq('eggFeed 처음 층을 두 번', feed(['PRF', 'PRF', 'P3F', 'P2F', 'P1F', 'RF'])[0], true);
+    eq('eggFeed 중간에 다른 층', feed(['PRF', 'P3F', '5F', 'P2F', 'P1F', 'RF'])[0], false);
+    eq('eggFeed 순서 틀림', feed(['P3F', 'PRF', 'P2F', 'P1F', 'RF'])[0], false);
+    eq('eggFeed 덜 누름', feed(['PRF', 'P3F', 'P2F', 'P1F']), [false, ['PRF', 'P3F', 'P2F', 'P1F']]);
+    eq('eggFeed 나온 뒤 다시 처음부터', feed(['PRF', 'P3F', 'P2F', 'P1F', 'RF', 'RF'])[0], false);
+  });
+  run('eggPose', () => {
+    const r2 = v => Math.round(v * 100) / 100, at = s => { const p = eggPose(s); return [r2(p.x), r2(p.z), r2(p.yaw), p.done]; };
+    const L = EGG.x1 - EGG.x0, U = Math.PI * EGG.r, PI = r2(Math.PI);
+    eq('eggLen', r2(eggLen()), r2(2 * EGG.lead + 4 * L + 3 * U));
+    eq('eggPose 들어오기 시작', at(0), [EGG.x0 - EGG.lead, EGG.zc + EGG.r, 0, false]);
+    eq('eggPose 동쪽으로 달리기 끝', at(EGG.lead + L), [EGG.x1, EGG.zc + EGG.r, 0, false]);
+    eq('eggPose 동쪽 끝 돌기 가운데(북쪽을 봄)', at(EGG.lead + L + U / 2), [EGG.x1 + EGG.r, EGG.zc, r2(Math.PI / 2), false]);
+    eq('eggPose 서쪽으로 달리기 시작', at(EGG.lead + L + U), [EGG.x1, EGG.zc - EGG.r, PI, false]);
+    eq('eggPose 서쪽 끝 돌기 가운데(남쪽을 봄)', at(EGG.lead + 2 * L + 1.5 * U), [EGG.x0 - EGG.r, EGG.zc, r2(-Math.PI / 2), false]);
+    eq('eggPose 두 번째 왕복 시작', at(EGG.lead + 2 * L + 2 * U), [EGG.x0, EGG.zc + EGG.r, 0, false]);
+    eq('eggPose 나가기 끝', at(eggLen()), [EGG.x0 - EGG.lead, EGG.zc - EGG.r, PI, true]);
+    eq('eggPose 끝난 뒤', at(eggLen() + 50)[3], true);
+  });
+  run('eggNew·eggStep', () => {
+    const st = eggNew();
+    eq('eggNew 바퀴 4개', st.group.userData.wheels.length, 4);
+    const box = new THREE.Box3().setFromObject(st.group), size = box.getSize(new THREE.Vector3());
+    eq('eggNew 크기(길이 > 높이, 높이 > 2×배율, 바닥이 땅 근처)', [size.x > size.y, size.y > 2 * EGG.scale, Math.abs(box.min.y) < 0.5 * EGG.scale], [true, true, true]);
+    eq('eggStep 처음 자리', [eggStep(st, 0), Math.round(st.group.position.x), Math.round(st.group.position.z)], [false, EGG.x0 - EGG.lead, EGG.zc + EGG.r]);
+    eggStep(st, 1);
+    eq('eggStep 1초 뒤 자리', Math.round(st.group.position.x * 10) / 10, Math.round(eggPose(EGG.speed).x * 10) / 10);
+    eq('eggStep 바퀴가 굴렀다', st.group.userData.wheels[0].rotation.z !== 0, true);
+    eq('eggStep 끝까지 가면 끝', eggStep(st, eggLen() / EGG.speed + 1), true);
+    eggDispose(st);
+  });
+  run('eggStart·eggFrame', () => {
+    const n0 = scene.children.length, cam0 = camera.position.clone(), tgt0 = controls.target.clone();
+    eggStart();
+    eq('eggStart 장면에 넣음', [scene.children.length, !!egg], [n0 + 1, true]);
+    eggStart();
+    eq('eggStart 달리는 중에는 하나만', scene.children.length, n0 + 1);
+    eggFrame(1);
+    eq('eggFrame 1초 뒤 자리와 말풍선', [Math.round(egg.group.position.x), !!document.querySelector('.lbl.egg')], [Math.round(eggPose(EGG.speed).x), true]);
+    eggFrame(eggLen() / EGG.speed + 1);
+    eq('eggFrame 끝나면 치움', [scene.children.length, !!egg, !!document.querySelector('.lbl.egg')], [n0, false, false]);
+    camera.position.copy(cam0); controls.target.copy(tgt0); fly = null;   // 시험이 건드린 카메라를 되돌린다
   });
   return { pass, fail };
 }
@@ -2181,7 +2230,12 @@ function renderFloorList() {
         : state.layer === 'fop'
         ? `<span class="bars">${tag}${fopCount(lv) || '<span>소방 오프닝 도면 없음</span>'}</span>`
         : `<span class="bars" title="검측 완료 칸 수(작업×단위)">${tag}<span style="color:var(--mech)">기계 ${p.mech}</span><span style="color:var(--fire)">소방 ${p.fire}</span>${hc}${oc}</span>`}`;
-    d.addEventListener('click', () => state.open === lv.id ? closeLevel() : openLevel(lv.id));
+    d.addEventListener('click', () => {
+      // 숨은 장난: 정해진 순서(EGG_SEQ)로 눌렀으면 그 층을 여는 대신 지게차 고양이가 나온다
+      const r = eggFeed(eggHist, lv.id); eggHist = r.hist;
+      if (r.hit) { eggStart(); return; }
+      state.open === lv.id ? closeLevel() : openLevel(lv.id);
+    });
     box.appendChild(d);
   }
 }
@@ -2275,6 +2329,240 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
+/* =====================================================================
+   10. 숨은 장난 — 지게차를 모는 고양이 (사용자 2026-12-02)
+   층 목록에서 주차동 PRF → P3F → P2F → P1F → 병원동 RF 순서로 누르면, 안전모를 쓴 고양이가 지게차를 몰고
+   건물 앞(남쪽) 도로를 두 번 왕복한 뒤 서쪽으로 나간다. 그동안 카메라가 따라가고, 끝나면 건물 전체 보기로 돌아온다.
+   모형은 기본 도형으로 이 파일 안에서 직접 만든다(바깥 그림·3D 파일·소리를 쓰지 않는다). 누르기 전에는 아무것도 만들지 않는다.
+   시험: 주소 끝에 ?egg=1 을 붙이면 바로 나온다.
+   ===================================================================== */
+const EGG_SEQ = ['PRF', 'P3F', 'P2F', 'P1F', 'RF'];
+// x0~x1: 왕복하는 구간(서 → 동, m) · zc: 도로 가운데선 · r: 가운데선에서 차로 가운데까지 = 돌아서는 반지름 · lead: 들어오고 나가는 길이
+// laps: 왕복 횟수 · speed: 빠르기(m/초) · scale: 모형 배율(실제 크기로는 건물 옆에서 점처럼 보여 키운다)
+const EGG = { x0: -110, x1: 60, zc: 92, r: 6, lead: 60, laps: 2, speed: 34, scale: 4 };
+// 누른 층 기록(hist)에 id를 더한다. 끝 다섯 개가 EGG_SEQ와 같으면 hit이고 기록을 비운다(중간에 다른 층을 누르면 처음부터).
+function eggFeed(hist, id) {
+  const h = hist.concat(id).slice(-EGG_SEQ.length);
+  const hit = h.length === EGG_SEQ.length && h.every((v, i) => v === EGG_SEQ[i]);
+  return { hist: hit ? [] : h, hit };
+}
+// 달리는 길(우측통행): 서쪽 밖에서 들어옴 → [남쪽 차로로 동쪽 끝까지 → 왼쪽으로 돌아 → 북쪽 차로로 서쪽 끝까지 → 왼쪽으로 돌아] × laps(마지막에는 돌지 않고) → 서쪽 밖으로 나감
+function eggLen() { return 2 * EGG.lead + 2 * EGG.laps * (EGG.x1 - EGG.x0) + (2 * EGG.laps - 1) * Math.PI * EGG.r; }
+// 길을 따라 s(m)만큼 간 자리. x·z(m), yaw(모형의 앞이 +x일 때 rotation.y, -π~π), done(끝까지 갔는가)
+function eggPose(s) {
+  const { x0, x1, zc, r, lead, laps } = EGG, L = x1 - x0, U = Math.PI * r;
+  if (s >= eggLen()) return { x: x0 - lead, z: zc - r, yaw: Math.PI, done: true };
+  s = Math.max(0, s);
+  if (s < lead) return { x: x0 - lead + s, z: zc + r, yaw: 0, done: false };
+  s -= lead;
+  for (let i = 0; i < laps; i++) {
+    if (s < L) return { x: x0 + s, z: zc + r, yaw: 0, done: false };   // 동쪽으로
+    s -= L;
+    if (s < U) { const a = s / r; return { x: x1 + r * Math.sin(a), z: zc + r * Math.cos(a), yaw: a, done: false }; }   // 동쪽 끝에서 왼쪽으로 돈다
+    s -= U;
+    if (s < L) return { x: x1 - s, z: zc - r, yaw: Math.PI, done: false };   // 서쪽으로
+    s -= L;
+    if (i < laps - 1) {
+      if (s < U) { const a = s / r, y = Math.PI + a; return { x: x0 - r * Math.sin(a), z: zc - r * Math.cos(a), yaw: y > Math.PI ? y - 2 * Math.PI : y, done: false }; }   // 서쪽 끝에서 왼쪽으로 돈다
+      s -= U;
+    }
+  }
+  return { x: x0 - s, z: zc - r, yaw: Math.PI, done: false };   // 서쪽 밖으로
+}
+// 모형: 1 = 1m로 만들고 EGG.scale로 키운다(앞 = +x, 위 = +y, 바퀴 밑 = 0). 움직이는 부품은 userData에 담아 eggStep이 돌린다.
+// 고양이는 직접 정한 모양이다: 회색 등·흰 배, 흰 안전모에 초록 십자. 지게차는 주황 몸통에 짙은 회색 마스트.
+function eggBuild() {
+  const g = new THREE.Group(), U = g.userData;
+  const M = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.62, metalness: 0.05 }, o));
+  const orange = M(0xf08a1c), orangeD = M(0xd6720e), steel = M(0x33383e, { roughness: 0.5, metalness: 0.3 }), plate = M(0x4a4f55), tire = M(0x1b1b1d, { roughness: 0.92 }),
+    hub = M(0xf6a623), seatM = M(0xb9c7cf), fur = M(0x9aa0a6, { roughness: 0.85 }), white = M(0xf4f4f1, { roughness: 0.8 }), pink = M(0xf2a0a8), dark = M(0x232326, { roughness: 0.4 }),
+    hat = M(0xfafafa, { roughness: 0.35 }), green = M(0x1f9d55), wood = M(0xb08a57, { roughness: 0.9 }), carton = M(0xc9a26b, { roughness: 0.95 }), tape = M(0x8f6f3d),
+    chrome = M(0xaeb4ba, { roughness: 0.3, metalness: 0.6 }), lamp = M(0xfff3c4, { emissive: 0xffe9a0, emissiveIntensity: 1.4 }), red = M(0xc8322b, { emissive: 0xa01010, emissiveIntensity: 0.8 }),
+    beaconM = M(0xffa51f, { emissive: 0xff8a00, emissiveIntensity: 0.3 });
+  const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  // 모서리가 둥근 상자(w × h × d, 둥글기 r): 모서리를 둥글린 윤곽을 밀어내고 앞뒤 모서리를 깎는다
+  const rbox = (w, h, d, r) => {
+    const bs = Math.min(r, w / 2, h / 2, d / 2) * 0.5, a = w / 2 - bs, b = h / 2 - bs, c = Math.max(0.001, Math.min(bs, a, b)), s = new THREE.Shape();
+    s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.absarc(a - c, -b + c, c, -Math.PI / 2, 0, false);
+    s.lineTo(a, b - c); s.absarc(a - c, b - c, c, 0, Math.PI / 2, false);
+    s.lineTo(-a + c, b); s.absarc(-a + c, b - c, c, Math.PI / 2, Math.PI, false);
+    s.lineTo(-a, -b + c); s.absarc(-a + c, -b + c, c, Math.PI, Math.PI * 1.5, false);
+    return new THREE.ExtrudeGeometry(s, { depth: d - 2 * bs, bevelEnabled: true, bevelThickness: bs, bevelSize: bs, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -(d - 2 * bs) / 2);
+  };
+  // 두 점을 잇는 둥근 막대(팔다리)
+  const limb = (parent, p, q, r, mat) => {
+    const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), d = B.clone().sub(A);
+    const m = add(parent, new THREE.CapsuleGeometry(r, d.length(), 4, 10), mat, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m;
+  };
+
+  // --- 지게차 몸통
+  add(g, rbox(1.75, 0.46, 1.08, 0.08), orange, -0.08, 0.50, 0);
+  add(g, rbox(0.5, 0.95, 1.08, 0.12), orangeD, -0.78, 0.76, 0);        // 뒤 무게추
+  add(g, rbox(0.72, 0.5, 0.96, 0.08), orange, -0.3, 0.97, 0);           // 좌석 밑 덮개
+  add(g, box(0.72, 0.05, 0.98), plate, 0.42, 0.755, 0);                 // 발판
+  add(g, rbox(0.16, 0.52, 0.9, 0.05), orange, 0.7, 0.99, 0);            // 계기판
+  add(g, rbox(0.5, 0.13, 0.62, 0.05), seatM, -0.36, 1.285, 0);          // 좌석
+  add(g, rbox(0.13, 0.55, 0.62, 0.05), seatM, -0.62, 1.6, 0);           // 등받이
+  // 운전대(앞으로 기울인 기둥과 둥근 손잡이)
+  const colDir = new THREE.Vector3(-0.548, 0.836, 0);
+  add(g, new THREE.CylinderGeometry(0.028, 0.028, 0.34, 8), steel, 0.565, 1.395, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), colDir);
+  add(g, new THREE.TorusGeometry(0.15, 0.022, 8, 20), dark, 0.47, 1.54, 0).quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), colDir);
+  // 머리 위 덮개: 기둥 4개 + 지붕 테두리와 살
+  [[0.74, 1.25], [-0.95, 1.2]].forEach(([x, y0]) => [-0.5, 0.5].forEach(z => add(g, new THREE.CylinderGeometry(0.035, 0.035, 2.5 - y0, 8), steel, x, (2.5 + y0) / 2, z)));
+  [-0.5, 0.5].forEach(z => add(g, box(1.76, 0.06, 0.06), steel, -0.105, 2.5, z));
+  [0.74, -0.95].forEach(x => add(g, box(0.06, 0.06, 1.06), steel, x, 2.5, 0));
+  [-0.61, -0.27, 0.07, 0.41].forEach(x => add(g, box(0.05, 0.035, 1.0), steel, x, 2.5, 0));
+  // 마스트(세로 기둥 2개 + 가로대 3개 + 유압 실린더)
+  [-0.34, 0.34].forEach(z => add(g, box(0.1, 2.45, 0.1), steel, 0.98, 1.34, z));
+  [2.5, 1.35, 0.35].forEach(y => add(g, box(0.08, 0.1, 0.68), steel, 0.98, y, 0));
+  add(g, new THREE.CylinderGeometry(0.04, 0.04, 1.6, 10), chrome, 0.92, 1.1, 0);
+  // 오르내리는 부분: 받침판 · 등받이 살 · 포크 · 짐(팔레트와 상자)
+  const lift = new THREE.Group(); g.add(lift); U.lift = lift;
+  add(lift, box(0.06, 0.42, 0.92), steel, 1.07, 0.5, 0);
+  add(lift, box(0.05, 0.05, 0.92), steel, 1.07, 1.2, 0);
+  [-0.43, -0.15, 0.15, 0.43].forEach(z => add(lift, box(0.05, 0.7, 0.05), steel, 1.07, 0.87, z));
+  [-0.27, 0.27].forEach(z => { add(lift, box(0.07, 0.5, 0.11), dark, 1.125, 0.36, z); add(lift, box(1.05, 0.05, 0.11), dark, 1.615, 0.135, z); });
+  add(lift, box(1.0, 0.03, 0.9), wood, 1.62, 0.275, 0);
+  [-0.4, 0, 0.4].forEach(z => add(lift, box(1.0, 0.085, 0.09), wood, 1.62, 0.2175, z));
+  [[0.5, 0.42, 0.5, 1.47, 0.5, -0.17, 0], [0.42, 0.34, 0.4, 1.86, 0.46, 0.2, 0.2], [0.32, 0.26, 0.32, 1.5, 0.84, -0.15, -0.3]].forEach(([w, h, d, x, y, z, ry]) => {
+    const c = add(lift, rbox(w, h, d, 0.02), carton, x, y, z); c.rotation.y = ry;
+    add(c, box(w + 0.004, 0.006, 0.065), tape, 0, h / 2, 0);            // 상자 위 테이프
+  });
+  // 바퀴(축 = z). 굴러가는 것이 보이게 바퀴살을 넣는다
+  U.wheels = [[0.56, 0.37, 0.27, 0.58], [0.56, 0.37, 0.27, -0.58], [-0.62, 0.31, 0.22, 0.56], [-0.62, 0.31, 0.22, -0.56]].map(([x, r, w, z]) => {
+    const wg = new THREE.Group(); wg.position.set(x, r, z); wg.userData.r = r; g.add(wg);
+    add(wg, new THREE.CylinderGeometry(r, r, w, 22).rotateX(Math.PI / 2), tire, 0, 0, 0);
+    add(wg, new THREE.CylinderGeometry(r * 0.58, r * 0.58, w + 0.03, 18).rotateX(Math.PI / 2), hub, 0, 0, 0);
+    [0, Math.PI / 2].forEach(a => { add(wg, box(r, 0.05, w + 0.05), dark, 0, 0, 0).rotation.z = a; });
+    return wg;
+  });
+  // 등: 앞 등 2개, 뒤 빨간 등 2개, 지붕 경광등
+  [-0.5, 0.5].forEach(z => { add(g, new THREE.SphereGeometry(0.065, 12, 8), lamp, 0.8, 2.0, z); add(g, box(0.03, 0.09, 0.14), red, -1.035, 1.05, z * 0.8); });
+  U.beacon = add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.11, 12), beaconM, -0.8, 2.585, 0.32);
+  // 뒤 표지판 "안전제일"(직접 그린 그림)
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const cx = cv.getContext('2d');
+  cx.fillStyle = '#fafafa'; cx.fillRect(0, 0, 256, 96); cx.fillStyle = '#1f9d55'; cx.fillRect(16, 38, 46, 20); cx.fillRect(29, 25, 20, 46);
+  cx.font = '700 42px "Malgun Gothic", sans-serif'; cx.textBaseline = 'middle'; cx.fillText('안전제일', 76, 50);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sign = add(g, new THREE.PlaneGeometry(0.66, 0.2475), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), -1.034, 0.72, 0); sign.rotation.y = -Math.PI / 2; sign.castShadow = false;
+  // 바닥 그림자: 도로는 그림자를 받지 않아서 둥근 그림자를 깐다
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.scale.set(1.75, 0.85, 1); sh.position.set(0.5, 0.012, 0); g.add(sh);
+
+  // --- 고양이
+  const cat = new THREE.Group(); g.add(cat); U.cat = cat;
+  add(cat, new THREE.CapsuleGeometry(0.23, 0.26, 6, 16), fur, -0.36, 1.71, 0).rotation.z = -0.1;                 // 몸
+  add(cat, new THREE.SphereGeometry(0.2, 16, 12), white, -0.235, 1.66, 0).scale.set(0.72, 1.15, 0.88);          // 흰 배
+  [-1, 1].forEach(k => {
+    limb(cat, [-0.27, 1.87, 0.2 * k], [0.36, 1.57, 0.13 * k], 0.062, fur);                                      // 팔: 어깨 → 운전대
+    add(cat, new THREE.SphereGeometry(0.085, 12, 10), white, 0.4, 1.56, 0.13 * k);                              // 앞발
+    limb(cat, [-0.3, 1.43, 0.14 * k], [0.0, 1.42, 0.15 * k], 0.075, fur);                                       // 다리: 엉덩이 → 무릎
+    limb(cat, [0.0, 1.42, 0.15 * k], [0.13, 1.0, 0.15 * k], 0.07, fur);                                         //        무릎 → 발
+    add(cat, new THREE.SphereGeometry(0.09, 12, 10), white, 0.2, 0.86, 0.15 * k).scale.set(1.35, 0.7, 1);       // 뒷발
+  });
+  // 꼬리: 왼쪽 뒤로 말아 올린다. 뿌리를 기준으로 흔든다
+  const tail = new THREE.Group(); tail.position.set(-0.5, 1.45, 0.2); cat.add(tail); U.tail = tail;
+  const tc = new THREE.CatmullRomCurve3([[0, 0, 0], [-0.22, -0.03, 0.2], [-0.5, 0.1, 0.24], [-0.58, 0.45, 0.2], [-0.45, 0.67, 0.16]].map(p => new THREE.Vector3(...p)));
+  add(tail, new THREE.TubeGeometry(tc, 20, 0.05, 8, false), fur, 0, 0, 0);
+  add(tail, new THREE.SphereGeometry(0.066, 10, 8), white, -0.45, 0.67, 0.16);
+  // 머리(좌우로 두리번거린다): 얼굴 · 귀 · 안전모
+  const head = new THREE.Group(); head.position.set(-0.3, 2.13, 0); cat.add(head); U.head = head;
+  add(head, new THREE.SphereGeometry(0.27, 24, 18), fur, 0, 0, 0).scale.set(1, 0.92, 1.08);
+  add(head, new THREE.SphereGeometry(0.2, 18, 14), white, 0.1, -0.075, 0).scale.set(0.95, 0.82, 1.12);          // 얼굴 아래 흰 부분
+  add(head, new THREE.SphereGeometry(0.1, 14, 10), white, 0.235, -0.075, 0).scale.set(0.8, 0.65, 1.25);         // 주둥이
+  add(head, new THREE.SphereGeometry(0.03, 10, 8), pink, 0.312, -0.04, 0);                                       // 코
+  [-1, 1].forEach(k => {
+    add(head, new THREE.SphereGeometry(0.038, 12, 10), dark, 0.238, 0.05, 0.105 * k);                            // 눈
+    add(head, new THREE.SphereGeometry(0.013, 8, 6), white, 0.268, 0.065, 0.095 * k);                           // 눈빛
+    add(head, new THREE.TorusGeometry(0.032, 0.007, 6, 12, Math.PI), dark, 0.313, -0.085, 0.032 * k).rotation.set(Math.PI, Math.PI / 2, 0);   // 입(ω 모양)
+    [-0.2, 0.2].forEach((tilt, i) => { add(head, new THREE.CylinderGeometry(0.005, 0.005, 0.2, 5), white, 0.2, -0.045 - i * 0.05, 0.2 * k).rotation.x = Math.PI / 2 + tilt * k; });   // 수염
+    add(head, new THREE.ConeGeometry(0.105, 0.24, 14), fur, -0.02, 0.27, 0.19 * k).rotation.x = 0.35 * k;        // 귀(안전모 밖으로 나온다)
+    add(head, new THREE.ConeGeometry(0.06, 0.16, 12), pink, 0.03, 0.27, 0.195 * k).rotation.x = 0.35 * k;        // 귀 안쪽
+  });
+  add(head, new THREE.SphereGeometry(0.295, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), hat, 0, 0.04, 0).scale.set(1.03, 0.95, 1.1);   // 안전모
+  const rim = add(head, new THREE.TorusGeometry(0.286, 0.02, 8, 28), hat, 0, 0.113, 0); rim.rotation.x = Math.PI / 2; rim.scale.set(1.03, 1.1, 1);   // 테두리
+  add(head, rbox(0.16, 0.022, 0.4, 0.01), hat, 0.33, 0.1, 0).rotation.z = -0.12;                                 // 앞 챙
+  const ridge = add(head, new THREE.TorusGeometry(0.297, 0.014, 6, 18, Math.PI * 0.84), hat, 0, 0.04, 0); ridge.rotation.z = Math.PI * 0.08; ridge.scale.set(1.03, 0.95, 1);   // 가운데 솟은 줄
+  const cross = new THREE.Group(); cross.position.set(0.24, 0.226, 0); cross.rotation.z = 0.7; head.add(cross);  // 안전모 앞 초록 십자
+  add(cross, box(0.012, 0.085, 0.026), green, 0, 0, 0); add(cross, box(0.012, 0.026, 0.085), green, 0, 0, 0);
+
+  g.scale.setScalar(EGG.scale);
+  return g;
+}
+function eggNew() { return { s: 0, t: 0, group: eggBuild() }; }
+// dt초만큼 나아간다: 자리·방향, 바퀴, 덜컹거림, 두리번거리는 머리, 꼬리, 포크, 경광등. 끝까지 갔으면 true
+function eggStep(st, dt) {
+  const ds = EGG.speed * dt, g = st.group, U = g.userData;
+  st.s += ds; st.t += dt;
+  const p = eggPose(st.s);
+  g.position.set(p.x, -0.12 + Math.abs(Math.sin(st.t * 9)) * 0.03 * EGG.scale, p.z);   // 도로(-0.15) 바로 위에서 덜컹덜컹
+  g.rotation.set(0, p.yaw, Math.sin(st.t * 9) * 0.012);
+  U.wheels.forEach(w => { w.rotation.z -= ds / (w.userData.r * EGG.scale); });
+  U.head.rotation.y = Math.sin(st.t * 1.3) * 0.4;
+  U.tail.rotation.x = Math.sin(st.t * 5) * 0.35;
+  U.lift.position.y = 0.1 + Math.sin(st.t * 0.9) * 0.08;
+  U.beacon.material.emissiveIntensity = Math.sin(st.t * 11) > 0 ? 2.2 : 0.3;
+  return p.done;
+}
+function eggDispose(st) {
+  const mats = new Set();
+  st.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); mats.add(o.material); } });
+  mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+}
+let egg = null, eggHist = [];   // egg: 달리는 중인 것(없으면 null) · eggHist: 층 목록에서 누른 층 기록
+// 등장: 열린 층을 닫고, 고양이를 도로 서쪽 끝에 세우고, 카메라가 따라갈 자리를 정한다
+function eggStart() {
+  if (egg) return;
+  if (state.open) closeLevel();
+  const st = eggNew(); eggStep(st, 0); scene.add(st.group);
+  // 따라가는 카메라: 남동쪽 낮은 곳에서 고양이 둘레(앞뒤 14m · 높이 13m)가 화면의 빈 자리에 들어오는 가장 가까운 거리
+  const S = EGG.scale, c = st.group.position, pts = [];
+  [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => pts.push(new THREE.Vector3(c.x + sx * 3.6 * S, t * 3.3 * S, c.z + sz * 2.2 * S)))));
+  const fv = fitView(new THREE.Vector3(30, 24, 62), new THREE.Vector3(c.x, 1.2 * S, c.z), pts, 0.5);
+  st.off = fv.pos.clone().sub(new THREE.Vector3(c.x, 0, c.z)); st.toff = fv.target.clone().sub(new THREE.Vector3(c.x, 0, c.z));   // 고양이 자리(땅 높이) 기준
+  st.cam0 = camera.position.clone(); st.tgt0 = controls.target.clone(); st.blend = 0; st.follow = true;
+  fly = null;   // 닫으면서 건물 전체로 날아가려던 것을 멈추고 고양이에게 간다
+  st.bubble = document.createElement('div'); st.bubble.className = 'lbl egg'; st.bubble.style.display = 'none';
+  egg = st;
+}
+// 말풍선: 길의 정해진 곳을 지날 때 2.4초쯤 보인다
+function eggSay(s) {
+  const L = EGG.x1 - EGG.x0, U = Math.PI * EGG.r;
+  const m = [[EGG.lead * 0.4, '좋아!'], [EGG.lead + L + U, '안전제일!'], [EGG.lead + 2 * L + 2 * U, '한 바퀴 더!'], [EGG.lead + 3 * L + 3 * U, '퇴근합니다~']].find(([s0]) => s >= s0 && s < s0 + EGG.speed * 2.4);
+  return m ? m[1] : '';
+}
+// 매 프레임(animate에서 부른다): 나아가고, 카메라가 따라가고, 말풍선을 놓고, 끝나면 치운다
+function eggFrame(dt) {
+  const st = egg; if (!st) return;
+  const px = st.group.position.x, pz = st.group.position.z, done = eggStep(st, dt), c = st.group.position;
+  if (st.follow && (state.open || fly)) st.follow = false;   // 사용자가 층을 열거나 건물 전체 보기로 가면 그만 따라간다
+  if (st.follow) {
+    if (st.blend < 1) {
+      // 처음 0.9초: 보던 자리에서 고양이 옆으로 부드럽게 옮겨 간다
+      st.blend = Math.min(1, st.blend + dt / 0.9); const k = 1 - Math.pow(1 - st.blend, 3), a = new THREE.Vector3(c.x, 0, c.z);
+      camera.position.lerpVectors(st.cam0, a.clone().add(st.off), k); controls.target.lerpVectors(st.tgt0, a.add(st.toff), k);
+    } else {
+      // 그 뒤: 고양이가 움직인 만큼 카메라와 목표를 함께 옮긴다(따라가는 동안에도 손으로 돌리고 당길 수 있다)
+      const dx = c.x - px, dz = c.z - pz; camera.position.x += dx; camera.position.z += dz; controls.target.x += dx; controls.target.z += dz;
+    }
+  }
+  const text = eggSay(st.s), b = st.bubble;
+  if (!b.isConnected) labelsEl.appendChild(b);   // 층 이름표를 다시 그리면 #labels가 비워지므로 그때마다 다시 붙인다
+  if (text) {
+    camera.updateMatrixWorld(); tmpV.set(c.x, 2.95 * EGG.scale, c.z).project(camera);
+    b.textContent = text; b.style.display = tmpV.z > 1 ? 'none' : '';
+    b.style.left = ((tmpV.x + 1) / 2 * stage.clientWidth) + 'px'; b.style.top = ((1 - tmpV.y) / 2 * stage.clientHeight) + 'px';
+  } else b.style.display = 'none';
+  if (done) eggEnd();
+}
+function eggEnd() {
+  const st = egg; if (!st) return;
+  egg = null; scene.remove(st.group); eggDispose(st); st.bubble.remove();
+  if (st.follow && !state.open) { const hv = homeView(); flyTo(hv.pos, hv.target, true); }   // 따라가던 카메라를 건물 전체 보기로 돌려보낸다
+}
+
 // 시간 기준 애니메이션: 화면이 느려도(프레임이 적어도) 같은 시간에 끝난다
 let lastT = performance.now();
 function animate() {
@@ -2286,6 +2574,7 @@ function animate() {
     camera.position.lerpVectors(fly.p0, fly.p1, t); controls.target.lerpVectors(fly.t0, fly.t1, t);
     if (fly.k >= 1) fly = null;
   }
+  eggFrame(dt);   // 숨은 장난(지게차 고양이)이 달리는 중일 때만 일한다
   Object.values(levelGroups).forEach(en => {
     en.lift += (en.liftTarget - en.lift) * ease; en.fade += (en.fadeTarget - en.fade) * ease;
     en.group.position.y = en.lv.y + en.lift;
@@ -2314,6 +2603,7 @@ function animate() {
   const q = new URLSearchParams(location.search).get('floor');
   if (q && levelGroups[q]) openLevel(q);
   else { const hv2 = homeView(); camera.position.copy(hv2.pos); controls.target.copy(hv2.target); }   // 안내줄·층 목록이 그려진 뒤의 빈 자리에 다시 맞춘다
+  if (new URLSearchParams(location.search).get('egg') === '1') eggStart();   // 숨은 장난 시험용
   animate();
 })();
 </script>
