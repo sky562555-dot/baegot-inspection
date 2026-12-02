@@ -730,6 +730,12 @@ function selfTest() {
     eggStep(st, 1);
     eq('eggStep 1초 뒤 자리', Math.round(st.group.position.x * 10) / 10, Math.round(eggPose(EGG.speed).x * 10) / 10);
     eq('eggStep 바퀴가 굴렀다', st.group.userData.wheels[0].rotation.z !== 0, true);
+    // 머리: 끄덕이거나 두리번거리지 않고, 얼굴(가만히 두면 차 앞쪽)이 카메라 쪽을 향한다
+    const hd = st.group.userData.head, hv = camera.position.clone().sub(st.group.position);
+    const hw = Math.atan2(-hv.z, hv.x) - st.group.rotation.y, hdif = Math.atan2(Math.sin(hd.rotation.y - hw), Math.cos(hd.rotation.y - hw));
+    eq('eggStep 머리는 카메라 쪽(끄덕임 없음)', [Math.abs(hdif) < 0.05, hd.rotation.x, hd.rotation.z], [true, 0, 0]);
+    const hy = hd.rotation.y; eggStep(st, 2); st.s -= EGG.speed * 2; eggStep(st, 0);   // 2초 뒤 같은 자리(예전에는 그 사이 머리가 0.5 넘게 돌았다)
+    eq('eggStep 같은 자리면 머리가 그대로(시간에 따라 흔들리지 않는다)', Math.abs(hd.rotation.y - hy) < 0.02, true);
     eq('eggStep 끝까지 가면 끝', eggStep(st, eggLen() / EGG.speed + 1), true);
     eggDispose(st);
   });
@@ -2555,7 +2561,7 @@ async function eggGlbTest() {
   const r = { loaded: true, glb: a.glb, wheels: a.group.userData.wheels.length, meshes, sizeGlb: size(a.group), sizeCode: size(b.group) };
   eggDispose(a); eggDispose(b); return r;
 }
-// dt초만큼 나아간다: 자리·방향, 바퀴, 덜컹거림, 두리번거리는 머리, 오르내리는 포크. 끝까지 갔으면 true
+// dt초만큼 나아간다: 자리·방향, 바퀴, 덜컹거림, 카메라 쪽을 보는 머리, 오르내리는 포크. 끝까지 갔으면 true
 function eggStep(st, dt) {
   const ds = EGG.speed * dt, g = st.group, U = g.userData;
   st.s += ds; st.t += dt;
@@ -2563,7 +2569,10 @@ function eggStep(st, dt) {
   g.position.set(p.x, -0.12 + Math.abs(Math.sin(st.t * 9)) * 0.03 * EGG.scale, p.z);   // 도로(-0.15) 바로 위에서 덜컹덜컹
   g.rotation.set(0, p.yaw, Math.sin(st.t * 9) * 0.012);
   U.wheels.forEach(w => w.userData.spin(ds / (w.userData.r * EGG.scale)));
-  U.head.rotation.set(0, Math.sin(st.t * 1.3) * 0.35, Math.sin(st.t * 2.6) * 0.1);   // 좌우로 두리번거리고 끄덕인다(스크립트의 끄덕임은 ±0.12)
+  // 머리는 두리번거리지 않는다. 얼굴이 늘 보는 사람(카메라) 쪽을 향하게 위축 둘레로만 돌린다(모형의 얼굴은 가만히 두면 차 앞쪽 +x를 본다)
+  g.updateWorldMatrix(true, false);
+  const cv = g.worldToLocal(camera.position.clone());
+  U.head.rotation.set(0, Math.atan2(-cv.z, cv.x), 0);
   U.lift.position.y = U.liftY + (0.5 - 0.5 * Math.cos(st.t * 1.1)) * U.liftUp;         // 포크가 천천히 오르내린다(스크립트: 0.78 ↔ 1.25)
   return p.done;
 }
