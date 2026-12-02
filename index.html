@@ -712,13 +712,14 @@ function selfTest() {
     const r2 = v => Math.round(v * 100) / 100, at = s => { const p = eggPose(s); return [r2(p.x), r2(p.z), r2(p.yaw), p.done]; };
     const L = EGG.x1 - EGG.x0, U = Math.PI * EGG.r, PI = r2(Math.PI);
     eq('eggLen', r2(eggLen()), r2(2 * EGG.lead + 4 * L + 3 * U));
-    eq('eggPose 들어오기 시작', at(0), [EGG.x0 - EGG.lead, EGG.zc + EGG.r, 0, false]);
-    eq('eggPose 동쪽으로 달리기 끝', at(EGG.lead + L), [EGG.x1, EGG.zc + EGG.r, 0, false]);
-    eq('eggPose 동쪽 끝 돌기 가운데(북쪽을 봄)', at(EGG.lead + L + U / 2), [EGG.x1 + EGG.r, EGG.zc, r2(Math.PI / 2), false]);
-    eq('eggPose 서쪽으로 달리기 시작', at(EGG.lead + L + U), [EGG.x1, EGG.zc - EGG.r, PI, false]);
-    eq('eggPose 서쪽 끝 돌기 가운데(남쪽을 봄)', at(EGG.lead + 2 * L + 1.5 * U), [EGG.x0 - EGG.r, EGG.zc, r2(-Math.PI / 2), false]);
-    eq('eggPose 두 번째 왕복 시작', at(EGG.lead + 2 * L + 2 * U), [EGG.x0, EGG.zc + EGG.r, 0, false]);
-    eq('eggPose 나가기 끝', at(eggLen()), [EGG.x0 - EGG.lead, EGG.zc - EGG.r, PI, true]);
+    // 길: 동쪽 밖에서 들어와 북쪽 차로로 서쪽 끝까지 → 왼쪽으로 돌아 남쪽 차로로 동쪽 끝까지 → … → 동쪽 밖으로(예전 길을 반 바퀴 돌린 것)
+    eq('eggPose 들어오기 시작', at(0), [EGG.x1 + EGG.lead, EGG.zc - EGG.r, PI, false]);
+    eq('eggPose 서쪽으로 달리기 끝', at(EGG.lead + L), [EGG.x0, EGG.zc - EGG.r, PI, false]);
+    eq('eggPose 서쪽 끝 돌기 가운데(남쪽을 봄)', at(EGG.lead + L + U / 2), [EGG.x0 - EGG.r, EGG.zc, r2(-Math.PI / 2), false]);
+    eq('eggPose 동쪽으로 달리기 시작', at(EGG.lead + L + U), [EGG.x0, EGG.zc + EGG.r, 0, false]);
+    eq('eggPose 동쪽 끝 돌기 가운데(북쪽을 봄)', at(EGG.lead + 2 * L + 1.5 * U), [EGG.x1 + EGG.r, EGG.zc, r2(Math.PI / 2), false]);
+    eq('eggPose 두 번째 왕복 시작', at(EGG.lead + 2 * L + 2 * U), [EGG.x1, EGG.zc - EGG.r, PI, false]);
+    eq('eggPose 나가기 끝', at(eggLen()), [EGG.x1 + EGG.lead, EGG.zc + EGG.r, 0, true]);
     eq('eggPose 끝난 뒤', at(eggLen() + 50)[3], true);
   });
   run('eggNew·eggStep', () => {
@@ -726,7 +727,7 @@ function selfTest() {
     eq('eggNew 바퀴 4개', st.group.userData.wheels.length, 4);
     const box = new THREE.Box3().setFromObject(st.group), size = box.getSize(new THREE.Vector3());
     eq('eggNew 크기(길이 > 높이, 높이 > 2×배율, 바닥이 땅 근처)', [size.x > size.y, size.y > 2 * EGG.scale, Math.abs(box.min.y) < 0.5 * EGG.scale], [true, true, true]);
-    eq('eggStep 처음 자리', [eggStep(st, 0), Math.round(st.group.position.x), Math.round(st.group.position.z)], [false, EGG.x0 - EGG.lead, EGG.zc + EGG.r]);
+    eq('eggStep 처음 자리', [eggStep(st, 0), Math.round(st.group.position.x), Math.round(st.group.position.z)], [false, EGG.x1 + EGG.lead, EGG.zc - EGG.r]);
     eggStep(st, 1);
     eq('eggStep 1초 뒤 자리', Math.round(st.group.position.x * 10) / 10, Math.round(eggPose(EGG.speed).x * 10) / 10);
     eq('eggStep 바퀴가 굴렀다', st.group.userData.wheels[0].rotation.z !== 0, true);
@@ -2373,7 +2374,7 @@ window.addEventListener('resize', resize);
 /* =====================================================================
    10. 숨은 장난 — 지게차를 모는 고양이 (사용자 2026-12-02)
    층 목록에서 주차동 PRF → P3F → P2F → P1F → 병원동 RF 순서로 누르면, 안전모를 쓴 고양이가 지게차를 몰고
-   건물 앞(남쪽) 도로를 두 번 왕복한 뒤 서쪽으로 나간다. 그동안 카메라가 따라가고, 끝나면 건물 전체 보기로 돌아온다.
+   동쪽에서 들어와 건물 앞(남쪽) 도로를 두 번 왕복한 뒤 동쪽으로 나간다(처음에는 서쪽에서 들어왔으나 얼굴이 보이게 반대로 바꿈). 그동안 카메라가 따라가고, 끝나면 건물 전체 보기로 돌아온다.
    모형은 사용자가 준 Blender 스크립트(설계\forklift_cat_blender.py)의 도형을 이 파일 안에서 그대로 다시 만든다(바깥 그림·3D 파일·소리를 쓰지 않는다).
    누르기 전에는 아무것도 만들지 않는다.
    시험: 주소 끝에 ?egg=1 을 붙이면 바로 나온다.
@@ -2389,10 +2390,17 @@ function eggFeed(hist, id) {
   const hit = h.length === EGG_SEQ.length && h.every((v, i) => v === EGG_SEQ[i]);
   return { hist: hit ? [] : h, hit };
 }
-// 달리는 길(우측통행): 서쪽 밖에서 들어옴 → [남쪽 차로로 동쪽 끝까지 → 왼쪽으로 돌아 → 북쪽 차로로 서쪽 끝까지 → 왼쪽으로 돌아] × laps(마지막에는 돌지 않고) → 서쪽 밖으로 나감
+// 예전 길(eggPoseE, 지금은 아래 eggPose가 반 바퀴 돌려 쓴다. 우측통행): 서쪽 밖에서 들어옴 → [남쪽 차로로 동쪽 끝까지 → 왼쪽으로 돌아 → 북쪽 차로로 서쪽 끝까지 → 왼쪽으로 돌아] × laps(마지막에는 돌지 않고) → 서쪽 밖으로 나감
 function eggLen() { return 2 * EGG.lead + 2 * EGG.laps * (EGG.x1 - EGG.x0) + (2 * EGG.laps - 1) * Math.PI * EGG.r; }
 // 길을 따라 s(m)만큼 간 자리. x·z(m), yaw(모형의 앞이 +x일 때 rotation.y, -π~π), done(끝까지 갔는가)
+// 2026-12-02 밤: 길을 반대로 돌렸다(사용자 요청). 고양이 얼굴이 사진처럼 왼쪽 앞을 보므로, 동쪽에서 들어와 서쪽으로 먼저 달려야 남서쪽 카메라에 얼굴이 보인다.
+// 예전 길(eggPoseE: 서쪽에서 들어와 동쪽으로 먼저)을 왕복 구간 가운데를 중심으로 반 바퀴 돌린 것이라 우측통행은 그대로다:
+// 동쪽 밖에서 들어옴 → [북쪽 차로로 서쪽 끝까지 → 왼쪽으로 돌아 → 남쪽 차로로 동쪽 끝까지 → 왼쪽으로 돌아] × laps → 동쪽 밖으로 나감
 function eggPose(s) {
+  const p = eggPoseE(s), y = p.yaw + Math.PI;
+  return { x: EGG.x0 + EGG.x1 - p.x, z: 2 * EGG.zc - p.z, yaw: y > Math.PI ? y - 2 * Math.PI : y, done: p.done };
+}
+function eggPoseE(s) {
   const { x0, x1, zc, r, lead, laps } = EGG, L = x1 - x0, U = Math.PI * r;
   if (s >= eggLen()) return { x: x0 - lead, z: zc - r, yaw: Math.PI, done: true };
   s = Math.max(0, s);
@@ -2577,15 +2585,15 @@ function eggDispose(st) {
   mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
 }
 let egg = null, eggHist = [];   // egg: 달리는 중인 것(없으면 null) · eggHist: 층 목록에서 누른 층 기록
-// 등장: 열린 층을 닫고, 고양이를 도로 서쪽 끝에 세우고, 카메라가 따라갈 자리를 정한다
+// 등장: 열린 층을 닫고, 고양이를 도로 동쪽 끝에 세우고, 카메라가 따라갈 자리를 정한다
 function eggStart() {
   if (egg) return;
   if (state.open) closeLevel();
   const st = eggNew(); eggStep(st, 0); scene.add(st.group);
-  // 따라가는 카메라: 남동쪽 낮은 곳에서 고양이 둘레(앞뒤 14m · 높이 13m)가 화면의 빈 자리에 들어오는 가장 가까운 거리
+  // 따라가는 카메라: 남서쪽 낮은 곳에서(서쪽으로 달려오는 고양이의 왼쪽 앞 = 사진과 같은 쪽. 예전에는 남동쪽) 고양이 둘레(앞뒤 14m · 높이 13m)가 화면의 빈 자리에 들어오는 가장 가까운 거리
   const S = EGG.scale, c = st.group.position, pts = [];
   [-1, 1].forEach(sx => [-1, 1].forEach(sz => [0, 1].forEach(t => pts.push(new THREE.Vector3(c.x + sx * 3.6 * S, t * 3.3 * S, c.z + sz * 2.2 * S)))));
-  const fv = fitView(new THREE.Vector3(30, 24, 62), new THREE.Vector3(c.x, 1.2 * S, c.z), pts, 0.5);
+  const fv = fitView(new THREE.Vector3(-30, 24, 62),new THREE.Vector3(c.x, 1.2 * S, c.z), pts, 0.5);
   st.off = fv.pos.clone().sub(new THREE.Vector3(c.x, 0, c.z)); st.toff = fv.target.clone().sub(new THREE.Vector3(c.x, 0, c.z));   // 고양이 자리(땅 높이) 기준
   st.cam0 = camera.position.clone(); st.tgt0 = controls.target.clone(); st.blend = 0; st.follow = true;
   fly = null;   // 닫으면서 건물 전체로 날아가려던 것을 멈추고 고양이에게 간다
