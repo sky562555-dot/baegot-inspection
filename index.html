@@ -57,6 +57,7 @@ button { cursor: pointer; }
 #brand span { font-size: 11px; color: var(--text-3); }
 #modes { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 #layerSeg { flex-wrap: wrap; } #layerSeg button { flex: 1 1 45%; }
+#modeSeg button { flex: 1 1 auto; padding: 5px 4px; white-space: nowrap; }
 .seg { display: flex; background: var(--raise); border-radius: 8px; padding: 2px; }
 .seg button { flex: 1; border: 0; background: none; padding: 5px 0; border-radius: 6px; color: var(--text-2); font-size: 12px; }
 .seg button.on { background: var(--raise-2); color: var(--text); box-shadow: inset 0 0 0 1px #3a3633; }
@@ -241,7 +242,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
       <button data-layer="zone" class="on">구역별 검측</button><button data-layer="dept">실별 검측</button><button data-layer="op">기계 오프닝</button><button data-layer="fop">소방 오프닝</button><button data-layer="hyd">소화전함</button><button data-layer="ows">옥외 슬리브</button>
     </div>
     <div class="seg" id="modeSeg">
-      <button data-mode="off">색 끄기</button><button data-mode="both" class="on">기계+소방</button><button data-mode="mech">기계</button><button data-mode="fire">소방</button>
+      <button data-mode="off">색 끄기</button><button data-mode="both" class="on">기계&amp;소방</button><button data-mode="mech">기계</button><button data-mode="fire">소방</button>
     </div>
     <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
     <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
@@ -2443,7 +2444,7 @@ function renderLegend() {
   if (state.mode === 'off' && state.layer === 'dept') {
     L.innerHTML = Object.values(CAT).map(c => `<span><i style="background:#${c.color.toString(16).padStart(6, '0')}"></i>${c.name}</span>`).join('');
   } else if (state.mode !== 'off') {
-    const nm = { both: '기계+소방', mech: '기계', fire: '소방' }[state.mode];
+    const nm = { both: '기계&amp;소방', mech: '기계', fire: '소방' }[state.mode];
     L.innerHTML = `<span><b>${nm} · 바닥·벽체 슬리브</b></span>` +
       STATUS.map(s => `<span><i style="background:#${STATUS_COLOR[s[0]].toString(16).padStart(6, '0')}"></i>${s[1]}</span>`).join('');
   } else {
