@@ -549,6 +549,62 @@
                                                "memo":  "",
                                                "updatedAt":  "2026-12-03",
                                                "ts":  1796263269533
+                                           },
+                  "PIT|zone:폐우수조|mech|floor":  {
+                                                   "done":  "2026-11-13",
+                                                   "na":  null,
+                                                   "doc":  "J923-HD-검측-기계-006",
+                                                   "memo":  "",
+                                                   "updatedAt":  "2026-12-03",
+                                                   "ts":  1796274374945
+                                               },
+                  "PIT|zone:폐우수조|mech|wall":  {
+                                                  "done":  "2026-11-17",
+                                                  "na":  null,
+                                                  "doc":  "J923-HD-검측-기계-007",
+                                                  "memo":  "",
+                                                  "updatedAt":  "2026-12-03",
+                                                  "ts":  1796274375044
+                                              },
+                  "1F|zone:1|mech|floor":  {
+                                               "done":  "2026-11-23",
+                                               "na":  null,
+                                               "doc":  "J923-HD-검측-기계-010",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796274375128
+                                           },
+                  "1F|zone:2|mech|floor":  {
+                                               "done":  "2026-11-23",
+                                               "na":  null,
+                                               "doc":  "J923-HD-검측-기계-010",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796274375230
+                                           },
+                  "1F|zone:3|mech|floor":  {
+                                               "done":  "2026-11-26",
+                                               "na":  null,
+                                               "doc":  "J923-HD-검측-기계-011",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796274375319
+                                           },
+                  "1F|stair:5|fire|floor":  {
+                                                "done":  "2026-11-27",
+                                                "na":  null,
+                                                "doc":  "J923-HD-검측-소기-010",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-03",
+                                                "ts":  1796274375406
+                                            },
+                  "B1|stair:3|fire|wall":  {
+                                               "done":  "2026-12-01",
+                                               "na":  null,
+                                               "doc":  "J923-HD-검측-소기-012",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796274375496
                                            }
               }
 }
