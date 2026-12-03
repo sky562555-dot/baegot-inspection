@@ -485,6 +485,70 @@
                                                "memo":  "",
                                                "updatedAt":  "2026-12-03",
                                                "ts":  1796263231620
+                                           },
+                  "B1|zone:4|mech|wall":  {
+                                              "done":  "2026-12-03",
+                                              "na":  null,
+                                              "doc":  "",
+                                              "memo":  "",
+                                              "updatedAt":  "2026-12-03",
+                                              "ts":  1796263237909
+                                          },
+                  "B1|zone:1|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263252508
+                                           },
+                  "B1|zone:1|mech|wall":  {
+                                              "done":  null,
+                                              "na":  null,
+                                              "doc":  "",
+                                              "memo":  "",
+                                              "updatedAt":  "2026-12-03",
+                                              "ts":  1796263255330
+                                          },
+                  "B1|zone:2|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263259217
+                                           },
+                  "B1|zone:3|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263261923
+                                           },
+                  "B1|zone:6|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263264140
+                                           },
+                  "B1|zone:9|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263266980
+                                           },
+                  "B1|zone:5|mech|floor":  {
+                                               "done":  "2026-12-03",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-03",
+                                               "ts":  1796263269533
                                            }
               }
 }
