@@ -1,4 +1,843 @@
 {
+    "outdoorSleeves":  {
+                           "source":  "+261202 지하1층벽체슬리브(지열슬리브및 9구간벽체슬리브수정.dwg",
+                           "note":  "옥외로 나가는 지수판슬리브 해치 구역. r = [서 gx, 남 gy, 동 gx, 북 gy]. items = 확대 평면도 슬리브 표, n = 평면도 번호 기호를 센 개수(null은 못 셈). 해치 무늬 JIS_LC_20",
+                           "floors":  {
+                                          "B1":  [
+                                                     {
+                                                         "id":  "B1-01",
+                                                         "name":  "북쪽 Y16 · X6~X7",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-2",
+                                                         "r":  [
+                                                                   6.029,
+                                                                   15.456,
+                                                                   7.002,
+                                                                   16.336
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech",
+                                                                       "fire"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "300Ø",
+                                                                           "sleeve":  "400Ø x 695L 강관 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "fire",
+                                                                           "name":  "옥외소화전",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 695h 고강도 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-02",
+                                                         "name":  "북쪽 Y16 · X11~X12",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-3",
+                                                         "r":  [
+                                                                   11.249,
+                                                                   15.456,
+                                                                   12.067,
+                                                                   16.336
+                                                               ],
+                                                         "discs":  [
+                                                                       "fire"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "fire",
+                                                                           "name":  "옥외소화전",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 495h 고강도 지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-03",
+                                                         "name":  "서쪽 · Y14~Y15",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-1",
+                                                         "r":  [
+                                                                   -0.981,
+                                                                   14.056,
+                                                                   1.01,
+                                                                   14.932
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "KD 주방배수",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D 화장실배수",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "S 화장실오수",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD 집수정 펌프",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  3
+                                                                       },
+                                                                       {
+                                                                           "no":  5,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D 화장실배수",
+                                                                           "size":  "150Ø",
+                                                                           "sleeve":  "150Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  6,
+                                                                           "disc":  "mech",
+                                                                           "name":  "S 화장실오수",
+                                                                           "size":  "250Ø",
+                                                                           "sleeve":  "250Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  7,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(영) 집수정 펌프",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  8,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "250Ø",
+                                                                           "sleeve":  "250Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  9,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "300Ø",
+                                                                           "sleeve":  "400Ø x 495L 강관 지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-04",
+                                                         "name":  "동쪽 · Y14~Y15",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-4",
+                                                         "r":  [
+                                                                   12.857,
+                                                                   14.081,
+                                                                   13.858,
+                                                                   14.956
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D 배수(화)",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "S 오수(화)",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "KD 주방 배수",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(집수정)",
+                                                                           "size":  "65Ø",
+                                                                           "sleeve":  "65Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-05",
+                                                         "name":  "동쪽 · Y12~Y13",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-5",
+                                                         "r":  [
+                                                                   12.857,
+                                                                   12.028,
+                                                                   13.858,
+                                                                   12.824
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(영)",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "250Ø",
+                                                                           "sleeve":  "250Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "300Ø",
+                                                                           "sleeve":  "400Ø x 495L 강관 지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-06",
+                                                         "name":  "동쪽 · Y10~Y11",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-6(옥외소화전)",
+                                                         "r":  [
+                                                                   12.857,
+                                                                   9.843,
+                                                                   13.858,
+                                                                   10.667
+                                                               ],
+                                                         "discs":  [
+                                                                       "fire"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "fire",
+                                                                           "name":  "옥외소화전",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 495h 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-07",
+                                                         "name":  "동쪽 · Y7~Y8",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-6",
+                                                         "r":  [
+                                                                   12.857,
+                                                                   6.959,
+                                                                   13.858,
+                                                                   7.89
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "300Ø",
+                                                                           "sleeve":  "400Ø x 495L 강관 지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "250Ø",
+                                                                           "sleeve":  "250Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "200Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD 집수정 펌프",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  5,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(영) 집수정 펌프",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  6,
+                                                                           "disc":  "mech",
+                                                                           "name":  "급수(C)",
+                                                                           "size":  "50Ø",
+                                                                           "sleeve":  "50Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  7,
+                                                                           "disc":  "mech",
+                                                                           "name":  "S 오수",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "200Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  8,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D 배수",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-08",
+                                                         "name":  "서쪽 · Y7~Y8",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-12",
+                                                         "r":  [
+                                                                   -2.307,
+                                                                   7.019,
+                                                                   -0.306,
+                                                                   7.957
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "S 오수",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "200Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D 배수",
+                                                                           "size":  "150Ø",
+                                                                           "sleeve":  "150Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-09",
+                                                         "name":  "서쪽 · Y4~Y5a",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-11",
+                                                         "r":  [
+                                                                   -2.964,
+                                                                   3.843,
+                                                                   -1.199,
+                                                                   5.482
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD 우수 비상방류",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 695L 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PWD",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "100Ø x 695L 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "300Ø",
+                                                                           "sleeve":  "400Ø x 695L 강관 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RD 우수",
+                                                                           "size":  "250Ø",
+                                                                           "sleeve":  "250Ø x 695L 고강도 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  4
+                                                                       },
+                                                                       {
+                                                                           "no":  5,
+                                                                           "disc":  "mech",
+                                                                           "name":  "시수(C)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 695L 고강도 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  6,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(영) 집수정 펌프",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "100Ø x 595L 고강도지수판 SLEEVE",
+                                                                           "wall":  "600W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  7,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD 집수정 펌프",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 595L 고강도지수판 SLEEVE",
+                                                                           "wall":  "600W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  8,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PS 오,배수 팩케이지펌프",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 595L 고강도지수판 SLEEVE",
+                                                                           "wall":  "600W",
+                                                                           "n":  5
+                                                                       },
+                                                                       {
+                                                                           "no":  9,
+                                                                           "disc":  "mech",
+                                                                           "name":  "GWR,S 지열",
+                                                                           "size":  "125Ø",
+                                                                           "sleeve":  "100Ø x 595L 고강도지수판 SLEEVE",
+                                                                           "wall":  "600W",
+                                                                           "n":  6
+                                                                       },
+                                                                       {
+                                                                           "no":  10,
+                                                                           "disc":  "mech",
+                                                                           "name":  "GWR,S 지열",
+                                                                           "size":  "140Ø",
+                                                                           "sleeve":  "125Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  11,
+                                                                           "disc":  "mech",
+                                                                           "name":  "GWR,S 지열",
+                                                                           "size":  "110Ø",
+                                                                           "sleeve":  "100Ø x 495L 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  8
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-10",
+                                                         "name":  "남쪽 Y0 · X2~X4a",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-9",
+                                                         "r":  [
+                                                                   2.166,
+                                                                   -0.315,
+                                                                   4.818,
+                                                                   0.966
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "DHWS 중온수 공급",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "400Ø x 695h 강관 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "DHWR 중온수 환수",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "400Ø x 695h 강관 지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(영) 집수정",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(집수정)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  5,
+                                                                           "disc":  "mech",
+                                                                           "name":  "급수(조)",
+                                                                           "size":  "65Ø",
+                                                                           "sleeve":  "65Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-11",
+                                                         "name":  "남쪽 Y0 · X4a~X8",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-8",
+                                                         "r":  [
+                                                                   4.85,
+                                                                   -0.315,
+                                                                   8.379,
+                                                                   0.966
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "가스",
+                                                                           "size":  "150Ø",
+                                                                           "sleeve":  "150Ø x 495h 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "가스",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "100Ø x 495h 고강도지수판 SLEEVE",
+                                                                           "wall":  "500W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "GWR,S 지열",
+                                                                           "size":  "140Ø",
+                                                                           "sleeve":  "125Ø x 695L 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  26
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-12",
+                                                         "name":  "동쪽 · Y0~Y1",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-7",
+                                                         "r":  [
+                                                                   12.857,
+                                                                   -0.602,
+                                                                   13.858,
+                                                                   1.309
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "O.V 오일 통기",
+                                                                           "size":  "50Ø",
+                                                                           "sleeve":  "50Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "OIL 오일",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "80Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PD(집수정)",
+                                                                           "size":  "65Ø",
+                                                                           "sleeve":  "65Ø x 695h 고강도지수판 SLEEVE",
+                                                                           "wall":  "700W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     },
+                                                     {
+                                                         "id":  "B1-13",
+                                                         "name":  "폐수조 점검층 · Y0~Y2",
+                                                         "drawing":  "지하1층 벽체슬리브 확대 평면도-10",
+                                                         "r":  [
+                                                                   -3.258,
+                                                                   -0.315,
+                                                                   2.139,
+                                                                   2.828
+                                                               ],
+                                                         "discs":  [
+                                                                       "mech",
+                                                                       "fire"
+                                                                   ],
+                                                         "items":  [
+                                                                       {
+                                                                           "no":  1,
+                                                                           "disc":  "mech",
+                                                                           "name":  "OA DUCT",
+                                                                           "size":  "2300x1400",
+                                                                           "sleeve":  "2400x1500 BOX OPEN",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  2,
+                                                                           "disc":  "mech",
+                                                                           "name":  "급수",
+                                                                           "size":  "40Ø",
+                                                                           "sleeve":  "100Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  3,
+                                                                           "disc":  "mech",
+                                                                           "name":  "우수(RD)",
+                                                                           "size":  "200Ø",
+                                                                           "sleeve":  "300Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  2
+                                                                       },
+                                                                       {
+                                                                           "no":  4,
+                                                                           "disc":  "mech",
+                                                                           "name":  "급수(P)",
+                                                                           "size":  "50Ø",
+                                                                           "sleeve":  "50Ø x 295L SUS 지수판 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  5,
+                                                                           "disc":  "mech",
+                                                                           "name":  "급수(재이용수)",
+                                                                           "size":  "32Ø",
+                                                                           "sleeve":  "80Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  6,
+                                                                           "disc":  "mech",
+                                                                           "name":  "P D(우수비상방류)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "150Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  7,
+                                                                           "disc":  "mech",
+                                                                           "name":  "P D(폐수방류)",
+                                                                           "size":  "80Ø",
+                                                                           "sleeve":  "125Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  8,
+                                                                           "disc":  "mech",
+                                                                           "name":  "WD",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "150Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  6
+                                                                       },
+                                                                       {
+                                                                           "no":  9,
+                                                                           "disc":  "mech",
+                                                                           "name":  "PS",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "150Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  10,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RI(WD)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "150Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  11,
+                                                                           "disc":  "mech",
+                                                                           "name":  "RI(S)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "150Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  12,
+                                                                           "disc":  "mech",
+                                                                           "name":  "D",
+                                                                           "size":  "50Ø",
+                                                                           "sleeve":  "50Ø x 295L SUS 지수판 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  null
+                                                                       },
+                                                                       {
+                                                                           "no":  13,
+                                                                           "disc":  "mech",
+                                                                           "name":  "EA DUCT(폐,점)",
+                                                                           "size":  "1300x400",
+                                                                           "sleeve":  "1400x500 BOX OPEN",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  14,
+                                                                           "disc":  "mech",
+                                                                           "name":  "EA DUCT(폐)",
+                                                                           "size":  "500Ø",
+                                                                           "sleeve":  "550Ø x 295L 강관 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  15,
+                                                                           "disc":  "mech",
+                                                                           "name":  "OA DUCT(폐,점)",
+                                                                           "size":  "1000x400",
+                                                                           "sleeve":  "1100x500 BOX OPEN",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  16,
+                                                                           "disc":  "fire",
+                                                                           "name":  "스프링클러(SP)",
+                                                                           "size":  "100Ø",
+                                                                           "sleeve":  "200Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       },
+                                                                       {
+                                                                           "no":  17,
+                                                                           "disc":  "fire",
+                                                                           "name":  "소화전(H)",
+                                                                           "size":  "65Ø",
+                                                                           "sleeve":  "125Ø x 295L PVC 관통 SLEEVE",
+                                                                           "wall":  "300W",
+                                                                           "n":  1
+                                                                       }
+                                                                   ]
+                                                     }
+                                                 ]
+                                      }
+                       },
     "fireOpenings":  {
                          "source":  "20261121 지하1층 바닥오픈(LAYOUT REV).dxf (3구간 바닥오픈 변경 사본)",
                          "note":  "제연 급기 바닥 오프닝. 위치는 도면 격자선(X0~X13, Y0~Y16) 비례로 바꾼 값. 크기 w×h mm(w=동서, h=남북).",
@@ -250,7 +1089,407 @@
                                                ]
                                     }
                      },
+    "cloud":  {
+                  "projectId":  "baegot-inspection",
+                  "apiKey":  "AIzaSyCcvOJqn4ZQd-GvANF0TktMbosYgY4up2o",
+                  "authDomain":  "baegot-inspection.firebaseapp.com",
+                  "appId":  "1:430032224496:web:8bbd0e340d3e6da9c90235"
+              },
     "plans":  null,
+    "zones":  {
+                  "source":  "사용자 제공 검측 조닝도 사진(2026-11-21) — 1~9구역·폐우수조·기계실·전기실. 사진을 눈으로 읽은 비율(0~1)이며 개략 위치",
+                  "note":  "3D 검측(building3d.html) 전용. 2D 검측 준비(zones.json, 13구역)와 등록부(register.json)는 이 번호를 쓰지 않는다.",
+                  "floors":  {
+                                 "PIT":  "B1",
+                                 "B1":  {
+                                            "zones":  {
+                                                          "1":  [
+                                                                    [
+                                                                        0,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        0.395,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        0.395,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0,
+                                                                        0.28
+                                                                    ]
+                                                                ],
+                                                          "2":  [
+                                                                    [
+                                                                        0.395,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        0.762,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        0.762,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.395,
+                                                                        0.28
+                                                                    ]
+                                                                ],
+                                                          "3":  [
+                                                                    [
+                                                                        0.762,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.762,
+                                                                        0.28
+                                                                    ]
+                                                                ],
+                                                          "4":  [
+                                                                    [
+                                                                        0,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.32,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.32,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0,
+                                                                        0.51
+                                                                    ]
+                                                                ],
+                                                          "5":  [
+                                                                    [
+                                                                        0.32,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.758,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        0.758,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.32,
+                                                                        0.51
+                                                                    ]
+                                                                ],
+                                                          "6":  [
+                                                                    [
+                                                                        0.758,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0.28
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.758,
+                                                                        0.51
+                                                                    ]
+                                                                ],
+                                                          "7":  [
+                                                                    [
+                                                                        0,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.33,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.33,
+                                                                        0.666
+                                                                    ],
+                                                                    [
+                                                                        0,
+                                                                        0.666
+                                                                    ]
+                                                                ],
+                                                          "8":  [
+                                                                    [
+                                                                        0.33,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.744,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        0.744,
+                                                                        0.74
+                                                                    ],
+                                                                    [
+                                                                        0.69,
+                                                                        0.74
+                                                                    ],
+                                                                    [
+                                                                        0.69,
+                                                                        0.613
+                                                                    ],
+                                                                    [
+                                                                        0.42,
+                                                                        0.613
+                                                                    ],
+                                                                    [
+                                                                        0.42,
+                                                                        0.666
+                                                                    ],
+                                                                    [
+                                                                        0.33,
+                                                                        0.666
+                                                                    ]
+                                                                ],
+                                                          "9":  [
+                                                                    [
+                                                                        0.744,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0.51
+                                                                    ],
+                                                                    [
+                                                                        1,
+                                                                        0.74
+                                                                    ],
+                                                                    [
+                                                                        0.744,
+                                                                        0.74
+                                                                    ]
+                                                                ],
+                                                          "폐우수조":  [
+                                                                       [
+                                                                           0,
+                                                                           0.666
+                                                                       ],
+                                                                       [
+                                                                           0.33,
+                                                                           0.666
+                                                                       ],
+                                                                       [
+                                                                           0.33,
+                                                                           1
+                                                                       ],
+                                                                       [
+                                                                           0,
+                                                                           1
+                                                                       ]
+                                                                   ],
+                                                          "기계실":  [
+                                                                      [
+                                                                          0.33,
+                                                                          0.666
+                                                                      ],
+                                                                      [
+                                                                          0.42,
+                                                                          0.666
+                                                                      ],
+                                                                      [
+                                                                          0.42,
+                                                                          0.613
+                                                                      ],
+                                                                      [
+                                                                          0.69,
+                                                                          0.613
+                                                                      ],
+                                                                      [
+                                                                          0.69,
+                                                                          0.74
+                                                                      ],
+                                                                      [
+                                                                          0.73,
+                                                                          0.74
+                                                                      ],
+                                                                      [
+                                                                          0.73,
+                                                                          1
+                                                                      ],
+                                                                      [
+                                                                          0.33,
+                                                                          1
+                                                                      ]
+                                                                  ],
+                                                          "전기실":  [
+                                                                      [
+                                                                          0.73,
+                                                                          0.74
+                                                                      ],
+                                                                      [
+                                                                          1,
+                                                                          0.74
+                                                                      ],
+                                                                      [
+                                                                          1,
+                                                                          1
+                                                                      ],
+                                                                      [
+                                                                          0.73,
+                                                                          1
+                                                                      ]
+                                                                  ]
+                                                      }
+                                        },
+                                 "1F":  "2F"
+                             },
+                  "note2":  "1F는 2F 구역과 같다(사용자 2026-11-21). 2F 구역은 zones.json(현황도 4장)에서 읽는다."
+              },
+    "openings":  {
+                     "source":  "사용자 제공 2026-11-25: 11.pdf(A31-003 지상1층 바닥 오픈 평면도), 22.pdf(지상1층 바닥 오픈 확대평면도-1, TPS실 1층~3층). 위치는 확대평면도의 격자선에서 오프닝 중심까지 잰 값(m, 도면 1/50 기준 개략)",
+                     "floors":  [
+                                    "1F",
+                                    "2F",
+                                    "3F"
+                                ],
+                     "slab":  "SLAB THK 150mm, 단열재 105mm",
+                     "types":  {
+                                   "1":  {
+                                             "use":  "배기",
+                                             "duct":  "300×300",
+                                             "open":  "400×400",
+                                             "fan":  "EF-42,43,46,47 (TPS-A,C,E,G)"
+                                         },
+                                   "2":  {
+                                             "use":  "급기",
+                                             "duct":  "300×300",
+                                             "open":  "400×400",
+                                             "fan":  "SF-09,10,13,14 (TPS-A,C,E,G)"
+                                         },
+                                   "3":  {
+                                             "use":  "배기",
+                                             "duct":  "400×400",
+                                             "open":  "500×500",
+                                             "fan":  "EF-44,45 (TPS-B,D)"
+                                         },
+                                   "4":  {
+                                             "use":  "급기",
+                                             "duct":  "400×400",
+                                             "open":  "500×500",
+                                             "fan":  "SF-11,12 (TPS-B,D)"
+                                         }
+                               },
+                     "items":  [
+                                   {
+                                       "tps":  "TPS-A",
+                                       "no":  1,
+                                       "gx":  3,
+                                       "gy":  7,
+                                       "dE":  0.48,
+                                       "dN":  2.88
+                                   },
+                                   {
+                                       "tps":  "TPS-A",
+                                       "no":  2,
+                                       "gx":  3,
+                                       "gy":  7,
+                                       "dE":  0.48,
+                                       "dN":  3.22
+                                   },
+                                   {
+                                       "tps":  "TPS-B",
+                                       "no":  3,
+                                       "gx":  6,
+                                       "gy":  7,
+                                       "dE":  -1.43,
+                                       "dN":  1.02
+                                   },
+                                   {
+                                       "tps":  "TPS-B",
+                                       "no":  4,
+                                       "gx":  6,
+                                       "gy":  7,
+                                       "dE":  0.77,
+                                       "dN":  3.24
+                                   },
+                                   {
+                                       "tps":  "TPS-C",
+                                       "no":  1,
+                                       "gx":  11,
+                                       "gy":  7,
+                                       "dE":  1.15,
+                                       "dN":  3.16
+                                   },
+                                   {
+                                       "tps":  "TPS-C",
+                                       "no":  2,
+                                       "gx":  11,
+                                       "gy":  7,
+                                       "dE":  -0.43,
+                                       "dN":  3.21
+                                   },
+                                   {
+                                       "tps":  "TPS-D",
+                                       "no":  3,
+                                       "gx":  7,
+                                       "gy":  11,
+                                       "dE":  -1.40,
+                                       "dN":  -2.18
+                                   },
+                                   {
+                                       "tps":  "TPS-D",
+                                       "no":  4,
+                                       "gx":  7,
+                                       "gy":  11,
+                                       "dE":  0.77,
+                                       "dN":  -3.00
+                                   },
+                                   {
+                                       "tps":  "TPS-E",
+                                       "no":  1,
+                                       "gx":  2,
+                                       "gy":  13,
+                                       "dE":  2.14,
+                                       "dN":  2.08
+                                   },
+                                   {
+                                       "tps":  "TPS-E",
+                                       "no":  2,
+                                       "gx":  2,
+                                       "gy":  13,
+                                       "dE":  0.39,
+                                       "dN":  0.42
+                                   },
+                                   {
+                                       "tps":  "TPS-G",
+                                       "no":  1,
+                                       "gx":  13,
+                                       "gy":  13,
+                                       "dE":  -0.47,
+                                       "dN":  0.43
+                                   },
+                                   {
+                                       "tps":  "TPS-G",
+                                       "no":  2,
+                                       "gx":  13,
+                                       "gy":  13,
+                                       "dE":  -2.51,
+                                       "dN":  1.85
+                                   }
+                               ]
+                 },
     "hydrants":  {
                      "source":  "지하1층,지상1층 소화전 배치평면도-261123.pdf (사용자 제공 2026-11-25) — 자홍색 소화전함 기호 위치를 격자 좌표로 읽음",
                      "note":  "PIT 9 = 옥내소화전함 7 + 방수구함 65A 2(범례). 1층은 범례 25개 중 23개만 찾음(30m 2개 기호 미검출). 2~4층은 호스릴 + 단구형 방수구 겸용 합계.",
@@ -961,405 +2200,5 @@
                                                }
                                            ]
                                 }
-                 },
-    "zones":  {
-                  "source":  "사용자 제공 검측 조닝도 사진(2026-11-21) — 1~9구역·폐우수조·기계실·전기실. 사진을 눈으로 읽은 비율(0~1)이며 개략 위치",
-                  "note":  "3D 검측(building3d.html) 전용. 2D 검측 준비(zones.json, 13구역)와 등록부(register.json)는 이 번호를 쓰지 않는다.",
-                  "floors":  {
-                                 "PIT":  "B1",
-                                 "B1":  {
-                                            "zones":  {
-                                                          "1":  [
-                                                                    [
-                                                                        0,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        0.395,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        0.395,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0,
-                                                                        0.28
-                                                                    ]
-                                                                ],
-                                                          "2":  [
-                                                                    [
-                                                                        0.395,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        0.762,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        0.762,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.395,
-                                                                        0.28
-                                                                    ]
-                                                                ],
-                                                          "3":  [
-                                                                    [
-                                                                        0.762,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.762,
-                                                                        0.28
-                                                                    ]
-                                                                ],
-                                                          "4":  [
-                                                                    [
-                                                                        0,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.32,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.32,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0,
-                                                                        0.51
-                                                                    ]
-                                                                ],
-                                                          "5":  [
-                                                                    [
-                                                                        0.32,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.758,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        0.758,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.32,
-                                                                        0.51
-                                                                    ]
-                                                                ],
-                                                          "6":  [
-                                                                    [
-                                                                        0.758,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0.28
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.758,
-                                                                        0.51
-                                                                    ]
-                                                                ],
-                                                          "7":  [
-                                                                    [
-                                                                        0,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.33,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.33,
-                                                                        0.666
-                                                                    ],
-                                                                    [
-                                                                        0,
-                                                                        0.666
-                                                                    ]
-                                                                ],
-                                                          "8":  [
-                                                                    [
-                                                                        0.33,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.744,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        0.744,
-                                                                        0.74
-                                                                    ],
-                                                                    [
-                                                                        0.69,
-                                                                        0.74
-                                                                    ],
-                                                                    [
-                                                                        0.69,
-                                                                        0.613
-                                                                    ],
-                                                                    [
-                                                                        0.42,
-                                                                        0.613
-                                                                    ],
-                                                                    [
-                                                                        0.42,
-                                                                        0.666
-                                                                    ],
-                                                                    [
-                                                                        0.33,
-                                                                        0.666
-                                                                    ]
-                                                                ],
-                                                          "9":  [
-                                                                    [
-                                                                        0.744,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0.51
-                                                                    ],
-                                                                    [
-                                                                        1,
-                                                                        0.74
-                                                                    ],
-                                                                    [
-                                                                        0.744,
-                                                                        0.74
-                                                                    ]
-                                                                ],
-                                                          "폐우수조":  [
-                                                                       [
-                                                                           0,
-                                                                           0.666
-                                                                       ],
-                                                                       [
-                                                                           0.33,
-                                                                           0.666
-                                                                       ],
-                                                                       [
-                                                                           0.33,
-                                                                           1
-                                                                       ],
-                                                                       [
-                                                                           0,
-                                                                           1
-                                                                       ]
-                                                                   ],
-                                                          "기계실":  [
-                                                                      [
-                                                                          0.33,
-                                                                          0.666
-                                                                      ],
-                                                                      [
-                                                                          0.42,
-                                                                          0.666
-                                                                      ],
-                                                                      [
-                                                                          0.42,
-                                                                          0.613
-                                                                      ],
-                                                                      [
-                                                                          0.69,
-                                                                          0.613
-                                                                      ],
-                                                                      [
-                                                                          0.69,
-                                                                          0.74
-                                                                      ],
-                                                                      [
-                                                                          0.73,
-                                                                          0.74
-                                                                      ],
-                                                                      [
-                                                                          0.73,
-                                                                          1
-                                                                      ],
-                                                                      [
-                                                                          0.33,
-                                                                          1
-                                                                      ]
-                                                                  ],
-                                                          "전기실":  [
-                                                                      [
-                                                                          0.73,
-                                                                          0.74
-                                                                      ],
-                                                                      [
-                                                                          1,
-                                                                          0.74
-                                                                      ],
-                                                                      [
-                                                                          1,
-                                                                          1
-                                                                      ],
-                                                                      [
-                                                                          0.73,
-                                                                          1
-                                                                      ]
-                                                                  ]
-                                                      }
-                                        },
-                                 "1F":  "2F"
-                             },
-                  "note2":  "1F는 2F 구역과 같다(사용자 2026-11-21). 2F 구역은 zones.json(현황도 4장)에서 읽는다."
-              },
-    "openings":  {
-                     "source":  "사용자 제공 2026-11-25: 11.pdf(A31-003 지상1층 바닥 오픈 평면도), 22.pdf(지상1층 바닥 오픈 확대평면도-1, TPS실 1층~3층). 위치는 확대평면도의 격자선에서 오프닝 중심까지 잰 값(m, 도면 1/50 기준 개략)",
-                     "floors":  [
-                                    "1F",
-                                    "2F",
-                                    "3F"
-                                ],
-                     "slab":  "SLAB THK 150mm, 단열재 105mm",
-                     "types":  {
-                                   "1":  {
-                                             "use":  "배기",
-                                             "duct":  "300×300",
-                                             "open":  "400×400",
-                                             "fan":  "EF-42,43,46,47 (TPS-A,C,E,G)"
-                                         },
-                                   "2":  {
-                                             "use":  "급기",
-                                             "duct":  "300×300",
-                                             "open":  "400×400",
-                                             "fan":  "SF-09,10,13,14 (TPS-A,C,E,G)"
-                                         },
-                                   "3":  {
-                                             "use":  "배기",
-                                             "duct":  "400×400",
-                                             "open":  "500×500",
-                                             "fan":  "EF-44,45 (TPS-B,D)"
-                                         },
-                                   "4":  {
-                                             "use":  "급기",
-                                             "duct":  "400×400",
-                                             "open":  "500×500",
-                                             "fan":  "SF-11,12 (TPS-B,D)"
-                                         }
-                               },
-                     "items":  [
-                                   {
-                                       "tps":  "TPS-A",
-                                       "no":  1,
-                                       "gx":  3,
-                                       "gy":  7,
-                                       "dE":  0.48,
-                                       "dN":  2.88
-                                   },
-                                   {
-                                       "tps":  "TPS-A",
-                                       "no":  2,
-                                       "gx":  3,
-                                       "gy":  7,
-                                       "dE":  0.48,
-                                       "dN":  3.22
-                                   },
-                                   {
-                                       "tps":  "TPS-B",
-                                       "no":  3,
-                                       "gx":  6,
-                                       "gy":  7,
-                                       "dE":  -1.43,
-                                       "dN":  1.02
-                                   },
-                                   {
-                                       "tps":  "TPS-B",
-                                       "no":  4,
-                                       "gx":  6,
-                                       "gy":  7,
-                                       "dE":  0.77,
-                                       "dN":  3.24
-                                   },
-                                   {
-                                       "tps":  "TPS-C",
-                                       "no":  1,
-                                       "gx":  11,
-                                       "gy":  7,
-                                       "dE":  1.15,
-                                       "dN":  3.16
-                                   },
-                                   {
-                                       "tps":  "TPS-C",
-                                       "no":  2,
-                                       "gx":  11,
-                                       "gy":  7,
-                                       "dE":  -0.43,
-                                       "dN":  3.21
-                                   },
-                                   {
-                                       "tps":  "TPS-D",
-                                       "no":  3,
-                                       "gx":  7,
-                                       "gy":  11,
-                                       "dE":  -1.40,
-                                       "dN":  -2.18
-                                   },
-                                   {
-                                       "tps":  "TPS-D",
-                                       "no":  4,
-                                       "gx":  7,
-                                       "gy":  11,
-                                       "dE":  0.77,
-                                       "dN":  -3.00
-                                   },
-                                   {
-                                       "tps":  "TPS-E",
-                                       "no":  1,
-                                       "gx":  2,
-                                       "gy":  13,
-                                       "dE":  2.14,
-                                       "dN":  2.08
-                                   },
-                                   {
-                                       "tps":  "TPS-E",
-                                       "no":  2,
-                                       "gx":  2,
-                                       "gy":  13,
-                                       "dE":  0.39,
-                                       "dN":  0.42
-                                   },
-                                   {
-                                       "tps":  "TPS-G",
-                                       "no":  1,
-                                       "gx":  13,
-                                       "gy":  13,
-                                       "dE":  -0.47,
-                                       "dN":  0.43
-                                   },
-                                   {
-                                       "tps":  "TPS-G",
-                                       "no":  2,
-                                       "gx":  13,
-                                       "gy":  13,
-                                       "dE":  -2.51,
-                                       "dN":  1.85
-                                   }
-                               ]
-                 },
-    "cloud":  {
-                  "projectId":  "baegot-inspection",
-                  "apiKey":  "AIzaSyCcvOJqn4ZQd-GvANF0TktMbosYgY4up2o",
-                  "authDomain":  "baegot-inspection.firebaseapp.com",
-                  "appId":  "1:430032224496:web:8bbd0e340d3e6da9c90235"
-              }
+                 }
 }
