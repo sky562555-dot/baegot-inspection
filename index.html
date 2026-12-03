@@ -206,6 +206,7 @@ body.share .acts [data-act="req"], body.share .pickbar { display: none !importan
 #sheet .chip.pill { cursor: pointer; padding: 4px 9px; }
 #sheet .chip.pill.on { background: #3a2a22; color: var(--text); border-color: #f0c36a; }
 .gong { display: inline-block; font-size: 10px; line-height: 1.5; padding: 0 5px; border-radius: 6px; border: 1px solid var(--hair); color: var(--text-3); }
+.gong.g1 { color: #8ff0a0; border-color: #3f8a52; }
 .gong.g2 { color: #f0c36a; border-color: #6b5a2c; }
 body.share #back { border-color: var(--coral-strong); color: var(--coral-strong); font-weight: 700; background: var(--raise-2); }
 @media (max-width: 720px) {
@@ -362,10 +363,10 @@ const LEVELS = [
     { id: '1-rad', name: '영상의학과', cat: 'central', r: [[5.2, 8.2, 10.6, 13.9]], rooms: ['일반촬영실', '투시촬영실', '흉부촬영실', '골밀도검사실', '초음파검사실', '유방촬영실', 'Angio-혈관조영실', 'MRI실', 'CT실', '판독실'] },
     { id: '1-nm', name: '핵의학과', cat: 'central', r: [[10.6, 8.2, 13.5, 13.9]], rooms: ['PET-CT실', 'PET 주사실', 'SPECT-CT', 'SPECT 주사실', '방사성동위원소 분배실', '표적방사선치료실', '갑상선섭취율 측정실', '체외검사실'] },
     { id: '1-er', name: '응급의료센터', cat: 'central', r: [[5.2, 4.9, 13.5, 8.2]], rooms: ['심폐소생술실', '관찰병상', '음압격리실', '응급영상진단실(CT)', 'X-Ray', '진료실', '수간호사실', '투약준비실'] } ] },
-  { id: '2F', name: '지상2층', h: 5.0, area: '10,691.95㎡', use: '외래진료부·암센터·내시경센터·통원치료센터·인공신장실·재활치료실', shell: [POD], zrect: POD, depts: [
-    { id: '2-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.6, 3.6, 16.3]], rooms: ['공조실'] },
+  { id: '2F', name: '지상2층', h: 5.0, area: '10,691.95㎡', use: '외래진료부·암센터·내시경센터·통원치료센터·인공신장실·재활치료실', ahu: [{ id: '공조실', r: [[0.0, 14.44, 3.64, 16.3]] }], zcut: { '1': [[3.64, 16.3], [4.892, 16.3], [4.892, 12.019], [0, 12.019], [0, 14.44], [3.64, 14.44]] }, shell: [POD], zrect: POD, depts: [
+    { id: '2-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.44, 3.64, 16.3]], rooms: ['공조실'] },
     { id: '2-conv', name: '편의시설', cat: 'amen', r: [[3.6, 14.6, 5.2, 16.3]], rooms: ['편의시설'] },
-    { id: '2-spine', name: '척추근골격통증센터·외래진료부', cat: 'opd', r: [[0.0, 10.6, 4.0, 14.6]], rooms: ['진료실', '특수진료실', '석고치료실', '초음파실', '다학제협진회의실', '투약조제실', '환자대기실'] },
+    { id: '2-spine', name: '척추근골격통증센터·외래진료부', cat: 'opd', r: [[0.0, 10.6, 4.0, 14.44]], rooms: ['진료실', '특수진료실', '석고치료실', '초음파실', '다학제협진회의실', '투약조제실', '환자대기실'] },
     { id: '2-opd1', name: '외래진료부', cat: 'opd', r: [[0.0, 7.9, 4.0, 10.6]], rooms: ['진료실', '처치실', '음압검사실', '연구상담실', '접수', '환자대기실'] },
     { id: '2-trans', name: '외래진료부·장기이식센터', cat: 'opd', r: [[0.0, 4.9, 4.0, 7.9]], rooms: ['진료실', '코디네이터 사무공간', '장루교육/처치실', '외래반송실', '교육실', '신체계측'] },
     { id: '2-st', name: 'Hospital Street', cat: 'pub', r: [[4.0, 4.9, 5.2, 14.6]], rooms: ['공용 홀'] },
@@ -378,10 +379,10 @@ const LEVELS = [
     { id: '2-day', name: '통원치료센터(일반·항암)', cat: 'central', r: [[9.6, 7.9, 13.5, 11.6]], rooms: ['항암주사실', '외래주사실', '1인실', '4인실', '5인실', '투약준비실'] },
     { id: '2-opd2', name: '외래진료부', cat: 'opd', r: [[5.2, 4.9, 8.6, 7.9]], rooms: ['진료실', '시력검사', '레이저실', '소아발달평가실', '초음파시술실'] },
     { id: '2-rt', name: '재활치료실', cat: 'central', r: [[8.6, 4.9, 13.5, 7.9]], rooms: ['일상생활동작훈련', '운동치료실', '언어치료실', '소아운동치료실', '소아작업치료실', '암재활-통증치료실'] } ] },
-  { id: '3F', name: '지상3층', h: 5.0, area: '10,465.27㎡', use: '외래진료부·진단검사의학과·병리과·산모신생아통합치료센터·내과계중환자실', shell: [POD], zrect: POD, depts: [
-    { id: '3-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.6, 3.6, 16.3]], rooms: ['공조실'] },
+  { id: '3F', name: '지상3층', h: 5.0, area: '10,465.27㎡', use: '외래진료부·진단검사의학과·병리과·산모신생아통합치료센터·내과계중환자실', ahu: [{ id: '공조실', r: [[0.0, 14.44, 3.64, 16.3]] }], zcut: { '1': [[3.64, 16.3], [4.892, 16.3], [4.892, 12.019], [0, 12.019], [0, 14.44], [3.64, 14.44]] }, shell: [POD], zrect: POD, depts: [
+    { id: '3-ahu', name: '공조실', cat: 'mep', r: [[0.0, 14.44, 3.64, 16.3]], rooms: ['공조실'] },
     { id: '3-conv', name: '편의시설', cat: 'amen', r: [[3.6, 14.6, 5.2, 16.3]], rooms: ['편의시설'] },
-    { id: '3-psy', name: '정신건강의학과', cat: 'opd', r: [[0.0, 13.4, 4.0, 14.6]], rooms: ['뉴로모듈레이션', '집단치료실', '심층정신치료실', '심리검사실', '진료실'] },
+    { id: '3-psy', name: '정신건강의학과', cat: 'opd', r: [[0.0, 13.4, 4.0, 14.44]], rooms: ['뉴로모듈레이션', '집단치료실', '심층정신치료실', '심리검사실', '진료실'] },
     { id: '3-fert', name: '가임력보존센터·소아청소년과', cat: 'opd', r: [[0.0, 11.0, 4.0, 13.4]], rooms: ['난자채취실', '정자채취실', '회복실', '소아청소년과 진료실', '환자대기실'] },
     { id: '3-opd', name: '외래진료부(산부인과 등)', cat: 'opd', r: [[0.0, 8.6, 4.0, 11.0]], rooms: ['산전관리실', '초음파실', '기저귀교환실', '간호사실', '주사·처치실'] },
     { id: '3-uro', name: '비뇨의학과·외래진료부', cat: 'opd', r: [[0.0, 4.9, 4.0, 8.6]], rooms: ['방광내시경실', '체외충격파실', '예비시술실', '진료실', '처치실'] },
@@ -403,15 +404,20 @@ const LEVELS = [
     { id: '4-sicu', name: '외과계 중환자실', cat: 'ward', r: [[6.0, 4.9, 13.5, 8.2]], rooms: ['1인실', '개방병상', '음압격리실', '전담의실', '당직실', '실장실'] },
     { id: '4-hold', name: '수술 접수·보호자대기', cat: 'central', r: [[5.2, 8.2, 8.0, 10.6]], rooms: ['접수', '환자대기실', '상담실', '안정실', '투약준비실', '청결물보관실', '혈액은행', '물품보관실'] },
     { id: '4-st', name: '홀', cat: 'pub', r: [[4.0, 8.2, 5.2, 10.6]], rooms: ['홀'] } ] },
-  { id: '5F', name: '지상5층', h: 6.0, area: '6,155.55㎡', use: '대강당·대회의실·교수실·관리/의료행정·전산실·공조실', shell: [POD], open: true, depts: [
+  { id: '5F', name: '지상5층', h: 6.0, area: '6,155.55㎡', use: '대강당·대회의실·교수실·관리/의료행정·전산실·공조실', ahu: [
+    { id: '공조실1', name: '공조실#1', pts: [[10.65, 15.72], [12.77, 15.72], [12.77, 11.63], [9.42, 11.63], [9.42, 12.96], [10.65, 12.96]] },
+    { id: '공조실2', name: '공조실#2', pts: [[8.74, 9.07], [13.1, 9.07], [13.1, 8.26], [8.74, 8.26]] },
+    { id: '공조실3', name: '공조실#3', pts: [[0.8, 5.94], [13.1, 5.94], [13.1, 6.99], [10.89, 6.99], [10.89, 8.02], [9.3, 8.02], [9.3, 6.99], [5.2, 6.99], [5.2, 8.02], [4.05, 8.02], [4.05, 6.99], [0.8, 6.99]] }], shell: [POD], open: true, depts: [
     { id: '5-prof', name: '교수실', cat: 'edu', r: [[5.0, 12.6, 8.2, 15.6]], rooms: ['교수실', '소회의실'] },
-    { id: '5-hall', name: '대강당', cat: 'edu', r: [[8.2, 12.6, 11.0, 15.6]], rooms: ['대강당', '대기실', '방송실'] },
-    { id: '5-conf', name: '대회의실·세미나실', cat: 'edu', r: [[8.2, 9.0, 11.0, 12.6]], rooms: ['대회의실', '중회의실', '세미나실', '교육기자재'] },
+    { id: '5-hall', name: '대강당', cat: 'edu', r: [[8.2, 12.96, 10.65, 15.6]], rooms: ['대강당', '대기실', '방송실'] },
+    { id: '5-conf', name: '대회의실·세미나실', cat: 'edu', r: [[8.2, 9.07, 9.1, 12.96], [9.1, 11.63, 9.42, 12.96]], rooms: ['대회의실', '중회의실', '세미나실', '교육기자재'] },
     { id: '5-adm', name: '관리행정·의료행정', cat: 'admin', r: [[5.0, 8.6, 8.2, 12.6]], rooms: ['인사팀', '교육수련팀', '의료사회복지팀', '소회의실', '접견실', '여직원 휴게실', '문서보관실'] },
-    { id: '5-it', name: '전산실(IDC)·시설팀', cat: 'admin', r: [[1.0, 7.4, 5.0, 9.0]], rooms: ['MDF실', '주서버실', 'IDC 관제센터', '의무기록팀', '시설팀 사무실'] },
-    { id: '5-ahu', name: '공조실', cat: 'mep', r: [[1.0, 5.5, 13.5, 7.4], [11.0, 11.5, 13.5, 15.6], [9.8, 7.4, 11.0, 9.0]], rooms: ['공조실(AHU)'] },
+    { id: '5-it', name: '전산실(IDC)·시설팀', cat: 'admin', r: [[1.0, 8.02, 5.0, 9.0], [1.0, 6.99, 4.05, 8.02]], rooms: ['MDF실', '주서버실', 'IDC 관제센터', '의무기록팀', '시설팀 사무실'] },
+    { id: '5-ahu1', name: '공조실#1', cat: 'mep', r: [[10.65, 11.63, 12.77, 15.72], [9.42, 11.63, 10.65, 12.96]], rooms: ['공조실#1'] },
+    { id: '5-ahu2', name: '공조실#2', cat: 'mep', r: [[8.74, 8.26, 13.1, 9.07]], rooms: ['공조실#2'] },
+    { id: '5-ahu3', name: '공조실#3', cat: 'mep', r: [[0.8, 5.94, 13.1, 6.99], [4.05, 6.99, 5.2, 8.02], [9.3, 6.99, 10.89, 8.02]], rooms: ['공조실#3'] },
     { id: '5-g1', name: '옥상정원(서)', cat: 'pub', low: true, r: [[0.5, 9.2, 4.8, 15.5]], rooms: ['옥상조경'] },
-    { id: '5-g2', name: '옥상정원(동)', cat: 'pub', low: true, r: [[11.0, 7.6, 13.5, 11.3]], rooms: ['옥상조경'] } ] },
+    { id: '5-g2', name: '옥상정원(동)', cat: 'pub', low: true, r: [[9.3, 9.2, 13.5, 11.5]], rooms: ['옥상조경'] } ] },
   { id: '6F', name: '지상6층', h: 4.2, area: '4,866.88㎡', use: '관리행정·의료행정·교수실', shell: TOWER, tower: true, depts: [
     { id: '6-prof', name: '교수실', cat: 'edu', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ['교수실', '휴게공간'] },
     { id: '6-adm', name: '관리행정·의료행정', cat: 'admin', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ['원장실', '기획조정실장실', '진료행정팀', '대외협력실장실', '간호부장실', '감염관리실', '간호행정팀', '회의실'] },
@@ -437,10 +443,11 @@ const LEVELS = [
     { id: '11-sp', name: '특화연구병동(56)', cat: 'ward', r: [[5.0, 9.0, 9.0, 15.2]], rooms: ROOMS.wardSp },
     { id: '11-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
     { id: '11-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
-  { id: '12F', name: '지상12층', h: 4.2, area: '4,840.05㎡', use: '표준병동·SUITE병동·교육연구부·공조실', shell: TOWER, tower: true, depts: [
-    { id: '12-suite', name: 'SUITE병동', cat: 'ward', r: [[5.0, 10.6, 9.0, 15.2]], rooms: ['VIP-1', 'VIP-2', '가족실', '1인실', 'WS', '환자교육·상담실'] },
-    { id: '12-ahu', name: '공조실', cat: 'mep', r: [[5.0, 9.6, 5.9, 10.6], [8.1, 9.6, 9.0, 10.6]], rooms: ['공조실'] },
-    { id: '12-edu', name: '교육연구부(간호행정교육)', cat: 'edu', r: [[5.9, 9.0, 8.1, 10.6]], rooms: ['간호행정 교육실', '실습실D', '실습실E(간호)', '동작검사실'] },
+  { id: '12F', name: '지상12층', h: 4.2, area: '4,840.05㎡', use: '표준병동·SUITE병동·교육연구부·공조실', ahu: [{ id: '공조실1', name: '공조실#1', r: [[5.0, 9.96, 5.71, 10.99]] }, { id: '공조실2', name: '공조실#2', r: [[8.3, 9.96, 9.0, 10.99]] }], shell: TOWER, tower: true, depts: [
+    { id: '12-suite', name: 'SUITE병동', cat: 'ward', r: [[5.0, 10.99, 9.0, 15.2], [5.71, 10.6, 8.3, 10.99]], rooms: ['VIP-1', 'VIP-2', '가족실', '1인실', 'WS', '환자교육·상담실'] },
+    { id: '12-ahu1', name: '공조실#1', cat: 'mep', r: [[5.0, 9.96, 5.71, 10.99]], rooms: ['공조실#1'] },
+    { id: '12-ahu2', name: '공조실#2', cat: 'mep', r: [[8.3, 9.96, 9.0, 10.99]], rooms: ['공조실#2'] },
+    { id: '12-edu', name: '교육연구부(간호행정교육)', cat: 'edu', r: [[5.71, 9.0, 8.3, 10.6]], rooms: ['간호행정 교육실', '실습실D', '실습실E(간호)', '동작검사실'] },
     { id: '12-ww', name: '표준병동(서측)', cat: 'ward', r: [[1.0, 5.85, 7.0, 9.0]], rooms: ROOMS.ward },
     { id: '12-we', name: '표준병동(동측)', cat: 'ward', r: [[7.0, 5.85, 13.0, 9.0]], rooms: ROOMS.ward } ] },
   { id: 'RF', name: '지붕층(옥탑)', h: 3.5, area: '99.97㎡', use: '팬룸·기계실·계단실 상부', shell: [[1.4, 6.7, 3.2, 8.3], [4.8, 6.7, 8.4, 9.2], [10.6, 6.7, 12.6, 8.3], [5.8, 12.6, 7.8, 13.9]], depts: [
@@ -562,7 +569,7 @@ let SHARE_META = null;
 const shareJson = p => fetch(p + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
 const HAS_SERVER = !SHARE && location.protocol.startsWith('http') && TOKEN && TOKEN.indexOf('__') !== 0;
 let CHECKS = {}, ZONES = null, IZONES = null, HYD = null, OPS = null, FOPS = null, OWS = null, PLANS = null;   // FOPS: 소방 바닥 오프닝(data\fire-openings.json)   // PLANS: 바닥에 까는 층별 평면도(data\plans)   // OPS: 기계 바닥 오프닝(data\mech-openings.json)   // HYD: 소화전함 위치(data\hydrants.json)   // IZONES: 3D 검측 조닝(PIT·B1 새 구역)
-const zoneName = id => /^\d+$/.test(id) ? id + '구역' : id;
+const zoneName = id => /^\d+$/.test(id) ? id + '구역' : id.replace(/^공조실(\d)$/, '공조실#$1');
 
 function api(path, body) {
   const opt = { headers: { 'X-Token': TOKEN } };
@@ -1012,7 +1019,7 @@ function copyText(t) {
 // 변경 기록 한 줄을 읽기 쉬운 말로: "5F|floor|mech|floor", done, true → "5F · 층 전체 · 기계 · 바닥 슬리브 → 완료"
 function logText(g) {
   const p = String((g && g.key) || '').split('|'), u = p[1] || '', id = u.split(':').slice(1).join(':');
-  const kind = { zone: id + '구역', stair: '계단실 ' + id, hyd: '소화전함 ' + id, op: '기계 오프닝 ' + id, fop: '소방 오프닝 ' + id, ows: '옥외 슬리브 ' + id }[u.split(':')[0]];
+  const kind = { zone: zoneName(id), stair: '계단실 ' + id, hyd: '소화전함 ' + id, op: '기계 오프닝 ' + id, fop: '소방 오프닝 ' + id, ows: '옥외 슬리브 ' + id }[u.split(':')[0]];
   const unit = u === 'floor' ? '층 전체' : (kind || u);
   const disc = (DISCS.find(d => d[0] === p[2]) || [])[1] || '', work = (WORKS.find(w => w[0] === p[3]) || [])[1] || '';
   const v = g && g.value, op = (g && g.op) || '';
@@ -1375,12 +1382,12 @@ function buildZones() {
   LEVELS.forEach(lv => {
     const fid = lv.id, entry = levelGroups[fid], src = zoneSource(fid);
     if (!entry || !lv.zrect || !src) return;
-    const R = lv.zrect, fz = src.fz;
+    const R = lv.zrect, fz = src.fz, cut = lv.zcut || {};
     entry.ownZones = src.own;
     const stairOf = {};
     Object.keys(fz.stairs || {}).forEach(s => { const z = String(fz.stairs[s]); (stairOf[z] = stairOf[z] || []).push('#' + s); });
     Object.keys(fz.zones).forEach(zid => {
-      const pts = fz.zones[zid].map(q => P(R[0] + q[0] * (R[2] - R[0]), R[3] - q[1] * (R[3] - R[1])));   // R = [서, 남, 동, 북] 격자
+      const pts = cut[zid] ? cut[zid].map(q => P(q[0], q[1])) : fz.zones[zid].map(q => P(R[0] + q[0] * (R[2] - R[0]), R[3] - q[1] * (R[3] - R[1])));   // R = [서, 남, 동, 북] 격자
       const shape = new THREE.Shape();
       pts.forEach((p, i) => i ? shape.lineTo(p[0], -p[1]) : shape.moveTo(p[0], -p[1]));
       const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.2, bevelEnabled: false });
@@ -1396,7 +1403,34 @@ function buildZones() {
       entry.group.add(m); entry.group.add(line); entry.zones.push(m); pickables.push(m);
     });
   });
+  buildAhu();
 }
+/* 공조실(2026-12-03 사용자 선택: 별도 검측 구역). A31 병원동 평면도 REV2(260811) 2·3·5층의 벽을 격자로 읽은 개략 경계.
+   구역(zone)과 같은 검측 단위이고 키는 zone:공조실 / zone:공조실1~3. 구역도가 있는 층은 그 구역에서 자리를 떼어 낸다(zcut). */
+function buildAhu() {
+  LEVELS.forEach(lv => {
+    const entry = levelGroups[lv.id];
+    (lv.ahu || []).forEach(a => {
+      if (!entry) return;
+      const g = a.pts || (r => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]])(a.r[0]);
+      const pts = g.map(q => P(q[0], q[1]));
+      const shape = new THREE.Shape();
+      pts.forEach((p, i) => i ? shape.lineTo(p[0], -p[1]) : shape.moveTo(p[0], -p[1]));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3a3633, roughness: 0.7, transparent: true, opacity: 0.75 });
+      const m = new THREE.Mesh(geo, mat); m.position.y = 0.4; m.visible = false;
+      m.userData = { type: 'zone', level: lv.id, zone: a.id, stairs: [], ahu: true };
+      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
+      line.position.copy(m.position); line.visible = false; m.userData.edges = line;
+      const [cx, cz] = labelPoint(pts);
+      m.userData.center = new THREE.Vector3(cx, 2.0, cz);
+      entry.group.add(m); entry.group.add(line); entry.zones.push(m); pickables.push(m);
+    });
+  });
+}
+// 구역도가 있는 층인지(공조실만 있는 층은 층 전체 검측을 그대로 둔다)
+const hasZoneMap = en => en.zones.some(m => !m.userData.ahu);
 
 /* =====================================================================
    4-1. 계단실·물품용승강기·P/S(입상 샤프트)
@@ -1742,16 +1776,16 @@ function closeLevel() {
 function applyLayer() {
   Object.values(levelGroups).forEach(en => {
     const isOpen = en.lv.id === state.open;
-    const hasZones = en.zones.length > 0;
+    const hasZones = hasZoneMap(en);
     const insp = isOpen && state.layer === 'zone', hydTab = ['hyd', 'op', 'fop', 'ows'].includes(state.layer);   // 점 확인 탭(소화전함·기계/소방 오프닝)
-    const showZones = insp && hasZones, showUnit = insp && !hasZones;
+    const showZones = insp, showUnit = insp && !hasZones;
     en.depts.forEach(d => d.meshes.forEach(m => { m.visible = isOpen && state.layer === 'dept'; m.userData.edges.visible = m.visible; }));
     en.zones.forEach(m => { m.visible = showZones; m.userData.edges.visible = showZones; });
     en.units.forEach(m => { m.visible = showUnit; m.userData.edges.visible = showUnit; });
     en.slabs.forEach(s => { s.visible = isOpen; s.material.opacity = isOpen ? 0.95 : 0; });
     // 계단실·P/S: 열린 층에서는 그 층만, 투시 모드(층 안 열림)에서는 전 층
     (en.cores || []).forEach(c => { c.visible = (isOpen && !hydTab) || (state.xray && !state.open); });
-    (en.hyds || []).forEach(hd => { hd.mesh.visible = isOpen && state.layer !== 'op' && state.layer !== 'fop' && state.layer !== 'ows'; });
+    (en.hyds || []).forEach(hd => { hd.mesh.visible = isOpen && state.layer === 'hyd'; });
     (en.ops || []).forEach(op => { op.plate.visible = op.mark.visible = isOpen && state.layer !== 'hyd' && state.layer !== 'fop' && state.layer !== 'ows'; });
     (en.fops || []).forEach(o => { o.plate.visible = o.mark.visible = isOpen && state.layer === 'fop'; });
     (en.ows || []).forEach(o => { o.mesh.visible = o.edges.visible = isOpen && state.layer === 'ows'; });
@@ -1845,7 +1879,7 @@ function buildLabels() {
     if (state.layer !== 'hyd' && state.layer !== 'fop' && state.layer !== 'ows') (en0.ops || []).forEach(op => { const s = opState(state.open, op.id); addLabel(op.item.tps.slice(4) + CIRC[op.item.no], 'opl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(op.mark.position.x, en0.group.position.y + 3.3, op.mark.position.z)); });
     if (state.layer === 'fop') (en0.fops || []).forEach(o => { const s = fopState(state.open, o.id); addLabel(o.id.split('-')[1], 'opl fopl' + (s === 'ok' ? ' ok' : ''), () => new THREE.Vector3(o.mark.position.x, en0.group.position.y + 3.3, o.mark.position.z)); });
     if (state.layer === 'ows') (en0.ows || []).forEach(o => { const s = owsState(state.open, o.item); addLabel(o.id.split('-')[1], 'opl fopl' + (s === 'ok' ? ' ok' : ''), () => new THREE.Vector3(o.mesh.position.x, en0.group.position.y + 2.2, o.mesh.position.z)); });
-    if (state.layer !== 'op' && state.layer !== 'fop' && state.layer !== 'ows') (en0.hyds || []).forEach(hd => { const s = hydState(state.open, hd.id); addLabel(hd.id.split('-')[1], 'hydl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(hd.mesh.position.x, en0.group.position.y + 2.5, hd.mesh.position.z)); });
+    if (state.layer === 'hyd') (en0.hyds || []).forEach(hd => { const s = hydState(state.open, hd.id); addLabel(hd.id.split('-')[1], 'hydl' + (s === 'ok' ? ' ok' : s === 'na' ? ' na' : ''), () => new THREE.Vector3(hd.mesh.position.x, en0.group.position.y + 2.5, hd.mesh.position.z)); });
   }
   if (!state.open) {
     ALL_LEVELS.forEach(lv => {
@@ -1870,6 +1904,7 @@ function buildLabels() {
     return;
   }
   if (state.layer === 'zone' && en.zones.length) {
+    if (!hasZoneMap(en)) { const u = en.units[0]; addLabel(en.lv.name + ' 전체 (층 단위 검측)', 'zone', () => new THREE.Vector3(u.position.x, en.group.position.y + 2.4, u.position.z)); }
     // 계단실은 3D 계단으로 그리므로 구역 이름에 붙이지 않는다
     en.zones.forEach(m => addLabel(zoneName(m.userData.zone), 'zone',
       () => m.userData.center.clone().add(new THREE.Vector3(0, en.group.position.y, 0))));
@@ -1923,7 +1958,7 @@ function isShown(m) {
   // 층 외벽: 전체 보기에서는 모두, 층이 열렸을 때는 그 아래층만 누를 수 있다.
   if (m.userData.type === 'level') return state.open == null || (!isAboveOpen(m.userData.level) && m.userData.level !== state.open);
   if (m.userData.type === 'stair') return m.userData.level === state.open && !['hyd', 'op', 'fop', 'ows'].includes(state.layer);   // 점 검측 탭에서는 계단실 숨김
-  if (m.userData.type === 'hyd') return m.userData.level === state.open && state.layer !== 'op' && state.layer !== 'fop' && state.layer !== 'ows';
+  if (m.userData.type === 'hyd') return m.userData.level === state.open && state.layer === 'hyd';
   if (m.userData.type === 'op') return m.userData.level === state.open && state.layer !== 'hyd' && state.layer !== 'fop' && state.layer !== 'ows';
   if (m.userData.type === 'ows') return m.userData.level === state.open && state.layer === 'ows';
   if (m.userData.type === 'fop') return m.userData.level === state.open && state.layer === 'fop';   // 열린 층의 계단실·소화전함만
@@ -1996,16 +2031,17 @@ function showDetail(sel) {
     }).join('')}</div>`;
   } else if (sel.kind === 'zone') {
     const m = sel.mesh, st = m.userData.stairs, own = levelGroups[sel.level].ownZones;
-    html += `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))}</h2><div class="sub">${own ? '검측 조닝도(9구역·폐우수조·기계실·전기실)' : '검측 구역(현황도)'}${st.length ? ' · 계단실 ' + esc(st.join(' ')) : ''} · 위치는 개략</div>`;
+    html += `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))}</h2><div class="sub">${m.userData.ahu ? '공조실 단위 검측 · A31 평면도' : own ? '검측 조닝도(9구역·폐우수조·기계실·전기실)' : '검측 구역(현황도)'}${st.length ? ' · 계단실 ' + esc(st.join(' ')) : ''} · 위치는 개략</div>`;
     html += `<div class="acts" style="margin-top:0"><button class="btn" data-act="floor">${esc(lv.name)} 전체로 검측</button></div>`;
-    const near = deptsInZone(sel.level, m);
+    const near = m.userData.ahu ? [] : deptsInZone(sel.level, m).filter(n => !(lv.ahu && /^공조실/.test(n)));
     if (near.length) html += `<div class="sec">이 구역에 걸친 부서(참고)</div><div>${near.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`;
   } else if (sel.kind === 'stair') {
     html += `<h2>${esc(lv.name)} ${esc(stairName(lv, sel.id))}</h2><div class="sub">계단실 단위 검측 · 바닥·벽체 슬리브</div>`;
   } else {
-    const hasZones = levelGroups[sel.level].zones.length > 0;
+    const hasZones = hasZoneMap(levelGroups[sel.level]), hasAhu = levelGroups[sel.level].zones.some(m => m.userData.ahu);
     html += `<h2>${esc(lv.name)} 전체</h2><div class="sub">층 단위 검측${lv.area ? ' · ' + esc(lv.area) : ''} · ${esc(lv.use)}</div>`;
     if (hasZones) html += `<div class="later" style="margin-top:0">이 층은 구역도가 있습니다. 구역별로 하려면 도면의 구역을 누르세요.</div>`;
+    else if (hasAhu) html += `<div class="later" style="margin-top:0">공조실은 따로 검측합니다. 도면의 공조실을 누르세요.</div>`;
   }
   html += `<div class="sec">검측 여부 — 위 칸: 검측 완료/취소 · 아래 칸: 검측 없음</div>` + matrixHtml(sel);
   html += `<div class="acts"><button class="btn mech" data-act="req" data-disc="mech">기계 검측요청서</button><button class="btn fire" data-act="req" data-disc="fire">소방 검측요청서</button></div>`;
@@ -2357,7 +2393,7 @@ $('close').addEventListener('click', () => { state.sel = null; showDetail(null);
 // 층의 검측 진행: 보고 있는 방식(구역별/실별)의 단위 + 계단실에서 완료된 칸 수(공종별)
 function levelUnits(lv) {
   const en = levelGroups[lv.id];
-  const base = state.layer === 'dept' ? [].concat(...lv.depts.map(deptUnits)) : (en.zones.length ? en.zones.map(m => 'zone:' + m.userData.zone) : ['floor']);
+  const base = state.layer === 'dept' ? [].concat(...lv.depts.map(deptUnits)) : (hasZoneMap(en) ? [] : ['floor']).concat(en.zones.map(m => 'zone:' + m.userData.zone));
   return base.concat((en.stairs || []).map(s => 'stair:' + s.no));
 }
 function opCount(lv) {
@@ -2462,7 +2498,7 @@ function updateCrumb() {
     (state.layer === 'zone' ? ` <button class="btn" id="floorUnitBtn" style="margin-left:6px;padding:2px 8px">층 전체 검측</button>` : '');
   const fb = $('floorUnitBtn'); if (fb) fb.addEventListener('click', () => selectFloorUnit(state.open));
   const hl = (levelGroups[state.open].hyds || []);
-  if (hl.length) {
+  if (hl.length && state.layer === 'hyd') {   // 소화전함은 소화전함 메뉴에서만 보인다(사용자 2026-12-03)
     const hb = document.createElement('button'); hb.className = 'btn'; hb.style.cssText = 'margin-left:6px;padding:2px 8px;color:#ff8f7a';
     hb.textContent = '소화전함 ' + hl.filter(hd => hydState(state.open, hd.id) === 'ok').length + '/' + hl.length;
     hb.addEventListener('click', () => { state.sel = { kind: 'hydlist', level: state.open, id: null, mesh: null }; showDetail(state.sel); });
