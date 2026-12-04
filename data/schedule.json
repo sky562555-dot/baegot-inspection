@@ -1,0 +1,1717 @@
+{
+    "version":  1,
+    "updatedAt":  "2026-12-04T16:59:44+09:00",
+    "pours":  [
+                  {
+                      "id":  "x:PIT|floor|#2|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#2",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-07-24",
+                      "end":  "2026-07-24",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-07-23"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#3|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#3",
+                      "partText":  "",
+                      "zones":  [
+                                    "3"
+                                ],
+                      "link":  [
+                                   "3"
+                               ],
+                      "date":  "2026-07-27",
+                      "end":  "2026-07-27",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-07-26"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#1구간 기둥 및 벽체|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#1구간 기둥 및 벽체",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-07-29",
+                      "end":  "2026-07-29",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-07-28"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#1꺽임기초|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#1꺽임기초",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-07-30",
+                      "end":  "2026-07-30",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-07-29"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#4|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#4",
+                      "partText":  "",
+                      "zones":  [
+                                    "4"
+                                ],
+                      "link":  [
+                                   "4"
+                               ],
+                      "date":  "2026-08-04",
+                      "end":  "2026-08-04",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-08-03"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#2꺽임기초|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#2꺽임기초",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-08-12",
+                      "end":  "2026-08-12",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-08-11"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#2|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#2",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-08-19",
+                      "end":  "2026-08-19",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-08-18"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#2하역장벽체|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#2하역장벽체",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-08-24",
+                      "end":  "2026-08-24",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-08-23"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#2|2",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#2",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-08-26",
+                      "end":  "2026-08-26",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-08-25"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#1|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#1",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-08-27",
+                      "end":  "2026-08-27",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-08-24",
+                                     "to":  "2026-08-26"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#2,3|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#2,3",
+                      "partText":  "",
+                      "zones":  [
+                                    "2",
+                                    "3"
+                                ],
+                      "link":  [
+                                   "2",
+                                   "3"
+                               ],
+                      "date":  "2026-09-03",
+                      "end":  "2026-09-03",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-02"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2",
+                                                                "3"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2",
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#6|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#6",
+                      "partText":  "",
+                      "zones":  [
+                                    "6"
+                                ],
+                      "link":  [
+                                   "6"
+                               ],
+                      "date":  "2026-09-04",
+                      "end":  "2026-09-04",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-03"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#2,3|2",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#2,3",
+                      "partText":  "",
+                      "zones":  [
+                                    "2",
+                                    "3"
+                                ],
+                      "link":  [
+                                   "2",
+                                   "3"
+                               ],
+                      "date":  "2026-09-07",
+                      "end":  "2026-09-07",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-06"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2",
+                                                                "3"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2",
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#리니악|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#리니악",
+                      "partText":  "",
+                      "zones":  [
+
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-09-08",
+                      "end":  "2026-09-08",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-07"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#1|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#1",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-09-09",
+                      "end":  "2026-09-09",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-08"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#4-1|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#4-1",
+                      "partText":  "",
+                      "zones":  [
+                                    "4"
+                                ],
+                      "link":  [
+                                   "4"
+                               ],
+                      "date":  "2026-09-14",
+                      "end":  "2026-09-14",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-13"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#11|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#11",
+                      "partText":  "",
+                      "zones":  [
+                                    "11"
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-09-16",
+                      "end":  "2026-09-16",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-15"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#2|3",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#2",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-09-16",
+                      "end":  "2026-09-16",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-15"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#4-2|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#4-2",
+                      "partText":  "",
+                      "zones":  [
+                                    "4"
+                                ],
+                      "link":  [
+                                   "4"
+                               ],
+                      "date":  "2026-09-17",
+                      "end":  "2026-09-17",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-16"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#2|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#2",
+                      "partText":  "",
+                      "zones":  [
+                                    "2"
+                                ],
+                      "link":  [
+                                   "2"
+                               ],
+                      "date":  "2026-09-23",
+                      "end":  "2026-09-23",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-09-18",
+                                     "to":  "2026-09-22"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "2"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#3|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#3",
+                      "partText":  "",
+                      "zones":  [
+                                    "3"
+                                ],
+                      "link":  [
+                                   "3"
+                               ],
+                      "date":  "2026-09-23",
+                      "end":  "2026-09-23",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-09-22"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-26",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#3|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#3",
+                      "partText":  "",
+                      "zones":  [
+                                    "3"
+                                ],
+                      "link":  [
+                                   "3"
+                               ],
+                      "date":  "2026-09-28",
+                      "end":  "2026-09-28",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-09-23",
+                                     "to":  "2026-09-27"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#5|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#5",
+                      "partText":  "",
+                      "zones":  [
+                                    "5"
+                                ],
+                      "link":  [
+                                   "5"
+                               ],
+                      "date":  "2026-10-02",
+                      "end":  "2026-10-02",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-01"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "5"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "5"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#6|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#6",
+                      "partText":  "",
+                      "zones":  [
+                                    "6"
+                                ],
+                      "link":  [
+                                   "6"
+                               ],
+                      "date":  "2026-10-06",
+                      "end":  "2026-10-06",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-05"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#4|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#4",
+                      "partText":  "",
+                      "zones":  [
+                                    "4"
+                                ],
+                      "link":  [
+                                   "4"
+                               ],
+                      "date":  "2026-10-12",
+                      "end":  "2026-10-12",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-10-09",
+                                     "to":  "2026-10-11"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#7,12|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#7,12",
+                      "partText":  "",
+                      "zones":  [
+                                    "7",
+                                    "12"
+                                ],
+                      "link":  [
+                                   "7"
+                               ],
+                      "date":  "2026-10-14",
+                      "end":  "2026-10-14",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-13"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "7"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "7"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#7|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#7",
+                      "partText":  "",
+                      "zones":  [
+                                    "7"
+                                ],
+                      "link":  [
+                                   "7"
+                               ],
+                      "date":  "2026-10-15",
+                      "end":  "2026-10-15",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-14"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "7"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "7"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#1|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#1",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-10-19",
+                      "end":  "2026-10-19",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-18"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#9|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#9",
+                      "partText":  "",
+                      "zones":  [
+                                    "9"
+                                ],
+                      "link":  [
+                                   "9"
+                               ],
+                      "date":  "2026-10-21",
+                      "end":  "2026-10-21",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-20"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "9"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "9"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#10내림기초|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#10내림기초",
+                      "partText":  "",
+                      "zones":  [
+                                    "10"
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-10-23",
+                      "end":  "2026-10-23",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-22"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#11|1",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#11",
+                      "partText":  "",
+                      "zones":  [
+                                    "11"
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-10-23",
+                      "end":  "2026-10-23",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-22"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#6|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#6",
+                      "partText":  "",
+                      "zones":  [
+                                    "6"
+                                ],
+                      "link":  [
+                                   "6"
+                               ],
+                      "date":  "2026-10-29",
+                      "end":  "2026-10-29",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-10-28",
+                                     "to":  "2026-10-28"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#10|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#10",
+                      "partText":  "",
+                      "zones":  [
+                                    "10"
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-10-30",
+                      "end":  "2026-10-30",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-10-29"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor||1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "",
+                      "partText":  "",
+                      "zones":  [
+
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-11-03",
+                      "end":  "2026-11-03",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-11-02"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#5|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#5",
+                      "partText":  "",
+                      "zones":  [
+                                    "5"
+                                ],
+                      "link":  [
+                                   "5"
+                               ],
+                      "date":  "2026-11-11",
+                      "end":  "2026-11-11",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-11-10",
+                                     "to":  "2026-11-10"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "5"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#8|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#8",
+                      "partText":  "",
+                      "zones":  [
+                                    "8"
+                                ],
+                      "link":  [
+                                   "8"
+                               ],
+                      "date":  "2026-11-12",
+                      "end":  "2026-11-12",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-11-11"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "8"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "8"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#11|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#11",
+                      "partText":  "",
+                      "zones":  [
+                                    "11"
+                                ],
+                      "link":  [
+
+                               ],
+                      "date":  "2026-11-19",
+                      "end":  "2026-11-19",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-11-18",
+                                     "to":  "2026-11-18"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "unlinked",
+                                                "missing":  [
+
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#1-1|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#1-1",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-11-23",
+                      "end":  "2026-11-23",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-11-21",
+                                     "to":  "2026-11-22"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#1-2|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#1-2",
+                      "partText":  "",
+                      "zones":  [
+                                    "1"
+                                ],
+                      "link":  [
+                                   "1"
+                               ],
+                      "date":  "2026-11-24",
+                      "end":  "2026-11-24",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-11-21",
+                                     "to":  "2026-11-23"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-23",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "1"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#3-1|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#3-1",
+                      "partText":  "",
+                      "zones":  [
+                                    "3"
+                                ],
+                      "link":  [
+                                   "3"
+                               ],
+                      "date":  "2026-11-26",
+                      "end":  "2026-11-27",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-11-25"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-26",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#3-2|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#3-2",
+                      "partText":  "",
+                      "zones":  [
+                                    "3"
+                                ],
+                      "link":  [
+                                   "3"
+                               ],
+                      "date":  "2026-11-30",
+                      "end":  "2026-11-30",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-11-29"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-26",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "3"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|floor|#전기실|1",
+                      "floor":  "PIT",
+                      "part":  "floor",
+                      "label":  "#전기실",
+                      "partText":  "",
+                      "zones":  [
+                                    "전기실"
+                                ],
+                      "link":  [
+                                   "전기실"
+                               ],
+                      "date":  "2026-12-03",
+                      "end":  "2026-12-03",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-02"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "전기실"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "전기실"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#7|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#7",
+                      "partText":  "",
+                      "zones":  [
+                                    "7"
+                                ],
+                      "link":  [
+                                   "7"
+                               ],
+                      "date":  "2026-12-04",
+                      "end":  "2026-12-04",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-12-03",
+                                     "to":  "2026-12-03"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-12-03",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "7"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:PIT|wall|#폐우수조1차|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#폐우수조1차",
+                      "partText":  "B1F바닥슬라브",
+                      "zones":  [
+                                    "폐우수조"
+                                ],
+                      "link":  [
+                                   "폐우수조"
+                               ],
+                      "date":  "2026-12-07",
+                      "end":  "2026-12-07",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-06"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "폐우수조"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "폐우수조"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:1F|floor|#4|1",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#4",
+                      "partText":  "1F바닥슬라브",
+                      "zones":  [
+                                    "4"
+                                ],
+                      "link":  [
+                                   "4"
+                               ],
+                      "date":  "2026-12-10",
+                      "end":  "2026-12-10",
+                      "prevDate":  "2026-12-08",
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-12-07",
+                                     "to":  "2026-12-09"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "4"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "x:B1|floor|#8|1",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#8",
+                      "partText":  "B1F 바닥슬라브",
+                      "zones":  [
+                                    "8"
+                                ],
+                      "link":  [
+                                   "8"
+                               ],
+                      "date":  "2026-12-11",
+                      "end":  "2026-12-11",
+                      "prevDate":  "2026-12-10",
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "2026-12-09",
+                                     "to":  "2026-12-10"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "8"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "8"
+                                                            ]
+                                            }
+                               }
+                  }
+              ]
+}

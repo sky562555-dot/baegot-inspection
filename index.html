@@ -191,6 +191,49 @@ body.share .acts [data-act="req"], body.share .pickbar { display: none !importan
 #editBar .who { flex: 1 1 100%; font-size: 11px; color: #f0c36a; }
 #sheet { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.55); }
 #sheet.show { display: flex; }
+/* 타설 일정(공정) — 외부 화면에서 보기만. 대시보드의 공정 탭과 같은 자료(data/schedule.json) */
+#schedOpen { pointer-events: auto; padding: 3px 10px; border-color: var(--coral-strong); color: var(--coral-strong); font-weight: 700; }
+#schedOv { position: fixed; inset: 0; z-index: 19; display: none; align-items: flex-start; justify-content: center; padding: 12px; background: rgba(0,0,0,.6); overflow: auto; }
+#schedOv.show { display: flex; }
+#schedOv > .card { width: min(980px, 100%); padding: 14px; pointer-events: auto; }
+#schedOv .shead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; color: var(--text-2); }
+#schedOv .shead b.t { font-size: 15px; color: var(--text); margin-right: 4px; }
+#schedOv .shead .rng { font-weight: 700; color: var(--text); min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+#schedOv .shead .sp { margin-left: auto; }
+#schedOv .sseg { display: inline-flex; border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; }
+#schedOv .sseg button { border: 0; background: none; padding: 5px 12px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+#schedOv .sseg button.on { background: var(--coral-strong); color: #1c0f0a; font-weight: 700; }
+#schedOv table { width: 100%; border-collapse: collapse; }
+#schedOv .scal { table-layout: fixed; margin-bottom: 12px; }
+#schedOv .scal th { font-size: 11px; font-weight: 500; color: var(--text-3); padding: 3px 0; border-bottom: 1px solid var(--hair); }
+#schedOv .scal td { vertical-align: top; height: 64px; border: 1px solid var(--hair); padding: 2px 3px; font-size: 11px; }
+#schedOv .scal.week td { height: 120px; }
+#schedOv .scal td.out { opacity: .32; }
+#schedOv .scal td.today { box-shadow: inset 0 0 0 1px var(--coral-strong); }
+#schedOv .scal .dn { color: var(--text-2); font-variant-numeric: tabular-nums; }
+#schedOv .scal td.we .dn { color: var(--coral-strong); }
+#schedOv .chipx { display: block; margin-top: 2px; padding: 1px 3px; border-radius: 3px; font-size: 11px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#schedOv .scal.week .chipx { white-space: normal; padding: 3px 4px; margin-top: 4px; }
+#schedOv .chipx.pour { background: rgba(255, 82, 82, .22); color: #ffb3ad; border-left: 3px solid #ff5252; }
+#schedOv .chipx.insp { background: rgba(111, 203, 255, .14); color: #a9dcff; border-left: 3px solid #6fcbff; }
+#schedOv .chipx.gone { text-decoration: line-through; opacity: .6; }
+#schedOv .stab { font-size: 12px; }
+#schedOv .stab th { text-align: left; font-weight: 500; color: var(--text-3); font-size: 11px; padding: 4px 6px; border-bottom: 1px solid var(--hair); }
+#schedOv .stab td { padding: 6px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+#schedOv .stab small { display: block; color: var(--text-3); font-size: 11px; }
+#schedOv .stab .was { color: var(--text-3); text-decoration: line-through; margin-right: 3px; }
+#schedOv .stab .warn { color: #ff8a80; font-weight: 700; }
+#schedOv .stab .ok { color: #86e0a6; }
+#schedOv .stab tr.past td { color: var(--text-3); }
+#schedOv .stab tr.gone td { opacity: .5; }
+#schedOv .snote { margin-top: 10px; font-size: 11px; color: var(--text-3); line-height: 1.5; }
+@media (max-width: 720px) {
+  #schedOv { padding: 6px; }
+  #schedOv > .card { padding: 10px; }
+  #schedOv .scal td { height: 52px; padding: 1px 2px; }
+  #schedOv .scal:not(.week) .chipx { font-size: 10px; padding: 0 2px; }
+  #schedOv .scal.week td { height: 104px; }
+}
 #sheet > .card { width: min(440px, 100%); max-height: min(86vh, 86dvh); overflow: auto; padding: 16px; }
 #sheet h2 { margin: 0 0 4px; font-size: 16px; }
 #sheet .sub { color: var(--text-3); font-size: 12px; line-height: 1.5; margin-bottom: 10px; }
@@ -262,6 +305,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
 <div id="help" class="card">끌기: 회전 · 오른쪽 끌기: 이동 · 휠: 확대 · 더블클릭: 전체 보기</div>
 <div id="err"></div>
 <div id="sheet"><div class="card"><div id="sheetBody"></div></div></div>
+<div id="schedOv"><div class="card"><div id="schedBody"></div></div></div>
 <div id="toast"></div>
 
 <script type="importmap">
@@ -834,6 +878,29 @@ function selfTest() {
     eq('eggFrame 끝나면 치움', [scene.children.length, !!egg, !!document.querySelector('.lbl.egg')], [n0, false, false]);
     camera.position.copy(cam0); controls.target.copy(tgt0); fly = null;   // 시험이 건드린 카메라를 되돌린다
   });
+  run('타설 일정 범위', () => {
+    eq('schedRange 주간(목)', schedRange('week', '2026-12-03'), { from: '2026-11-30', to: '2026-12-06' });
+    eq('schedRange 주간(일)', schedRange('week', '2026-12-06'), { from: '2026-11-30', to: '2026-12-06' });
+    eq('schedRange 주간(월)', schedRange('week', '2026-12-07'), { from: '2026-12-07', to: '2026-12-13' });
+    eq('schedRange 월간', schedRange('month', '2026-12-15'), { from: '2026-12-01', to: '2026-12-31' });
+    eq('schedRange 2월', schedRange('month', '2027-02-10'), { from: '2027-02-01', to: '2027-02-28' });
+    const ps = [{ date: '2026-11-30', end: '2026-11-30' }, { date: '2026-12-06', end: '2026-12-07' }, { date: '2026-12-08' }];
+    eq('schedRows 주간', schedRows(ps, '2026-11-30', '2026-12-06').length, 2);
+    eq('schedRows 걸친 이틀', schedRows(ps, '2026-12-07', '2026-12-13').length, 2);
+  });
+  run('타설 일정 검측', () => {
+    const p = { floor: '1F', part: 'floor', date: '2026-12-10', link: ['4'], insp: { mech: { date: '', src: '', missing: ['4'] }, fire: { date: '2026-12-09', src: 'manual', missing: [] } } };
+    eq('schedInsp 없음', schedInsp(p, 'mech', {}), { date: '', src: '', missing: ['4'] });
+    eq('schedInsp 웹 체크', schedInsp(p, 'mech', { '1F|zone:4|mech|floor': { done: '2026-12-09' } }), { date: '2026-12-09', src: 'check', missing: [] });
+    eq('schedInsp 직접 넣은 값 우선', schedInsp(p, 'fire', { '1F|zone:4|fire|floor': { done: '2026-12-01' } }).src, 'manual');
+    eq('schedInsp 못 이음', schedInsp({ floor: 'B1', part: 'floor', link: [], insp: {} }, 'mech', {}).src, 'unlinked');
+    const two = { floor: 'B1', part: 'wall', date: '2026-12-10', link: ['7', '8'], insp: {} };
+    eq('schedInsp 구역 둘 중 하나', schedInsp(two, 'mech', { 'B1|zone:7|mech|wall': { done: '2026-12-05' } }), { date: '2026-12-05', src: 'check', missing: ['8'] });
+    eq('schedInsp 대장 값 유지', schedInsp({ floor: 'B1', part: 'floor', link: ['7'], insp: { mech: { date: '2026-12-03', src: 'register', missing: [] } } }, 'mech', {}).date, '2026-12-03');
+    eq('schedStatus 급함', schedStatus(p, '2026-12-08', {}), { dday: 2, miss: ['기계'], unlinked: false, urgent: true });
+    eq('schedStatus 여유', schedStatus(p, '2026-12-01', {}).urgent, false);
+    eq('schedStatus 지남', schedStatus(p, '2026-12-11', {}).dday, -1);
+  });
   return { pass, fail };
 }
 
@@ -849,6 +916,8 @@ async function loadData() {
     IZONES = cl.zones || null; HYD = cl.hydrants || null; OPS = cl.openings || null; FOPS = cl.fireOpenings || null; OWS = cl.outdoorSleeves || null; PLANS = cl.plans || null;
     CLOUD = cl.cloud || null;
     rebuildChecks(); loadCloud().then(afterCloud);
+    // 타설 일정: 없으면(내보내지 않았으면) 단추가 나오지 않는다
+    shareJson('data/schedule.json').then(sc => { SCHED = sc && Array.isArray(sc.pours) ? sc : null; renderShareBar(); }).catch(() => {});
     return;
   }
   if (HAS_SERVER) {
@@ -2276,8 +2345,117 @@ function renderShareBar() {
   const p2 = n => String(n).padStart(2, '0');
   const when = dt && !isNaN(dt) ? `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}` : '-';
   $('sharebar').innerHTML = `<b>배곧서울대병원 기계·소방 검측 현황</b><span>마지막 갱신 ${when}</span>` +   // '1공구'는 뺌(사용자 2026-12-01: 나중에 2공구도 함께 올릴 수 있게)
-    (G2.on && !G2.ok ? '<span style="color:#f0c36a">2공구 기록을 불러오지 못했습니다</span>' : '');
+    (G2.on && !G2.ok ? '<span style="color:#f0c36a">2공구 기록을 불러오지 못했습니다</span>' : '') +
+    (SCHED && SCHED.pours.length ? '<button type="button" class="btn" id="schedOpen">타설 일정</button>' : '');
 }
+
+/* ---------- 타설 일정(공정) — 외부 화면에서 보기만 ----------
+   자료: data/schedule.json (schedule.ps1의 Get-ScheduleExport). 타설 날짜·구역·층·부위·검측 유무만 들어 있다.
+   검측 유무는 내보낼 때 값 위에, 웹에서 올린 검측 체크(CHECKS)를 다시 얹어 본다. */
+let SCHED = null;
+const SCH = { mode: '', anchor: '' };
+const SCH_WD = ['월', '화', '수', '목', '금', '토', '일'];
+const SCH_PART = { floor: '바닥', wall: '벽체·기둥' };
+const SCH_TRADE = { mech: '기계', fire: '소방' };
+const schD = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const schIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const schShort = s => s ? (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) : '';
+const schLong = s => s ? schShort(s) + '(' + SCH_WD[(schD(s).getDay() + 6) % 7] + ')' : '';
+const schWhere = p => p.partText || (p.floor + ' ' + (SCH_PART[p.part] || ''));
+// 보는 범위: 월간 = 그 달 1일~말일, 주간 = 그 날짜가 든 월요일~일요일
+function schedRange(mode, anchor) {
+  const d = schD(anchor);
+  if (mode === 'week') { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return { from: schIso(m), to: schIso(new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6)) }; }
+  return { from: schIso(new Date(d.getFullYear(), d.getMonth(), 1)), to: schIso(new Date(d.getFullYear(), d.getMonth() + 1, 0)) };
+}
+const schedRows = (pours, from, to) => pours.filter(p => p.date <= to && (p.end || p.date) >= from);
+// 검측일: 직접 넣은 값·대장 값은 그대로, 나머지는 지금의 검측 체크로 다시 본다(구역이 여럿이면 가장 늦은 날과 빠진 구역)
+function schedInsp(p, trade, checks) {
+  const e = (p.insp && p.insp[trade]) || { date: '', src: '', missing: [] };
+  if (e.src === 'manual') return e;
+  const link = p.link || [];
+  if (!link.length) return { date: '', src: 'unlinked', missing: [] };
+  let best = ''; const miss = [];
+  link.forEach(z => { const c = checks[`${p.floor}|zone:${z}|${trade}|${p.part}`]; if (c && c.done) { if (c.done > best) best = c.done; } else miss.push(String(z)); });
+  if (!best) return e.date ? e : { date: '', src: '', missing: miss };
+  if (e.src === 'register' && e.date && !(e.missing || []).length && miss.length) return e;   // 대장에는 다 있는데 체크는 일부만: 대장 값을 쓴다
+  return { date: best, src: 'check', missing: miss };
+}
+function schedStatus(p, today, checks) {
+  const dday = Math.round((schD(p.date) - schD(today)) / 86400000), miss = [];
+  let unlinked = false;
+  ['mech', 'fire'].forEach(t => { const i = schedInsp(p, t, checks); if (i.src === 'unlinked') unlinked = true; else if (!i.date || (i.missing || []).length) miss.push(SCH_TRADE[t]); });
+  return { dday, miss, unlinked, urgent: dday >= 0 && dday <= 3 && miss.length > 0 };
+}
+function schedMove(n) {
+  const d = schD(SCH.anchor);
+  SCH.anchor = SCH.mode === 'week' ? schIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * n)) : schIso(new Date(d.getFullYear(), d.getMonth() + n, 1));
+  renderSched();
+}
+function openSched() {
+  if (!SCHED) return;
+  if (!SCH.mode) SCH.mode = innerWidth < 720 ? 'week' : 'month';   // 휴대폰은 주간이 먼저
+  if (!SCH.anchor) SCH.anchor = schIso(new Date());
+  document.body.classList.remove('nav-open');
+  renderSched(); el('schedOv').classList.add('show');
+}
+function closeSched() { el('schedOv').classList.remove('show'); }
+function renderSched() {
+  const today = schIso(new Date()), weekly = SCH.mode === 'week', r = schedRange(SCH.mode, SCH.anchor);
+  const rows = schedRows(SCHED.pours, r.from, r.to), a = schD(r.from);
+  const byDay = {};
+  const put = (day, cls, text) => { (byDay[day] = byDay[day] || []).push(`<span class="chipx ${cls}" title="${esc(text)}">${esc(text)}</span>`); };
+  rows.forEach(p => {
+    for (let d = schD(p.date), e = schD(p.end || p.date); d <= e; d.setDate(d.getDate() + 1)) put(schIso(d), 'pour' + (p.missing ? ' gone' : ''), '타설 ' + p.label + ' ' + schWhere(p));
+    ['mech', 'fire'].forEach(t => { const i = schedInsp(p, t, CHECKS); if (i.date) put(i.date, 'insp', '검측 ' + SCH_TRADE[t] + ' ' + p.label); });
+  });
+  let h = `<div class="shead"><b class="t">타설 일정</b><span class="sseg"><button type="button" data-sc="month" class="${weekly ? '' : 'on'}">월간</button><button type="button" data-sc="week" class="${weekly ? 'on' : ''}">주간</button></span>` +
+    `<button type="button" class="btn" data-sc="prev">‹</button><span class="rng">${weekly ? schLong(r.from) + ' ~ ' + schLong(r.to) : a.getFullYear() + '년 ' + (a.getMonth() + 1) + '월'}</span><button type="button" class="btn" data-sc="next">›</button>` +
+    `<button type="button" class="btn" data-sc="now">${weekly ? '이번 주' : '이번 달'}</button><button type="button" class="btn sp" data-sc="close">닫기</button></div>`;
+  h += `<table class="scal${weekly ? ' week' : ''}"><tr>${SCH_WD.map(w => `<th>${w}</th>`).join('')}</tr>`;
+  const cur = weekly ? schD(r.from) : new Date(a.getFullYear(), a.getMonth(), 1 - ((a.getDay() + 6) % 7)), end = schD(r.to);
+  while (cur <= end) {
+    h += '<tr>';
+    for (let i = 0; i < 7; i++) {
+      const iso = schIso(cur), inR = iso >= r.from && iso <= r.to;
+      h += `<td class="${inR ? '' : 'out'}${i >= 5 ? ' we' : ''}${iso === today ? ' today' : ''}"><span class="dn">${weekly ? (cur.getMonth() + 1) + '/' + cur.getDate() : cur.getDate()}</span>${(byDay[iso] || []).join('')}</td>`;
+      cur.setDate(cur.getDate() + 1);
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  if (!rows.length) h += `<div class="snote">${weekly ? '이 주에는' : '이 달에는'} 타설 일정이 없습니다.</div>`;
+  else {
+    h += '<table class="stab"><tr><th>구역</th><th>검측 가능</th><th>기계 검측</th><th>소방 검측</th><th>타설</th><th>상태</th></tr>';
+    rows.forEach(p => {
+      const st = schedStatus(p, today, CHECKS);
+      const cell = t => { const i = schedInsp(p, t, CHECKS);
+        if (i.src === 'unlinked') return '<td>-<small>기록과 못 이음</small></td>';
+        if (!i.date) return `<td><span class="${st.dday >= 0 ? 'warn' : ''}">없음</span></td>`;
+        return `<td><span class="ok">${schLong(i.date)}</span>${(i.missing || []).length ? `<small>${esc(i.missing.join(','))}구역 없음</small>` : ''}</td>`; };
+      h += `<tr class="${p.missing ? 'gone' : ''}${st.dday < 0 ? ' past' : ''}"><td><b>${esc(p.label || '(구역 없음)')}</b> ${esc(schWhere(p))}${p.missing ? '<small>새 공정표에서 빠짐</small>' : ''}</td>` +
+        `<td>${p.window && p.window.from ? schShort(p.window.from) + ' ~ ' + schShort(p.window.to) : '~ ' + schShort(p.window ? p.window.to : '')}</td>${cell('mech')}${cell('fire')}` +
+        `<td>${p.prevDate && p.prevDate !== p.date ? `<span class="was">${schShort(p.prevDate)}</span>→ ` : ''}<b>${schLong(p.date)}${p.end && p.end !== p.date ? '~' + schShort(p.end) : ''}</b></td>` +
+        `<td><b class="${st.urgent ? 'warn' : ''}">${st.dday > 0 ? 'D-' + st.dday : st.dday === 0 ? '오늘 타설' : '타설 지남'}</b><small class="${st.urgent ? 'warn' : ''}">${st.unlinked ? '구역 번호가 달라 검측을 못 이음' : st.miss.length ? st.miss.join('·') + ' 검측 없음' : '검측 있음'}</small></td></tr>`;
+    });
+    h += '</table>';
+  }
+  const up = SCHED.updatedAt ? new Date(SCHED.updatedAt) : null;
+  h += `<div class="snote">타설일은 현장 공정표 기준이며 바뀔 수 있습니다.${up && !isNaN(up) ? ' 일정 갱신 ' + schShort(schIso(up)) + ' ' + String(up.getHours()).padStart(2, '0') + ':' + String(up.getMinutes()).padStart(2, '0') : ''}</div>`;
+  el('schedBody').innerHTML = h;
+}
+el('sharebar').addEventListener('click', ev => { if (ev.target.closest('#schedOpen')) openSched(); });
+el('schedOv').addEventListener('click', ev => {
+  if (ev.target === el('schedOv')) { closeSched(); return; }
+  const b = ev.target.closest('[data-sc]'); if (!b) return;
+  const k = b.dataset.sc;
+  if (k === 'close') closeSched();
+  else if (k === 'prev') schedMove(-1);
+  else if (k === 'next') schedMove(1);
+  else if (k === 'now') { SCH.anchor = schIso(new Date()); renderSched(); }
+  else if (k === 'month' || k === 'week') { SCH.mode = k; renderSched(); }
+});
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && el('schedOv').classList.contains('show')) closeSched(); });
 // 보기 전용인 층(외부 화면의 권한 없는 층, 대시보드의 2공구 층): 번호판·표를 눌러도 저장하지 않는다. 번호를 누르면 그 항목 상세만 연다.
 $('dbody').addEventListener('click', ev => {
     const sel = state.sel; if (!sel || canEdit(sel.level)) return;
