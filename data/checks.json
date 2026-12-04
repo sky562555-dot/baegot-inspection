@@ -621,6 +621,30 @@
                                                 "memo":  "",
                                                 "updatedAt":  "2026-12-04",
                                                 "ts":  1796349251356
-                                            }
+                                            },
+                  "1F|zone:1|fire|floor":  {
+                                               "done":  null,
+                                               "na":  "2026-12-04",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-04",
+                                               "ts":  1796360705035
+                                           },
+                  "1F|zone:2|fire|floor":  {
+                                               "done":  null,
+                                               "na":  "2026-12-04",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-04",
+                                               "ts":  1796360707907
+                                           },
+                  "1F|zone:3|fire|floor":  {
+                                               "done":  null,
+                                               "na":  "2026-12-04",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-04",
+                                               "ts":  1796360711878
+                                           }
               }
 }
