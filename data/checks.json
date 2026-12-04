@@ -591,12 +591,12 @@
                                                "ts":  1796274375319
                                            },
                   "1F|stair:5|fire|floor":  {
-                                                "done":  "2026-11-27",
+                                                "done":  null,
                                                 "na":  null,
                                                 "doc":  "J923-HD-검측-소기-010",
                                                 "memo":  "",
-                                                "updatedAt":  "2026-12-03",
-                                                "ts":  1796274375406
+                                                "updatedAt":  "2026-12-04",
+                                                "ts":  1796364246096
                                             },
                   "B1|stair:3|fire|wall":  {
                                                "done":  "2026-12-01",
