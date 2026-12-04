@@ -605,6 +605,22 @@
                                                "memo":  "",
                                                "updatedAt":  "2026-12-03",
                                                "ts":  1796274375496
-                                           }
+                                           },
+                  "B1|stair:2|mech|floor":  {
+                                                "done":  "2026-12-04",
+                                                "na":  null,
+                                                "doc":  "",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-04",
+                                                "ts":  1796349250349
+                                            },
+                  "B1|stair:2|fire|floor":  {
+                                                "done":  "2026-12-04",
+                                                "na":  null,
+                                                "doc":  "",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-04",
+                                                "ts":  1796349251356
+                                            }
               }
 }
