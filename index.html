@@ -147,6 +147,7 @@ textarea { resize: vertical; min-height: 40px; margin-top: 6px; }
 .lbl.opl.ok { background: rgba(20,80,45,.85); border-color: var(--ok); color: #d7f7e4; }
 .lbl.opl.na { background: rgba(40,40,40,.85); border-color: #777; color: #bbb; }
 .lbl.grid { background: none; border: none; color: #c9d1d9; font: 700 11px/1 var(--f-num, monospace); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.lbl.fdate { background: rgba(10,10,10,.6); border-color: rgba(210,203,193,.35); color: #efe9df; font-size: 10px; padding: 1px 5px; }
 .lbl.faint { background: rgba(10,10,10,.35); border-color: rgba(255,255,255,.08); color: rgba(244,239,233,.75); font-size: 10px; font-weight: 500; }
 .hgrid.op button { border-color: var(--mech); background: rgba(111,203,255,.08); color: #bfe6ff; }
 .hgrid.op button.ok { border-color: var(--ok); background: rgba(134,224,166,.12); color: var(--ok); }
@@ -297,7 +298,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
     </div>
     <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
     <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
-    <button id="frameBtn" class="btn" title="건물을 비우고 타설이 끝난 층·구역(바닥·벽체)만 봅니다. 구역을 눌러 직접 켜고 끕니다">골조</button>
+    <button id="frameBtn" class="btn" title="건물을 비우고 타설이 끝난 층·구역(바닥·벽체)만 봅니다. 구역 아래에 타설일이 나옵니다">골조</button>
     <div id="editBar"></div>
   </div>
   <div id="flist" class="card"></div>
@@ -1862,24 +1863,25 @@ function buildFrame() {
         en.group.add(m); en.group.add(line); pickables.push(m);
         return m;
       };
-      en.frames.push({ zone: zm.userData.zone, floor: mk(0.4, 0, 'floor'), wall: mk(Math.max(0.5, lv.h - 0.5), 0.4, 'wall'), on: false });
+      en.frames.push({ zone: zm.userData.zone, center: zm.userData.center, floor: mk(0.4, 0, 'floor'), wall: mk(Math.max(0.5, lv.h - 0.5), 0.4, 'wall'), on: false });
     });
   });
 }
 function refreshFrame() {
   const today = todayIso(), pours = SCHED ? SCHED.pours : [];
-  // 안 친 바닥은 친 골조가 있는 층과 그 바로 위층에서만 흐리게 보여 준다(다음에 칠 곳을 눌러 직접 켤 수 있게). 그 위로는 숨긴다.
-  const anyOn = {};
-  Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => ['floor', 'wall'].forEach(part => {
-    if (frameState(en.lv.id, f.zone, part, CHECKS, pours, today).on) anyOn[en.lv.id] = true;
-  })));
-  const ghostLv = {};
-  [LEVELS, PLEVELS].forEach(list => (list || []).forEach((lv, i) => { if (anyOn[lv.id] || (i > 0 && anyOn[list[i - 1].id]) || i === 0) ghostLv[lv.id] = true; }));
+  // 친 골조가 있는 층만 보인다(사용자 2026-12-05 "체크한 층만"). 안 친 바닥(흐린 판)은 관리자(편집할 수 있는 사람)에게만, 친 골조가 있는 층에서만 보인다.
+  // 다음 층을 처음 켤 때는 상세 창의 "▲ 윗층"으로 옮겨 간다(고른 구역은 안 쳐도 보인다).
+  const admin = frameAdmin(), anyOn = {};
+  Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => {
+    f.st = { floor: frameState(en.lv.id, f.zone, 'floor', CHECKS, pours, today), wall: frameState(en.lv.id, f.zone, 'wall', CHECKS, pours, today) };
+    if (f.st.floor.on || f.st.wall.on) anyOn[en.lv.id] = true;
+  }));
+  FRAME_LV_ON = anyOn;
   Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => {
     const sel = state.sel && state.sel.kind === 'frame' && state.sel.level === en.lv.id && state.sel.id === f.zone;
     ['floor', 'wall'].forEach(part => {
-      const m = f[part], st = frameState(en.lv.id, f.zone, part, CHECKS, pours, today), mat = m.material, ed = m.userData.edges;
-      const show = !!f.on && (st.on || sel || (part === 'floor' && ghostLv[en.lv.id]));   // 안 친 벽체는 고른 구역에서만 보인다
+      const m = f[part], st = f.st[part], mat = m.material, ed = m.userData.edges;
+      const show = !!f.on && (st.on || sel || (admin && part === 'floor' && anyOn[en.lv.id]));   // 안 친 벽체는 고른 구역에서만 보인다
       m.visible = ed.visible = show;
       if (!show) return;
       mat.color.setHex(st.on ? (st.src === 'manual' ? FRAME_HAND : FRAME_ON) : FRAME_OFF);
@@ -1887,8 +1889,13 @@ function refreshFrame() {
       mat.depthWrite = st.on && part === 'floor';
       ed.material.opacity = st.on ? 0.55 : sel ? 0.5 : 0.18;
     });
-  }));
+  }));  if (state.frame && !state.open && labelsEl) buildLabels();   // 타설일 글자·층 이름도 새 상태로(자료가 늦게 와도)
 }
+// 골조 보기의 관리자: 대시보드(이 PC) 또는 공개 화면에서 편집 로그인한 사람. 관리자만 건물 뼈대(외곽선)와 안 친 판을 본다.
+const frameAdmin = () => !SHARE || canEditAny();
+let FRAME_LV_ON = {};
+const frameHideShell = () => state.frame && !state.open && !frameAdmin();
+const mdOf = iso => iso ? (+iso.slice(5, 7)) + '/' + (+iso.slice(8, 10)) : '';
 function frameHtml(sel, lv) {
   const today = todayIso(), pours = SCHED ? SCHED.pours : [], can = canEdit(sel.level);
   const row = part => {
@@ -1911,7 +1918,7 @@ function bindFrame(sel) {
     if (op === 'on') await saveCheck(key, 'done', true);
     else if (op === 'off') await saveCheck(key, 'na', true);
     else { if (e.done) await saveCheck(key, 'done', false); if (getEntry(key).na) await saveCheck(key, 'na', false); }
-    refreshFrame(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
+    refreshFrame(); buildLabels(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
   }));
   // 친 층 바로 위층 판은 아래 판에 가려 누르기 어려워서, 같은 구역의 윗층·아래층으로 옮겨 가는 단추를 둔다
   $('dbody').querySelectorAll('[data-fnav]').forEach(b => b.addEventListener('click', () => {
@@ -2086,10 +2093,24 @@ function buildLabels() {
   }
   if (!state.open) {
     ALL_LEVELS.forEach(lv => {
-      if (lv.id === 'PIT' || lv.id === 'RF') return;
+      if (state.frame && !FRAME_LV_ON[lv.id]) return;   // 골조 보기: 친 골조가 있는 층 이름만
+      if (!state.frame && (lv.id === 'PIT' || lv.id === 'RF')) return;
       const b = rectToBox(lv.shell[lv.bldg === 'P' ? 0 : lv.shell.length - 1], lv);   // 주차동은 남쪽 덩어리의 남동 모서리
       addLabel(lv.id, 'flr', () => new THREE.Vector3(b.x + b.w / 2 + 3, levelGroups[lv.id].group.position.y + lv.h / 2, b.z + b.d / 2));
     });
+    if (state.frame) {
+      // 골조 보기: 구역마다 가장 높이 친 층 하나에만 "층 구역 타설일"을 적는다(아래층 날짜는 같은 자리에 겹쳐서 뺀다. 구역을 누르면 층마다 보인다).
+      // 날짜는 바닥 기준, 벽체 날짜가 다르면 함께.
+      const topOf = {};
+      LEVELS.forEach(lv => (levelGroups[lv.id].frames || []).forEach(f => { if (f.st && f.center && (f.st.floor.on || f.st.wall.on)) topOf[f.zone] = { en: levelGroups[lv.id], f }; }));
+      Object.values(topOf).forEach(({ en, f }) => {
+        const st = f.st;
+        let t = en.lv.id + ' ' + zoneName(f.zone) + ' ' + (st.floor.on ? mdOf(st.floor.date) : '벽 ' + mdOf(st.wall.date));
+        if (st.floor.on && st.wall.on && st.wall.date && st.wall.date !== st.floor.date) t += ' · 벽 ' + mdOf(st.wall.date);
+        addLabel(t, 'fdate', () => new THREE.Vector3(f.center.x, en.group.position.y - 0.2, f.center.z));
+      });
+      return;
+    }
     // 건물 이름: 주차동 위에
     const pTop = PLEVELS[PLEVELS.length - 1], pb = rectToBox(PSHELL[1], pTop);
     addLabel('주차동', 'zone', () => new THREE.Vector3(pb.x, levelGroups[pTop.id].group.position.y + 5, pb.z));
@@ -2809,7 +2830,7 @@ function updateCrumb() {
   const c = $('crumb'), back = $('back');
   // 외부 공유 화면: 아래 안내줄에 나가는 방법을 적는다(사용자 2026-12-01)
   if (SHARE) $('help').textContent = state.open ? '건물 밖 빈 곳을 두 번 누르면 건물 전체로 나갑니다' : '층을 누르면 열립니다 · 끌기: 회전 · 두 손가락: 이동·확대';
-  if (!state.open && state.frame) { c.innerHTML = '<b>골조</b> · 타설이 끝난 곳만 진하게 보입니다 · 구역을 누르면 바닥·벽체를 직접 켜고 끕니다'; back.style.display = 'none'; return; }
+  if (!state.open && state.frame) { c.innerHTML = '<b>골조</b> · 타설이 끝난 곳만 보입니다 · ' + (frameAdmin() ? '구역을 누르면 바닥·벽체를 직접 켜고 끕니다' : '구역을 누르면 층마다 타설일이 보입니다'); back.style.display = 'none'; return; }
   if (!state.open) { c.innerHTML = '<b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다'; back.style.display = 'none'; return; }
   const lv = levelById(state.open);
   const ffl = lv.ffl == null ? '' : SHARE ? (lv.storey ? ` <span class="cffl">층고 <b>${lv.storey.toLocaleString('en-US')}</b></span>` : '') : ` <span class="cffl">${lv.elTag || 'FFL'} ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} ${lv.fflUpTag || 'FFL'} ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
@@ -3162,7 +3183,9 @@ function animate() {
     en.lift += (en.liftTarget - en.lift) * ease; en.fade += (en.fadeTarget - en.fade) * ease;
     en.group.position.y = en.lv.y + en.lift;
     en.group.visible = !(en.above && en.fade < 0.03);   // 열린 층 위는 떠오르며 사라진다
+    const hideShell = frameHideShell();
     en.shells.forEach(s => {
+      s.visible = s.userData.edges.visible = !hideShell;   // 골조 보기에서 보기 전용인 사람에게는 건물 뼈대를 안 보인다
       s.material.forEach(mm => { mm.opacity = en.fade; mm.depthWrite = en.fade > 0.6; });
       s.castShadow = en.fade > 0.6; s.userData.edges.material.opacity = en.above ? 0.05 : (state.frame && !state.open) ? 0.07 : 0.12 + (1 - en.fade) * 0.35;   // 골조 보기에서는 외곽선도 옅게 두어 친 골조만 눈에 띄게
     });
