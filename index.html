@@ -1899,7 +1899,10 @@ function frameHtml(sel, lv) {
       (can ? `<button type="button" class="btn${e.done ? ' on' : ''}" data-fr="${part}" data-op="on">완료</button><button type="button" class="btn${e.na ? ' on' : ''}" data-fr="${part}" data-op="off">안 침</button>` +
         `<button type="button" class="btn${!e.done && !e.na ? ' on' : ''}" data-fr="${part}" data-op="auto">자동</button>` : '') + '</div>';
   };
-  return `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))} 골조</h2><div class="sub">${esc(lv.id)} · 타설 완료 표시</div>` + row('floor') + row('wall') +
+  const nb = d => frameNeighbor(sel.level, sel.id, d);
+  const nav = `<div class="frow"><b>층 이동</b><span class="fst">같은 구역</span>` +
+    `<button type="button" class="btn" data-fnav="1"${nb(1) ? '' : ' disabled'}>▲ ${esc(nb(1) || '윗층')}</button><button type="button" class="btn" data-fnav="-1"${nb(-1) ? '' : ' disabled'}>▼ ${esc(nb(-1) || '아래층')}</button></div>`;
+  return `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))} 골조</h2><div class="sub">${esc(lv.id)} · 타설 완료 표시</div>` + row('floor') + row('wall') + nav +
     `<div class="later" style="margin-top:10px">자동: 공정 탭의 타설일이 오늘이거나 지났을 때, 또는 기계·소방 검측 완료로 체크했을 때 켜집니다. "완료"·"안 침"으로 직접 정하면 자동보다 앞섭니다.${can ? '' : ' (보기 전용)'}</div>`;
 }
 function bindFrame(sel) {
@@ -1910,6 +1913,21 @@ function bindFrame(sel) {
     else { if (e.done) await saveCheck(key, 'done', false); if (getEntry(key).na) await saveCheck(key, 'na', false); }
     refreshFrame(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
   }));
+  // 친 층 바로 위층 판은 아래 판에 가려 누르기 어려워서, 같은 구역의 윗층·아래층으로 옮겨 가는 단추를 둔다
+  $('dbody').querySelectorAll('[data-fnav]').forEach(b => b.addEventListener('click', () => {
+    const to = frameNeighbor(sel.level, sel.id, +b.dataset.fnav); if (!to) return;
+    const f = (levelGroups[to].frames || []).find(x => x.zone === sel.id); if (!f) return;
+    state.sel = Object.assign({}, sel, { level: to, mesh: f.floor });
+    refreshFrame(); showDetail(state.sel); highlight();
+  }));
+}
+function frameNeighbor(level, zone, dir) {
+  const i = LEVELS.findIndex(l => l.id === level);
+  for (let j = i + dir; j >= 0 && j < LEVELS.length; j += dir) {
+    const en = levelGroups[LEVELS[j].id];
+    if (en && (en.frames || []).some(f => f.zone === zone)) return LEVELS[j].id;
+  }
+  return null;
 }
 function findDept(level, id) { return levelGroups[level].depts.find(d => d.def.id === id); }
 
@@ -2136,7 +2154,10 @@ function pick(ev) {
   mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   const vis = pickables.filter(m => m.visible && isShown(m));
-  const hit = ray.intersectObjects(vis, false)[0];
+  const hits = ray.intersectObjects(vis, false);
+  // 골조 보기: 흐린(안 친) 윗층 판이 친 골조 앞을 가려도, 눈에 보이는 친 골조를 먼저 고른다
+  const solid = state.frame ? hits.find(h => h.object.userData.type === 'frame' && h.object.material.opacity >= 0.3) : null;
+  const hit = solid || hits[0];
   return hit ? hit.object : null;
 }
 function isShown(m) {
