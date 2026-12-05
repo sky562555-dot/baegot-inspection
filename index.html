@@ -1940,11 +1940,12 @@ function openLevel(id) {
   if (state.layer === 'fop') showFopList(id);
   if (state.layer === 'ows') showOwsList(id);
 }
+function setGroundFade(under) { ground.children.forEach(m => { if (m.material) { m.material.transparent = true; m.material.opacity = under ? 0.12 : 1; m.material.depthWrite = !under; m.renderOrder = under ? 2 : 0; } }); }
 function closeLevel() {
   state.open = null; state.sel = null; showDetail(null);
   Object.values(levelGroups).forEach(en => { en.liftTarget = 0; en.fadeTarget = 1; en.above = false; });
   applyLayer();
-  ground.children.forEach(m => { if (m.material) { m.material.opacity = 1; m.material.depthWrite = true; m.renderOrder = 0; } });
+  setGroundFade(state.frame);   // 골조 보기에서는 지하층 골조가 보이게 땅을 흐리게 둔다
   const hv = homeView(); flyTo(hv.pos, hv.target, true);   // 건물 전체 보기는 homeView가 화면에 맞춰 둔 자리 그대로
   updateCrumb(); renderFloorList(); renderLegend();
 }
@@ -2824,12 +2825,12 @@ $('frameBtn').addEventListener('click', () => {
   state.frame = !state.frame; $('frameBtn').classList.toggle('on', state.frame);
   if (state.frame && state.xray) { state.xray = false; $('xrayBtn').classList.remove('on'); }
   state.sel = null; showDetail(null); document.body.classList.remove('nav-open');
-  if (state.open) closeLevel(); else applyLayer();
+  if (state.open) closeLevel(); else { applyLayer(); setGroundFade(state.frame); }
   updateCrumb(); highlight();
 });
 $('xrayBtn').addEventListener('click', () => {
   state.xray = !state.xray; $('xrayBtn').classList.toggle('on', state.xray);
-  if (state.xray && state.frame) { state.frame = false; $('frameBtn').classList.remove('on'); }
+  if (state.xray && state.frame) { state.frame = false; $('frameBtn').classList.remove('on'); if (!state.open) setGroundFade(false); }
   if (state.open) closeLevel(); else applyLayer();
 });
 let toastT;
@@ -3135,7 +3136,7 @@ function animate() {
     en.group.visible = !(en.above && en.fade < 0.03);   // 열린 층 위는 떠오르며 사라진다
     en.shells.forEach(s => {
       s.material.forEach(mm => { mm.opacity = en.fade; mm.depthWrite = en.fade > 0.6; });
-      s.castShadow = en.fade > 0.6; s.userData.edges.material.opacity = en.above ? 0.05 : 0.12 + (1 - en.fade) * 0.35;
+      s.castShadow = en.fade > 0.6; s.userData.edges.material.opacity = en.above ? 0.05 : (state.frame && !state.open) ? 0.07 : 0.12 + (1 - en.fade) * 0.35;   // 골조 보기에서는 외곽선도 옅게 두어 친 골조만 눈에 띄게
     });
   });
   controls.update();

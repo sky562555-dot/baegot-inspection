@@ -645,6 +645,14 @@
                                                "memo":  "",
                                                "updatedAt":  "2026-12-04",
                                                "ts":  1796360711878
-                                           }
+                                           },
+                  "4F|zone:7|frame|floor":  {
+                                                "done":  null,
+                                                "na":  null,
+                                                "doc":  "",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-05",
+                                                "ts":  1796436168948
+                                            }
               }
 }
