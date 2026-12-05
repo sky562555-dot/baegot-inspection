@@ -34,6 +34,13 @@ button { cursor: pointer; }
 .lbl.stair { background: rgba(40,40,44,.85); border-color: #c9ced5; font-size: 10px; }
 .lbl.ps { background: rgba(10,60,70,.85); border-color: #3fd0e0; color: #bff4fb; font-size: 10px; }
 #xrayBtn.on { border-color: #3fd0e0; color: #bff4fb; }
+#frameBtn.on { border-color: #d8cfc2; color: #fff; background: #3a3530; }
+.frow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+.frow b { flex: 0 0 38px; }
+.frow .fst { flex: 1 1 120px; color: var(--text-2); }
+.frow .fst.on { color: #e9e2d8; font-weight: 700; }
+.frow .btn { padding: 4px 9px; font-size: 12px; }
+.frow .btn.on { border-color: var(--coral-strong); color: var(--coral-strong); }
 .fopl { border-color: #ffa040 !important; }
 #planBtn.on { border-color: var(--safety, #f2b632); color: var(--safety, #f2b632); }
 .loc { font-size: 12px; color: var(--text); background: var(--raise); border-radius: 6px; padding: 6px 8px; margin-top: 6px; line-height: 1.5; }
@@ -290,6 +297,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
     </div>
     <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
     <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
+    <button id="frameBtn" class="btn" title="건물을 비우고 타설이 끝난 층·구역(바닥·벽체)만 봅니다. 구역을 눌러 직접 켜고 끕니다">골조</button>
     <div id="editBar"></div>
   </div>
   <div id="flist" class="card"></div>
@@ -878,6 +886,18 @@ function selfTest() {
     eq('eggFrame 끝나면 치움', [scene.children.length, !!egg, !!document.querySelector('.lbl.egg')], [n0, false, false]);
     camera.position.copy(cam0); controls.target.copy(tgt0); fly = null;   // 시험이 건드린 카메라를 되돌린다
   });
+  run('골조 상태', () => {
+    const P = [{ floor: 'B1', part: 'floor', date: '2026-12-04', link: ['7'] }, { floor: 'B1', part: 'floor', date: '2026-12-11', link: ['8'] }, { floor: 'B1', part: 'floor', date: '2026-11-01', link: ['8'], missing: true }];
+    eq('골조 타설 지남', frameState('B1', '7', 'floor', {}, P, '2026-12-05'), { on: true, src: 'pour', date: '2026-12-04' });
+    eq('골조 타설 당일', frameState('B1', '7', 'floor', {}, P, '2026-12-04').on, true);
+    eq('골조 타설 전', frameState('B1', '8', 'floor', {}, P, '2026-12-05'), { on: false, src: '', date: '' });
+    eq('골조 빠진 일정 무시', frameState('B1', '8', 'floor', {}, P, '2026-12-20').date, '2026-12-11');
+    eq('골조 부위 다름', frameState('B1', '7', 'wall', {}, P, '2026-12-05').on, false);
+    eq('골조 검측', frameState('B1', '5', 'floor', { 'B1|zone:5|mech|floor': { done: '2026-11-11' } }, P, '2026-12-05'), { on: true, src: 'check', date: '2026-11-11', by: ['기계'] });
+    eq('골조 직접 켬', frameState('B1', '8', 'floor', { 'B1|zone:8|frame|floor': { done: '2026-12-05' } }, P, '2026-12-05'), { on: true, src: 'manual', date: '2026-12-05' });
+    eq('골조 직접 끔이 자동보다 앞섬', frameState('B1', '7', 'floor', { 'B1|zone:7|frame|floor': { na: '2026-12-05' } }, P, '2026-12-05'), { on: false, src: 'manual', date: '2026-12-05' });
+    eq('골조 일정 없음', frameState('1F', '4', 'floor', {}, null, '2026-12-05').on, false);
+  });
   run('타설 일정 범위', () => {
     eq('schedRange 주간(목)', schedRange('week', '2026-12-03'), { from: '2026-11-30', to: '2026-12-06' });
     eq('schedRange 주간(일)', schedRange('week', '2026-12-06'), { from: '2026-11-30', to: '2026-12-06' });
@@ -917,7 +937,7 @@ async function loadData() {
     CLOUD = cl.cloud || null;
     rebuildChecks(); loadCloud().then(afterCloud);
     // 타설 일정: 없으면(내보내지 않았으면) 단추가 나오지 않는다
-    shareJson('data/schedule.json').then(sc => { SCHED = sc && Array.isArray(sc.pours) ? sc : null; renderShareBar(); }).catch(() => {});
+    shareJson('data/schedule.json').then(sc => { SCHED = sc && Array.isArray(sc.pours) ? sc : null; renderShareBar(); refreshFrame(); }).catch(() => {});
     return;
   }
   if (HAS_SERVER) {
@@ -933,6 +953,8 @@ async function loadData() {
     FOPS = cl.fireOpenings || null; OWS = cl.outdoorSleeves || null;
     PLANS = cl.plans || null;
     CLOUD = cl.cloud || null;
+    // 골조 보기: 공정 탭의 타설 일정(지난 타설이 자동으로 골조 완료가 된다)
+    api('/api/schedule/export').then(sc => { SCHED = sc && Array.isArray(sc.pours) ? sc : null; refreshFrame(); }).catch(() => {});
   } else {
     BASE = localLoad();
   }
@@ -1463,7 +1485,7 @@ function buildZones() {
       geo.rotateX(-Math.PI / 2);
       const mat = new THREE.MeshStandardMaterial({ color: 0x3a3633, roughness: 0.7, transparent: true, opacity: 0.75 });
       const m = new THREE.Mesh(geo, mat); m.position.y = 0.4; m.visible = false;
-      m.userData = { type: 'zone', level: fid, zone: zid, stairs: stairOf[zid] || [] };
+      m.userData = { type: 'zone', level: fid, zone: zid, stairs: stairOf[zid] || [], pts };
       const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
       line.position.copy(m.position); line.visible = false; m.userData.edges = line;
       // 이름 위치: 꼭짓점 평균은 ㄱ자 구역에서 밖으로 나가므로, 구역 안에서 경계와 가장 먼 점을 쓴다
@@ -1767,6 +1789,7 @@ function deptState(level, d) {
   return d.rooms.some((r, i) => unitState(level, `room:${d.id}.${i}`) !== 'none') ? 'part' : 'none';
 }
 function refreshColors() {
+  refreshFrame();
   const on = state.mode !== 'off';
   Object.values(levelGroups).forEach(en => {
     en.depts.forEach(d => d.meshes.forEach(m => m.material.color.setHex(on ? STATUS_COLOR[deptState(en.lv.id, d.def)] : CAT[d.def.cat].color)));
@@ -1797,6 +1820,89 @@ function highlight() {
     const ms = (state.sel.kind === 'dept' || state.sel.kind === 'room') ? findDept(state.sel.level, state.sel.dept).meshes : state.sel.kind === 'floor' ? levelGroups[state.sel.level].units : [state.sel.mesh];
     ms.forEach(m => glow(m, 0x553322));
   }
+}
+/* =====================================================================
+   골조 보기(2026-12-05) — 건물을 비우고 타설이 끝난 층·구역의 바닥·벽체만 진하게 보인다.
+   자동: 공정 탭의 타설일이 오늘이거나 지난 타설(구역이 3D 구역과 이어지는 것), 또는 검측 완료로 체크한 칸(기계·소방).
+   수동: 칸 이름 층|zone:구역|frame|floor·wall. done = 직접 켬, na = 직접 끔. 수동이 자동보다 앞선다(사용자 2026-12-05).
+   ===================================================================== */
+const FRAME_PART = { floor: '바닥', wall: '벽체' };
+function frameState(level, zone, part, checks, pours, today) {
+  const e = checks[`${level}|zone:${zone}|frame|${part}`];
+  if (e && e.na) return { on: false, src: 'manual', date: e.na };
+  if (e && e.done) return { on: true, src: 'manual', date: e.done };
+  let best = null;
+  (pours || []).forEach(p => {
+    if (p.missing || p.floor !== level || p.part !== part || !(p.link || []).map(String).includes(String(zone))) return;
+    if (p.date <= today && (!best || p.date > best)) best = p.date;
+  });
+  if (best) return { on: true, src: 'pour', date: best };
+  let cd = '', by = [];
+  ['mech', 'fire'].forEach(t => { const c = checks[`${level}|zone:${zone}|${t}|${part}`]; if (c && c.done) { by.push(t === 'mech' ? '기계' : '소방'); if (c.done > cd) cd = c.done; } });
+  if (cd) return { on: true, src: 'check', date: cd, by };
+  return { on: false, src: '', date: '' };
+}
+const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const FRAME_ON = 0xd2cbc1, FRAME_HAND = 0xe6c98f, FRAME_OFF = 0x4a4642;
+function buildFrame() {
+  LEVELS.forEach(lv => {
+    const en = levelGroups[lv.id]; if (!en) return;
+    en.frames = [];
+    en.zones.forEach(zm => {
+      const pts = zm.userData.pts; if (!pts) return;
+      const shape = new THREE.Shape();
+      pts.forEach((p, i) => i ? shape.lineTo(p[0], -p[1]) : shape.moveTo(p[0], -p[1]));
+      const mk = (depth, y, part) => {
+        const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: FRAME_OFF, roughness: 0.9, transparent: true, opacity: 0.1, depthWrite: false }));
+        m.position.y = y; m.visible = false;
+        const line = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 }));
+        line.position.copy(m.position); line.visible = false;
+        m.userData = { type: 'frame', level: lv.id, zone: zm.userData.zone, part, edges: line };
+        en.group.add(m); en.group.add(line); pickables.push(m);
+        return m;
+      };
+      en.frames.push({ zone: zm.userData.zone, floor: mk(0.4, 0, 'floor'), wall: mk(Math.max(0.5, lv.h - 0.5), 0.4, 'wall'), on: false });
+    });
+  });
+}
+function refreshFrame() {
+  const today = todayIso(), pours = SCHED ? SCHED.pours : [];
+  Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => {
+    const sel = state.sel && state.sel.kind === 'frame' && state.sel.level === en.lv.id && state.sel.id === f.zone;
+    ['floor', 'wall'].forEach(part => {
+      const m = f[part], st = frameState(en.lv.id, f.zone, part, CHECKS, pours, today), mat = m.material, ed = m.userData.edges;
+      const show = !!f.on && (part === 'floor' || st.on || sel);   // 안 친 벽체는 고른 구역에서만 보인다
+      m.visible = ed.visible = show;
+      if (!show) return;
+      mat.color.setHex(st.on ? (st.src === 'manual' ? FRAME_HAND : FRAME_ON) : FRAME_OFF);
+      mat.opacity = st.on ? (part === 'floor' ? 0.95 : 0.4) : (sel ? 0.18 : 0.08);
+      mat.depthWrite = st.on && part === 'floor';
+      ed.material.opacity = st.on ? 0.55 : sel ? 0.5 : 0.18;
+    });
+  }));
+}
+function frameHtml(sel, lv) {
+  const today = todayIso(), pours = SCHED ? SCHED.pours : [], can = canEdit(sel.level);
+  const row = part => {
+    const st = frameState(sel.level, sel.id, part, CHECKS, pours, today), e = getEntry(`${sel.level}|zone:${sel.id}|frame|${part}`);
+    const d = st.date ? ' ' + (+st.date.slice(5, 7)) + '/' + (+st.date.slice(8, 10)) : '';
+    const why = st.src === 'manual' ? (st.on ? '직접 켬' : '직접 끔') + d : st.src === 'pour' ? '타설' + d : st.src === 'check' ? (st.by || []).join('·') + ' 검측' + d : '';
+    return `<div class="frow"><b>${FRAME_PART[part]}</b><span class="fst${st.on ? ' on' : ''}">${st.on ? '타설 완료' : '안 침'}${why ? ' · ' + esc(why) : ''}</span>` +
+      (can ? `<button type="button" class="btn${e.done ? ' on' : ''}" data-fr="${part}" data-op="on">완료</button><button type="button" class="btn${e.na ? ' on' : ''}" data-fr="${part}" data-op="off">안 침</button>` +
+        `<button type="button" class="btn${!e.done && !e.na ? ' on' : ''}" data-fr="${part}" data-op="auto">자동</button>` : '') + '</div>';
+  };
+  return `<h2>${esc(lv.name)} ${esc(zoneName(sel.id))} 골조</h2><div class="sub">${esc(lv.id)} · 타설 완료 표시</div>` + row('floor') + row('wall') +
+    `<div class="later" style="margin-top:10px">자동: 공정 탭의 타설일이 오늘이거나 지났을 때, 또는 기계·소방 검측 완료로 체크했을 때 켜집니다. "완료"·"안 침"으로 직접 정하면 자동보다 앞섭니다.${can ? '' : ' (보기 전용)'}</div>`;
+}
+function bindFrame(sel) {
+  $('dbody').querySelectorAll('[data-fr]').forEach(b => b.addEventListener('click', async () => {
+    const key = `${sel.level}|zone:${sel.id}|frame|${b.dataset.fr}`, e = getEntry(key), op = b.dataset.op;
+    if (op === 'on') await saveCheck(key, 'done', true);
+    else if (op === 'off') await saveCheck(key, 'na', true);
+    else { if (e.done) await saveCheck(key, 'done', false); if (getEntry(key).na) await saveCheck(key, 'na', false); }
+    refreshFrame(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
+  }));
 }
 function findDept(level, id) { return levelGroups[level].depts.find(d => d.def.id === id); }
 
@@ -1865,7 +1971,9 @@ function applyLayer() {
     en.units.forEach(m => { m.material.opacity = thin ? 0.22 : 0.75; });
     en.depts.forEach(d => d.meshes.forEach(m => { m.material.opacity = thin ? 0.38 : 0.9; m.material.depthWrite = !thin; }));
   });
-  if (!state.open) Object.values(levelGroups).forEach(en => { en.fadeTarget = state.xray ? 0.1 : 1; });
+  if (!state.open) Object.values(levelGroups).forEach(en => { en.fadeTarget = state.frame ? 0.03 : state.xray ? 0.1 : 1; });
+  Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => { f.on = state.frame && !state.open; }));
+  refreshFrame();
   updateCrumb();
   buildLabels();
 }
@@ -2025,7 +2133,8 @@ function pick(ev) {
 }
 function isShown(m) {
   // 층 외벽: 전체 보기에서는 모두, 층이 열렸을 때는 그 아래층만 누를 수 있다.
-  if (m.userData.type === 'level') return state.open == null || (!isAboveOpen(m.userData.level) && m.userData.level !== state.open);
+  if (m.userData.type === 'frame') return state.frame && !state.open;
+  if (m.userData.type === 'level') return !state.frame && (state.open == null || (!isAboveOpen(m.userData.level) && m.userData.level !== state.open));
   if (m.userData.type === 'stair') return m.userData.level === state.open && !['hyd', 'op', 'fop', 'ows'].includes(state.layer);   // 점 검측 탭에서는 계단실 숨김
   if (m.userData.type === 'hyd') return m.userData.level === state.open && state.layer === 'hyd';
   if (m.userData.type === 'op') return m.userData.level === state.open && state.layer !== 'hyd' && state.layer !== 'fop' && state.layer !== 'ows';
@@ -2054,6 +2163,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   emptyTap = null;
   const u = m.userData;
   if (u.type === 'level') { openLevel(u.level); return; }
+  if (u.type === 'frame') { state.sel = { kind: 'frame', level: u.level, id: u.zone, mesh: m }; showDetail(state.sel); highlight(); refreshFrame(); return; }
   if (u.type === 'dept') { state.sel = { kind: 'dept', level: u.level, dept: u.dept, id: u.dept, mesh: m }; showDetail(state.sel); highlight(); }
   if (u.type === 'zone') { state.sel = { kind: 'zone', level: u.level, id: u.zone, mesh: m }; showDetail(state.sel); highlight(); }
   if (u.type === 'floor') { selectFloorUnit(u.level); }
@@ -2081,6 +2191,7 @@ function showDetail(sel) {
   box.classList.add('show');
   const lv = levelById(sel.level);
   let html = '';
+  if (sel.kind === 'frame') { body.innerHTML = frameHtml(sel, lv); bindFrame(sel); return; }
   if (sel.kind === 'hyd' || sel.kind === 'hydlist') { body.innerHTML = hydHtml(sel, lv); bindHyd(sel); return; }
   if (sel.kind === 'op' || sel.kind === 'oplist') { body.innerHTML = opHtml(sel, lv); bindOp(sel); return; }
   if (sel.kind === 'fop' || sel.kind === 'foplist') { body.innerHTML = fopHtml(sel, lv); bindFop(sel); return; }
@@ -2669,6 +2780,7 @@ function updateCrumb() {
   const c = $('crumb'), back = $('back');
   // 외부 공유 화면: 아래 안내줄에 나가는 방법을 적는다(사용자 2026-12-01)
   if (SHARE) $('help').textContent = state.open ? '건물 밖 빈 곳을 두 번 누르면 건물 전체로 나갑니다' : '층을 누르면 열립니다 · 끌기: 회전 · 두 손가락: 이동·확대';
+  if (!state.open && state.frame) { c.innerHTML = '<b>골조</b> · 타설이 끝난 곳만 진하게 보입니다 · 구역을 누르면 바닥·벽체를 직접 켜고 끕니다'; back.style.display = 'none'; return; }
   if (!state.open) { c.innerHTML = '<b>건물 전체</b> · 외벽이나 층을 누르면 그 층이 열립니다'; back.style.display = 'none'; return; }
   const lv = levelById(state.open);
   const ffl = lv.ffl == null ? '' : SHARE ? (lv.storey ? ` <span class="cffl">층고 <b>${lv.storey.toLocaleString('en-US')}</b></span>` : '') : ` <span class="cffl">${lv.elTag || 'FFL'} ${fmtEl(lv.ffl)}${lv.storey ? ` → ${esc(lv.fflUpName)} ${lv.fflUpTag || 'FFL'} ${fmtEl(lv.fflUp)} · 층고 <b>${lv.storey.toLocaleString('en-US')}</b>` : ''}${FFL_NOTE[lv.id] ? ` · ${esc(FFL_NOTE[lv.id])}` : ''}</span>`;
@@ -2708,8 +2820,16 @@ state.plan = true;
 $('planBtn').addEventListener('click', () => {
   state.plan = !state.plan; $('planBtn').classList.toggle('on', state.plan); $('planBtn').textContent = state.plan ? '도면 바닥 켜짐' : '도면 바닥 꺼짐'; applyLayer();
 });
+$('frameBtn').addEventListener('click', () => {
+  state.frame = !state.frame; $('frameBtn').classList.toggle('on', state.frame);
+  if (state.frame && state.xray) { state.xray = false; $('xrayBtn').classList.remove('on'); }
+  state.sel = null; showDetail(null); document.body.classList.remove('nav-open');
+  if (state.open) closeLevel(); else applyLayer();
+  updateCrumb(); highlight();
+});
 $('xrayBtn').addEventListener('click', () => {
   state.xray = !state.xray; $('xrayBtn').classList.toggle('on', state.xray);
+  if (state.xray && state.frame) { state.frame = false; $('frameBtn').classList.remove('on'); }
   if (state.open) closeLevel(); else applyLayer();
 });
 let toastT;
@@ -3028,12 +3148,12 @@ function animate() {
   const hv = homeView(); camera.position.copy(hv.pos); controls.target.copy(hv.target);
   ALL_LEVELS.forEach(buildLevel);
   try { await loadData(); } catch (e) { toast(e.message); }
-  buildZones(); buildCores(); buildHydrants(); buildOpenings(); buildFireOpenings(); buildOutdoorSleeves(); buildColumns(); buildPlans();
+  buildZones(); buildFrame(); buildCores(); buildHydrants(); buildOpenings(); buildFireOpenings(); buildOutdoorSleeves(); buildColumns(); buildPlans();
   refreshColors(); renderFloorList(); renderLegend(); updateCrumb(); buildLabels(); renderShareBar();
   if (SHARE && !(PLANS && PLANS.floors)) $('planBtn').style.display = 'none';   // 평면도를 내보내지 않은 공유 화면
   if (!HAS_SERVER && !SHARE) toast('대시보드 밖에서 열려 체크는 이 브라우저에만 저장됩니다.');
   initEditUi(); renderEditBar();
-  if (new URLSearchParams(location.search).get('selftest') === '1') { window.__b3dSelfTest = selfTest(); window.__b3dEggGlbTest = eggGlbTest; }
+  if (new URLSearchParams(location.search).get('selftest') === '1') { window.__b3dSelfTest = selfTest(); window.__b3dEggGlbTest = eggGlbTest; window.__b3dDbg = { levelGroups, state, sched: () => SCHED, checks: () => CHECKS }; }   // 시험 때만: 화면 안 상태를 들여다본다
   const q = new URLSearchParams(location.search).get('floor');
   if (q && levelGroups[q]) openLevel(q);
   else { const hv2 = homeView(); camera.position.copy(hv2.pos); controls.target.copy(hv2.target); }   // 안내줄·층 목록이 그려진 뒤의 빈 자리에 다시 맞춘다
