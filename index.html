@@ -1868,11 +1868,18 @@ function buildFrame() {
 }
 function refreshFrame() {
   const today = todayIso(), pours = SCHED ? SCHED.pours : [];
+  // 안 친 바닥은 친 골조가 있는 층과 그 바로 위층에서만 흐리게 보여 준다(다음에 칠 곳을 눌러 직접 켤 수 있게). 그 위로는 숨긴다.
+  const anyOn = {};
+  Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => ['floor', 'wall'].forEach(part => {
+    if (frameState(en.lv.id, f.zone, part, CHECKS, pours, today).on) anyOn[en.lv.id] = true;
+  })));
+  const ghostLv = {};
+  [LEVELS, PLEVELS].forEach(list => (list || []).forEach((lv, i) => { if (anyOn[lv.id] || (i > 0 && anyOn[list[i - 1].id]) || i === 0) ghostLv[lv.id] = true; }));
   Object.values(levelGroups).forEach(en => (en.frames || []).forEach(f => {
     const sel = state.sel && state.sel.kind === 'frame' && state.sel.level === en.lv.id && state.sel.id === f.zone;
     ['floor', 'wall'].forEach(part => {
       const m = f[part], st = frameState(en.lv.id, f.zone, part, CHECKS, pours, today), mat = m.material, ed = m.userData.edges;
-      const show = !!f.on && (part === 'floor' || st.on || sel);   // 안 친 벽체는 고른 구역에서만 보인다
+      const show = !!f.on && (st.on || sel || (part === 'floor' && ghostLv[en.lv.id]));   // 안 친 벽체는 고른 구역에서만 보인다
       m.visible = ed.visible = show;
       if (!show) return;
       mat.color.setHex(st.on ? (st.src === 'manual' ? FRAME_HAND : FRAME_ON) : FRAME_OFF);
@@ -1960,7 +1967,7 @@ function applyLayer() {
     en.units.forEach(m => { m.visible = showUnit; m.userData.edges.visible = showUnit; });
     en.slabs.forEach(s => { s.visible = isOpen; s.material.opacity = isOpen ? 0.95 : 0; });
     // 계단실·P/S: 열린 층에서는 그 층만, 투시 모드(층 안 열림)에서는 전 층
-    (en.cores || []).forEach(c => { c.visible = (isOpen && !hydTab) || (state.xray && !state.open); });
+    (en.cores || []).forEach(c => { c.visible = !!((isOpen && !hydTab) || (state.xray && !state.open)); });   // !! : state.xray가 아직 없으면 undefined가 되어 three.js가 그대로 그린다
     (en.hyds || []).forEach(hd => { hd.mesh.visible = isOpen && state.layer === 'hyd'; });
     (en.ops || []).forEach(op => { op.plate.visible = op.mark.visible = isOpen && state.layer !== 'hyd' && state.layer !== 'fop' && state.layer !== 'ows'; });
     (en.fops || []).forEach(o => { o.plate.visible = o.mark.visible = isOpen && state.layer === 'fop'; });
