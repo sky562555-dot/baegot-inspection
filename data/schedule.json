@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-05T11:16:24+09:00",
+    "updatedAt":  "2026-12-05T21:19:47+09:00",
     "pours":  [
                   {
                       "id":  "x:PIT|floor|#2|1",
@@ -1604,10 +1604,10 @@
                   },
                   {
                       "id":  "x:PIT|wall|#폐우수조1차|1",
-                      "floor":  "B1",
-                      "part":  "floor",
+                      "floor":  "PIT",
+                      "part":  "wall",
                       "label":  "#폐우수조1차",
-                      "partText":  "B1F바닥슬라브",
+                      "partText":  "기둥",
                       "zones":  [
                                     "폐우수조"
                                 ],
@@ -1621,6 +1621,43 @@
                       "window":  {
                                      "from":  "",
                                      "to":  "2026-12-06"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "2026-11-17",
+                                                "src":  "check",
+                                                "missing":  [
+
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "폐우수조"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "k:B1|floor|#폐우수조|2026-12-08",
+                      "floor":  "B1",
+                      "part":  "floor",
+                      "label":  "#폐우수조",
+                      "partText":  "B1F바닥슬라브",
+                      "zones":  [
+                                    "폐우수조"
+                                ],
+                      "link":  [
+                                   "폐우수조"
+                               ],
+                      "date":  "2026-12-08",
+                      "end":  "2026-12-08",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-07"
                                  },
                       "insp":  {
                                    "mech":  {
@@ -1681,7 +1718,7 @@
                       "floor":  "B1",
                       "part":  "floor",
                       "label":  "#8",
-                      "partText":  "B1F 바닥슬라브",
+                      "partText":  "B1F바닥슬라브",
                       "zones":  [
                                     "8"
                                 ],
