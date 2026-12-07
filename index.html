@@ -2740,7 +2740,18 @@ el('schedOv').addEventListener('click', ev => {
   else if (k === 'now') { SCH.anchor = schIso(new Date()); renderSched(); }
   else if (k === 'month' || k === 'week') { SCH.mode = k; renderSched(); }
 });
-addEventListener('keydown', ev => { if (ev.key === 'Escape' && el('schedOv').classList.contains('show')) closeSched(); });
+// ESC(PC): 맨 위에 열린 창부터 하나씩 닫는다. 권한 창 → 타설 일정 → 상세(구역·검측 준비 등) → 휴대폰 메뉴 판.
+// 아무것도 없으면 대시보드 안일 때 3D 화면 자체를 닫도록 대시보드에 알린다(사용자 2026-12-07).
+addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+  if (el('sheet').classList.contains('show')) hideSheet();
+  else if (el('schedOv').classList.contains('show')) closeSched();
+  else if (state.sel) el('close').click();
+  else if (document.body.classList.contains('nav-open')) document.body.classList.remove('nav-open');
+  else if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'b3d-esc' }, location.origin);
+  else return;
+  ev.preventDefault();
+});
 // 보기 전용인 층(외부 화면의 권한 없는 층, 대시보드의 2공구 층): 번호판·표를 눌러도 저장하지 않는다. 번호를 누르면 그 항목 상세만 연다.
 $('dbody').addEventListener('click', ev => {
     const sel = state.sel; if (!sel || canEdit(sel.level)) return;
