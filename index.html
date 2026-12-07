@@ -41,6 +41,19 @@ button { cursor: pointer; }
 .frow .fst.on { color: #e9e2d8; font-weight: 700; }
 .frow .btn { padding: 4px 9px; font-size: 12px; }
 .frow .btn.on { border-color: var(--coral-strong); color: var(--coral-strong); }
+.frow input[type=date] { background: #1d1a18; color: var(--text); border: 1px solid var(--hair); border-radius: 6px; padding: 3px 6px; font-size: 12px; color-scheme: dark; }
+.frow .fdl { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; padding-left: 44px; color: var(--text-3); }
+#prepBtn.on { border-color: #7fb7ff; color: #d6e8ff; }
+.prep { border-top: 1px solid var(--hair); padding: 8px 0; }
+.prep .ph { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.prep .ph b { color: var(--text); }
+.prep .ph .dd { display: inline-block; min-width: 40px; font-weight: 700; color: #f0c36a; }
+.prep .ph .dd.soon { color: #ff7a6a; }
+.prep .pi { display: flex; width: 100%; gap: 6px; align-items: center; text-align: left; margin: 0 0 4px; padding: 7px 9px; border: 1px solid var(--hair); border-radius: 8px; background: #221f1c; color: var(--text); font-size: 12.5px; cursor: pointer; }
+.prep .pi:hover { border-color: #7fb7ff; }
+.prep .pi span { flex: 1 1 auto; }
+.prep .pi i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 9px; border: 1px solid var(--hair); color: var(--text-3); }
+.prep .pi i.ok { border-color: #4caf7a; color: #8fe0b0; }
 .fopl { border-color: #ffa040 !important; }
 #planBtn.on { border-color: var(--safety, #f2b632); color: var(--safety, #f2b632); }
 .loc { font-size: 12px; color: var(--text); background: var(--raise); border-radius: 6px; padding: 6px 8px; margin-top: 6px; line-height: 1.5; }
@@ -299,6 +312,7 @@ body.share #back { border-color: var(--coral-strong); color: var(--coral-strong)
     <button id="planBtn" class="btn on" title="층을 열면 바닥에 그 층 평면도(A31 병원동 평면도)를 깝니다">도면 바닥 켜짐</button>
     <button id="xrayBtn" class="btn" title="건물을 비워 계단실과 P/S(입상 샤프트)를 전 층으로 봅니다">계단실·P/S 투시</button>
     <button id="frameBtn" class="btn" title="건물을 비우고 타설이 끝난 층·구역(바닥·벽체)만 봅니다. 구역 아래에 타설일이 나옵니다">골조</button>
+    <button id="prepBtn" class="btn" style="display:none" title="곧 타설할 부위의 검측 목록(관리자만). 누르면 3D에서 그 구역·계단실로 갑니다">검측 준비</button>
     <div id="editBar"></div>
   </div>
   <div id="flist" class="card"></div>
@@ -898,6 +912,21 @@ function selfTest() {
     eq('골조 직접 켬', frameState('B1', '8', 'floor', { 'B1|zone:8|frame|floor': { done: '2026-12-05' } }, P, '2026-12-05'), { on: true, src: 'manual', date: '2026-12-05' });
     eq('골조 직접 끔이 자동보다 앞섬', frameState('B1', '7', 'floor', { 'B1|zone:7|frame|floor': { na: '2026-12-05' } }, P, '2026-12-05'), { on: false, src: 'manual', date: '2026-12-05' });
     eq('골조 일정 없음', frameState('1F', '4', 'floor', {}, null, '2026-12-05').on, false);
+    eq('골조 직접 고친 날짜', frameState('B1', '7', 'floor', { 'B1|zone:7|frame|floor': { done: '2026-11-28' } }, P, '2026-12-05'), { on: true, src: 'manual', date: '2026-11-28' });
+  });
+  run('검측 준비 목록', () => {
+    // 9구역(계단실이 붙은 구역)의 B1 바닥 타설 → 구역 바닥 검측 + 그 구역 계단실 검측
+    const st = stairsInZone(levelGroups.B1, '9').map(n => n === 'EV' ? '물품용승강기' : '계단실#' + n);
+    eq('B1 9구역에 계단실이 하나 이상', st.length > 0, true);
+    const P = [{ floor: 'B1', part: 'floor', date: '2026-12-10', link: ['9'], label: '#9' }, { floor: 'B1', part: 'floor', date: '2026-12-01', link: ['8'] },
+      { floor: '1F', part: 'floor', date: '2027-02-01', link: ['4'] }, { floor: 'B1', part: 'wall', date: '2026-12-09', link: [] }, { floor: 'B1', part: 'floor', date: '2026-12-08', link: ['7'], missing: true }];
+    const L = prepItems(P, { 'B1|zone:9|mech|floor': { done: '2026-12-08' } }, '2026-12-07');
+    eq('지난 것·먼 것·빠진 것 뺌, 날짜 순', L.map(g => g.pour.date), ['2026-12-09', '2026-12-10']);
+    eq('D-day', L.map(g => g.dday), [2, 3]);
+    eq('구역 못 이으면 빈 목록', L[0].items.length, 0);
+    eq('구역 바닥 검측 글', L[1].items[0].text, 'B1F 9구역 바닥 검측');
+    eq('검측 완료 표시', L[1].items[0].st.map(s => s.on), [true, false]);
+    eq('계단실 검측', L[1].items.slice(1).map(i => i.text), st.map(s => `B1F 9구역 ${s} 검측`));
   });
   run('타설 일정 범위', () => {
     eq('schedRange 주간(목)', schedRange('week', '2026-12-03'), { from: '2026-11-30', to: '2026-12-06' });
@@ -968,7 +997,9 @@ async function saveCheck(key, op, value) {
   const now = new Date(), p2 = n => String(n).padStart(2, '0');
   const today = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;   // 이 기기의 날짜(전에는 UTC 날짜라 오전 9시 전에는 하루 전으로 적혔다)
   // 검측 완료와 검측 없음은 둘 중 하나만
-  if (op === 'done') { e.done = value ? today : null; if (value) e.na = null; }
+  // done에 날짜 글자를 주면 그 날로 적는다(골조 타설일 직접 고치기, 2026-12-07). 서버(inspect.ps1 Set-Check)도 같은 규칙
+  if (op === 'done' && typeof value === 'string') { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return; e.done = value; e.na = null; }
+  else if (op === 'done') { e.done = value ? today : null; if (value) e.na = null; }
   else if (op === 'na') { e.na = value ? today : null; if (value) e.done = null; }
   else e[op] = value;
   e.updatedAt = today;
@@ -1084,6 +1115,7 @@ function renderEditBar() {
     : `<span class="who">${esc(canEditAny() ? (EDIT.role.owner === true ? '소유자' : (EDIT.role.label || '편집자')) + ' · 편집 중' : '권한 없음')}</span>` +
       (EDIT.role && EDIT.role.owner === true ? '<button type="button" class="btn" data-eb="admin">권한 관리</button>' : '') +
       '<button type="button" class="btn" data-eb="logout">로그아웃</button>';
+  updatePrepBtn();   // 편집 로그인·로그아웃에 따라 관리자용 "검측 준비" 단추를 보이고 숨긴다
 }
 function sheetLogin() {
   if (inAppBrowser()) {
@@ -1612,7 +1644,7 @@ function buildCores() {
       const g = c.ev ? evCore(w, d, h) : stairCore(w, d, h);
       g.position.set(x, 0.35, z); g.visible = false; en.group.add(g); en.cores.push(g);
       // 계단실(물품용승강기 포함)도 검측 단위: 벽을 누르면 검측 체크
-      const wall = g.userData.wall; wall.userData = { type: 'stair', level: lv.id, no: c.no }; pickables.push(wall); en.stairs.push({ no: c.no, wall: wall });
+      const wall = g.userData.wall; wall.userData = { type: 'stair', level: lv.id, no: c.no }; pickables.push(wall); en.stairs.push({ no: c.no, wall: wall, x, z });   // x·z: 검측 준비에서 어느 구역 안의 계단실인지 따질 때 쓴다
       en.coreLabels.push({ text: c.label || (c.ev ? '물품용승강기' : '계단실 #' + c.no), cls: 'stair', at: new THREE.Vector3(x - w * 0.15, h + 0.8, z) });
       if (c.ps && inRange(lv.id, c.ps) && lv.id !== 'PIT' && lv.id !== 'RF') {
         const pw = c.ev ? w * 0.22 : w * 0.26;
@@ -1890,6 +1922,7 @@ function refreshFrame() {
       ed.material.opacity = st.on ? 0.55 : sel ? 0.5 : 0.18;
     });
   }));  if (state.frame && !state.open && labelsEl) buildLabels();   // 타설일 글자·층 이름도 새 상태로(자료가 늦게 와도)
+  updatePrepBtn();
 }
 // 골조 보기의 관리자: 대시보드(이 PC) 또는 공개 화면에서 편집 로그인한 사람. 관리자만 건물 뼈대(외곽선)와 안 친 판을 본다.
 const frameAdmin = () => !SHARE || canEditAny();
@@ -1904,7 +1937,9 @@ function frameHtml(sel, lv) {
     const why = st.src === 'manual' ? (st.on ? '직접 켬' : '직접 끔') + d : st.src === 'pour' ? '타설' + d : st.src === 'check' ? (st.by || []).join('·') + ' 검측' + d : '';
     return `<div class="frow"><b>${FRAME_PART[part]}</b><span class="fst${st.on ? ' on' : ''}">${st.on ? '타설 완료' : '안 침'}${why ? ' · ' + esc(why) : ''}</span>` +
       (can ? `<button type="button" class="btn${e.done ? ' on' : ''}" data-fr="${part}" data-op="on">완료</button><button type="button" class="btn${e.na ? ' on' : ''}" data-fr="${part}" data-op="off">안 침</button>` +
-        `<button type="button" class="btn${!e.done && !e.na ? ' on' : ''}" data-fr="${part}" data-op="auto">자동</button>` : '') + '</div>';
+        `<button type="button" class="btn${!e.done && !e.na ? ' on' : ''}" data-fr="${part}" data-op="auto">자동</button>` +
+        // 관리자: 타설일을 직접 고친다(고치면 "직접 켬"으로 그 날짜가 남는다. 공개 화면과 같은 기록이라 서로 이어진다)
+        `<label class="fdl">타설일 고치기 <input type="date" data-fd="${part}" value="${esc(st.on ? st.date : '')}" max="${today}"></label>` : '') + '</div>';
   };
   const nb = d => frameNeighbor(sel.level, sel.id, d);
   const nav = `<div class="frow"><b>층 이동</b><span class="fst">같은 구역</span>` +
@@ -1919,6 +1954,12 @@ function bindFrame(sel) {
     else if (op === 'off') await saveCheck(key, 'na', true);
     else { if (e.done) await saveCheck(key, 'done', false); if (getEntry(key).na) await saveCheck(key, 'na', false); }
     refreshFrame(); buildLabels(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
+  }));
+  $('dbody').querySelectorAll('[data-fd]').forEach(inp => inp.addEventListener('change', async () => {
+    const v = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    await saveCheck(`${sel.level}|zone:${sel.id}|frame|${inp.dataset.fd}`, 'done', v);
+    refreshFrame(); buildLabels(); if (state.sel && state.sel.kind === 'frame') showDetail(state.sel);
+    toast(`${FRAME_PART[inp.dataset.fd]} 타설일을 ${mdOf(v)}로 적었습니다`);
   }));
   // 친 층 바로 위층 판은 아래 판에 가려 누르기 어려워서, 같은 구역의 윗층·아래층으로 옮겨 가는 단추를 둔다
   $('dbody').querySelectorAll('[data-fnav]').forEach(b => b.addEventListener('click', () => {
@@ -1935,6 +1976,87 @@ function frameNeighbor(level, zone, dir) {
     if (en && (en.frames || []).some(f => f.zone === zone)) return LEVELS[j].id;
   }
   return null;
+}
+/* ---------- 검측 준비(2026-12-07, 관리자만) ----------
+   곧 타설할 부위마다 해야 할 검측을 적는다: 바닥 타설이면 "B1F 9구역 바닥 검측", 그 구역 계단실 "B1F 9구역 계단실#2 검측".
+   타설 일정(SCHED)의 층·부위·구역(link)을 그대로 쓴다. 누르면 그 층을 열고 그 구역·계단실을 고른다(검측 체크 화면). */
+const PREP_DAYS = 21;
+const lvTxt = id => /^B\d$/.test(id) ? id + 'F' : id;
+function prepItems(pours, checks, today) {
+  const end = schIso(new Date(schD(today).getTime() + PREP_DAYS * 86400000));
+  const done = (level, unit, part) => ['mech', 'fire'].map(t => { const c = checks[`${level}|${unit}|${t}|${part}`]; return { t, on: !!(c && c.done), na: !!(c && c.na) }; });
+  return (pours || []).filter(p => !p.missing && p.date >= today && p.date <= end).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(p => {
+    const en = levelGroups[p.floor], items = [], pn = FRAME_PART[p.part] || '';
+    (p.link || []).map(String).forEach(z => {
+      items.push({ level: p.floor, kind: 'zone', id: z, text: `${lvTxt(p.floor)} ${zoneName(z)} ${pn} 검측`, st: done(p.floor, 'zone:' + z, p.part) });
+      stairsInZone(en, z).forEach(no => {
+        const nm = no === 'EV' ? '물품용승강기' : '계단실#' + no;
+        items.push({ level: p.floor, kind: 'stair', id: no, text: `${lvTxt(p.floor)} ${zoneName(z)} ${nm} 검측`, st: done(p.floor, 'stair:' + no, p.part) });
+      });
+    });
+    return { pour: p, dday: Math.round((schD(p.date) - schD(today)) / 86400000), items };
+  });
+}
+// 구역 안의 계단실 번호: 구역도(zones.json)에 계단실 짝이 적힌 층은 그 짝, 없는 층(PIT·B1)은 3D에 그린 계단실 가운데가 구역 안에 드는지로 본다
+function stairsInZone(en, z) {
+  if (!en) return [];
+  const has = new Set((en.stairs || []).map(s => String(s.no)));
+  if (en.zones.some(m => (m.userData.stairs || []).length)) {
+    const zm = en.zones.find(m => String(m.userData.zone) === String(z));
+    return ((zm && zm.userData.stairs) || []).map(s => s.replace('#', '')).filter(no => has.has(no));
+  }
+  const zm = en.zones.find(m => String(m.userData.zone) === String(z)), pts = zm && zm.userData.pts;
+  if (!pts) return [];
+  const inside = (x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  return (en.stairs || []).filter(s => s.x != null && inside(s.x, s.z)).map(s => String(s.no));
+}
+function prepHtml() {
+  const today = todayIso(), list = prepItems(SCHED ? SCHED.pours : [], CHECKS, today);
+  let h = `<h2>검측 준비</h2><div class="sub">앞으로 ${PREP_DAYS}일 안에 타설할 부위 · 관리자만 보입니다 · 누르면 3D에서 그 자리로 갑니다</div>`;
+  if (!list.length) return h + '<div class="later">앞으로 타설 일정이 없습니다. 공정 탭에서 타설 일정을 넣어 주세요.</div>';
+  list.forEach((g, gi) => {
+    const p = g.pour;
+    h += `<div class="prep"><div class="ph"><span class="dd${g.dday <= 3 ? ' soon' : ''}">${g.dday === 0 ? '오늘' : 'D-' + g.dday}</span> <b>${schLong(p.date)} 타설</b> · ${esc(p.label || '')} ${esc(schWhere(p))}</div>`;
+    if (!g.items.length) h += `<div class="later" style="margin-top:0">구역 번호가 3D 구역과 이어지지 않아 목록을 못 만듭니다. 층을 열어 직접 찾아 주세요.</div>`;
+    g.items.forEach((it, ii) => {
+      h += `<button type="button" class="pi" data-pg="${gi}" data-pi="${ii}"><span>${esc(it.text)}</span>` +
+        it.st.map(s => `<i class="${s.on ? 'ok' : ''}">${SCH_TRADE[s.t]} ${s.on ? '완료' : s.na ? '없음' : '전'}</i>`).join('') + '</button>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+function bindPrep() {
+  const list = prepItems(SCHED ? SCHED.pours : [], CHECKS, todayIso());
+  $('dbody').querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => {
+    const it = list[+b.dataset.pg].items[+b.dataset.pi]; if (it) goInspect(it.level, it.kind, it.id);
+  }));
+}
+// 그 층을 열고 구역·계단실을 골라 검측 체크 창을 띄운다(골조 보기·다른 탭이면 구역별 검측으로 돌린다)
+function goInspect(level, kind, id) {
+  const en = levelGroups[level]; if (!en) return;
+  $('prepBtn').classList.remove('on');
+  if (state.frame) { state.frame = false; $('frameBtn').classList.remove('on'); setGroundFade(false); }
+  if (state.layer !== 'zone') { const zb = document.querySelector('#layerSeg [data-layer="zone"]'); if (zb) zb.click(); }
+  document.body.classList.remove('nav-open');
+  openLevel(level);
+  if (kind === 'zone') {
+    const m = en.zones.find(z => String(z.userData.zone) === String(id));
+    if (m) state.sel = { kind: 'zone', level, id: m.userData.zone, mesh: m };
+  } else {
+    const s = (en.stairs || []).find(x => String(x.no) === String(id));
+    if (s) state.sel = { kind: 'stair', level, id: s.no, mesh: s.wall };
+  }
+  if (state.sel) { showDetail(state.sel); highlight(); }
+}
+function updatePrepBtn() {
+  // 처음 읽는 중(편집 줄이 먼저 그려질 때)에는 아래쪽 값(SCHED 등)이 아직 없을 수 있어 조용히 넘긴다. 자료가 오면 refreshFrame이 다시 부른다
+  try {
+    const b = el('prepBtn'); if (!b) return;
+    const show = (!SHARE || canEditAny()) && !!SCHED;
+    b.style.display = show ? '' : 'none';
+    if (!show && state.sel && state.sel.kind === 'prep') { state.sel = null; showDetail(null); b.classList.remove('on'); }
+  } catch (e) { /* 아직 준비 전 */ }
 }
 function findDept(level, id) { return levelGroups[level].depts.find(d => d.def.id === id); }
 
@@ -2235,10 +2357,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 function showDetail(sel) {
   const box = $('detail'), body = $('dbody');
+  $('prepBtn').classList.toggle('on', !!sel && sel.kind === 'prep');
   if (!sel) { box.classList.remove('show'); return; }
   const keep = box.classList.contains('show') ? box.scrollTop : 0;
   requestAnimationFrame(() => { box.scrollTop = keep; });
   box.classList.add('show');
+  if (sel.kind === 'prep') { body.innerHTML = prepHtml(); bindPrep(); return; }
   const lv = levelById(sel.level);
   let html = '';
   if (sel.kind === 'frame') { body.innerHTML = frameHtml(sel, lv); bindFrame(sel); return; }
@@ -2876,6 +3000,11 @@ $('frameBtn').addEventListener('click', () => {
   state.sel = null; showDetail(null); document.body.classList.remove('nav-open');
   if (state.open) closeLevel(); else { applyLayer(); setGroundFade(state.frame); }
   updateCrumb(); highlight();
+});
+$('prepBtn').addEventListener('click', () => {
+  const on = !(state.sel && state.sel.kind === 'prep');
+  state.sel = on ? { kind: 'prep' } : null; showDetail(state.sel); highlight();
+  $('prepBtn').classList.toggle('on', on);
 });
 $('xrayBtn').addEventListener('click', () => {
   state.xray = !state.xray; $('xrayBtn').classList.toggle('on', state.xray);
