@@ -797,6 +797,22 @@
                                                  "memo":  "",
                                                  "updatedAt":  "2026-12-07",
                                                  "ts":  1796607535234
-                                             }
+                                             },
+                  "B1|stair:4|mech|wall":  {
+                                               "done":  null,
+                                               "na":  "2026-12-07",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-07",
+                                               "ts":  1796609623286
+                                           },
+                  "B1|stair:4|fire|wall":  {
+                                               "done":  null,
+                                               "na":  "2026-12-07",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-07",
+                                               "ts":  1796609623829
+                                           }
               }
 }
