@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-10T14:02:49+09:00",
+    "updatedAt":  "2026-12-10T14:03:53+09:00",
     "pours":  [
                   {
                       "id":  "x:PIT|floor|#2|1",
@@ -1746,6 +1746,80 @@
                                                 "src":  "",
                                                 "missing":  [
                                                                 "8"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "m:1F|floor|#6|2026-12-16",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#6",
+                      "partText":  "",
+                      "zones":  [
+                                    "6"
+                                ],
+                      "link":  [
+                                   "6"
+                               ],
+                      "date":  "2026-12-16",
+                      "end":  "2026-12-16",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-15"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "m:PIT|wall|#기계실|2026-12-18",
+                      "floor":  "PIT",
+                      "part":  "wall",
+                      "label":  "#기계실",
+                      "partText":  "",
+                      "zones":  [
+                                    "기계실"
+                                ],
+                      "link":  [
+                                   "기계실"
+                               ],
+                      "date":  "2026-12-18",
+                      "end":  "2026-12-18",
+                      "prevDate":  null,
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-17"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "기계실"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "기계실"
                                                             ]
                                             }
                                }
