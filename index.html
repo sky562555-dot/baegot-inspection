@@ -950,6 +950,9 @@ function selfTest() {
     eq('schedInsp 못 이음', schedInsp({ floor: 'B1', part: 'floor', link: [], insp: {} }, 'mech', {}).src, 'unlinked');
     const two = { floor: 'B1', part: 'wall', date: '2026-12-10', link: ['7', '8'], insp: {} };
     eq('schedInsp 구역 둘 중 하나', schedInsp(two, 'mech', { 'B1|zone:7|mech|wall': { done: '2026-12-05' } }), { date: '2026-12-05', src: 'check', missing: ['8'] });
+    const st7 = { floor: '1F', part: 'floor', link: ['6'], stairs: ['7'], insp: { mech: { date: '', src: '', missing: ['6', '#7계단실'] } } };
+    eq('schedInsp 계단실 빠짐', schedInsp(st7, 'mech', { '1F|zone:6|mech|floor': { done: '2026-12-17' } }), { date: '2026-12-17', src: 'check', missing: ['#7계단실'] });
+    eq('schedInsp 계단실까지', schedInsp(st7, 'mech', { '1F|zone:6|mech|floor': { done: '2026-12-17' }, '1F|stair:7|mech|floor': { done: '2026-12-18' } }), { date: '2026-12-18', src: 'check', missing: [] });
     eq('schedInsp 대장 값 유지', schedInsp({ floor: 'B1', part: 'floor', link: ['7'], insp: { mech: { date: '2026-12-03', src: 'register', missing: [] } } }, 'mech', {}).date, '2026-12-03');
     eq('schedStatus 급함', schedStatus(p, '2026-12-08', {}), { dday: 2, miss: ['기계'], unlinked: false, urgent: true });
     eq('schedStatus 여유', schedStatus(p, '2026-12-01', {}).urgent, false);
@@ -1998,6 +2001,12 @@ function prepItems(pours, checks, today) {
         items.push({ level: p.floor, kind: 'stair', id: no, text: `${lvTxt(p.floor)} ${zoneName(z)} ${nm} 검측`, st: done(p.floor, 'stair:' + no, p.part) });
       });
     });
+    // 타설 항목에 직접 넣은 계단실(예 1F 6구역 타설 + 3구역 #7계단실): 구역 계단실과 겹치지 않는 것만 더한다
+    (p.stairs || []).map(String).forEach(no => {
+      if (items.some(x => x.kind === 'stair' && x.id === no)) return;
+      const zm = en && en.zones.find(m => (m.userData.stairs || []).map(x => String(x).replace('#', '')).includes(no));
+      items.push({ level: p.floor, kind: 'stair', id: no, text: `${lvTxt(p.floor)} ${zm ? zoneName(zm.userData.zone) + ' ' : ''}계단실#${no} 검측`, st: done(p.floor, 'stair:' + no, p.part) });
+    });
     return { pour: p, dday: Math.round((schD(p.date) - schD(today)) / 86400000), items };
   });
 }
@@ -2701,10 +2710,11 @@ const schedRows = (pours, from, to) => pours.filter(p => p.date <= to && (p.end 
 function schedInsp(p, trade, checks) {
   const e = (p.insp && p.insp[trade]) || { date: '', src: '', missing: [] };
   if (e.src === 'manual') return e;
-  const link = p.link || [];
-  if (!link.length) return { date: '', src: 'unlinked', missing: [] };
+  const link = p.link || [], stairs = p.stairs || [];   // stairs: 타설 항목에 직접 넣은 계단실(예 1F 6구역 + #7계단실)
+  if (!link.length && !stairs.length) return { date: '', src: 'unlinked', missing: [] };
   let best = ''; const miss = [];
   link.forEach(z => { const c = checks[`${p.floor}|zone:${z}|${trade}|${p.part}`]; if (c && c.done) { if (c.done > best) best = c.done; } else miss.push(String(z)); });
+  stairs.forEach(n => { const c = checks[`${p.floor}|stair:${n}|${trade}|${p.part}`]; if (c && c.done) { if (c.done > best) best = c.done; } else miss.push(`#${n}계단실`); });
   if (!best) return e.date ? e : { date: '', src: '', missing: miss };
   if (e.src === 'register' && e.date && !(e.missing || []).length && miss.length) return e;   // 대장에는 다 있는데 체크는 일부만: 대장 값을 쓴다
   return { date: best, src: 'check', missing: miss };
@@ -2760,7 +2770,7 @@ function renderSched() {
       const cell = t => { const i = schedInsp(p, t, CHECKS);
         if (i.src === 'unlinked') return '<td>-<small>기록과 못 이음</small></td>';
         if (!i.date) return `<td><span class="${st.dday >= 0 ? 'warn' : ''}">없음</span></td>`;
-        return `<td><span class="ok">${schLong(i.date)}</span>${(i.missing || []).length ? `<small>${esc(i.missing.join(','))}구역 없음</small>` : ''}</td>`; };
+        return `<td><span class="ok">${schLong(i.date)}</span>${(i.missing || []).length ? `<small>${esc(i.missing.map(m => /^#/.test(m) ? m : m + '구역').join(', '))} 없음</small>` : ''}</td>`; };
       h += `<tr class="${p.missing ? 'gone' : ''}${st.dday < 0 ? ' past' : ''}"><td><b>${esc(p.label || '(구역 없음)')}</b> ${esc(schWhere(p))}${p.missing ? '<small>새 공정표에서 빠짐</small>' : ''}</td>` +
         `<td>${p.window && p.window.from ? schShort(p.window.from) + ' ~ ' + schShort(p.window.to) : '~ ' + schShort(p.window ? p.window.to : '')}</td>${cell('mech')}${cell('fire')}` +
         `<td>${p.prevDate && p.prevDate !== p.date ? `<span class="was">${schShort(p.prevDate)}</span>→ ` : ''}<b>${schLong(p.date)}${p.end && p.end !== p.date ? '~' + schShort(p.end) : ''}</b></td>` +
