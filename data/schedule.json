@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-15T09:35:00+09:00",
+    "updatedAt":  "2026-12-15T12:15:40+09:00",
     "pours":  [
                   {
                       "id":  "x:PIT|floor|#2|1",
@@ -1698,17 +1698,17 @@
                                  },
                       "insp":  {
                                    "mech":  {
-                                                "date":  "",
-                                                "src":  "",
+                                                "date":  "2026-12-15",
+                                                "src":  "check",
                                                 "missing":  [
-                                                                "4"
+
                                                             ]
                                             },
                                    "fire":  {
-                                                "date":  "",
-                                                "src":  "",
+                                                "date":  "2026-12-15",
+                                                "src":  "check",
                                                 "missing":  [
-                                                                "4"
+
                                                             ]
                                             }
                                }
@@ -1735,10 +1735,10 @@
                                  },
                       "insp":  {
                                    "mech":  {
-                                                "date":  "",
-                                                "src":  "",
+                                                "date":  "2026-12-15",
+                                                "src":  "check",
                                                 "missing":  [
-                                                                "8"
+
                                                             ]
                                             },
                                    "fire":  {

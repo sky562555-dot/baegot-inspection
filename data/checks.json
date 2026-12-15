@@ -813,6 +813,54 @@
                                                "memo":  "",
                                                "updatedAt":  "2026-12-07",
                                                "ts":  1796609623829
+                                           },
+                  "1F|zone:4|mech|floor":  {
+                                               "done":  "2026-12-15",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-15",
+                                               "ts":  1797304507993
+                                           },
+                  "1F|zone:4|fire|floor":  {
+                                               "done":  "2026-12-15",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-15",
+                                               "ts":  1797304510375
+                                           },
+                  "1F|stair:6|mech|floor":  {
+                                                "done":  "2026-12-15",
+                                                "na":  null,
+                                                "doc":  "",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-15",
+                                                "ts":  1797304519326
+                                            },
+                  "1F|stair:6|fire|floor":  {
+                                                "done":  "2026-12-15",
+                                                "na":  null,
+                                                "doc":  "",
+                                                "memo":  "",
+                                                "updatedAt":  "2026-12-15",
+                                                "ts":  1797304519835
+                                            },
+                  "B1|zone:8|mech|floor":  {
+                                               "done":  "2026-12-15",
+                                               "na":  null,
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-15",
+                                               "ts":  1797304535795
+                                           },
+                  "B1|zone:8|fire|floor":  {
+                                               "done":  null,
+                                               "na":  "2026-12-15",
+                                               "doc":  "",
+                                               "memo":  "",
+                                               "updatedAt":  "2026-12-15",
+                                               "ts":  1797304539768
                                            }
               }
 }
