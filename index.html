@@ -51,6 +51,10 @@ button { cursor: pointer; }
 .prep .ph .dd.soon { color: #ff7a6a; }
 .prep .pi { display: flex; width: 100%; gap: 6px; align-items: center; text-align: left; margin: 0 0 4px; padding: 7px 9px; border: 1px solid var(--hair); border-radius: 8px; background: #221f1c; color: var(--text); font-size: 12.5px; cursor: pointer; }
 .prep .pi:hover { border-color: #7fb7ff; }
+.prep .pirow { display: flex; gap: 4px; margin: 0 0 4px; }
+.prep .pirow .pi { margin: 0; flex: 1 1 auto; width: auto; }
+.prep .pi-new { flex: none; padding: 0 9px; border: 1px solid var(--hair); border-radius: 8px; background: #221f1c; color: var(--text-2); font-size: 11.5px; cursor: pointer; }
+.prep .pi-new:hover { border-color: #7fb7ff; color: var(--text); }
 .prep .pi span { flex: 1 1 auto; }
 .prep .pi i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 9px; border: 1px solid var(--hair); color: var(--text-3); }
 .prep .pi i.ok { border-color: #4caf7a; color: #8fe0b0; }
@@ -2019,8 +2023,11 @@ function prepHtml() {
     h += `<div class="prep"><div class="ph"><span class="dd${g.dday <= 3 ? ' soon' : ''}">${g.dday === 0 ? '오늘' : 'D-' + g.dday}</span> <b>${schLong(p.date)} 타설</b> · ${esc(p.label || '')} ${esc(schWhere(p))}</div>`;
     if (!g.items.length) h += `<div class="later" style="margin-top:0">구역 번호가 3D 구역과 이어지지 않아 목록을 못 만듭니다. 층을 열어 직접 찾아 주세요.</div>`;
     g.items.forEach((it, ii) => {
+      const mk = !SHARE && HAS_SERVER && inspUnitOf(p, it);   // 검측 건 만들기는 관리자 화면(공개 아님)에서만
+      if (mk) h += '<div class="pirow">';
       h += `<button type="button" class="pi" data-pg="${gi}" data-pi="${ii}"><span>${esc(it.text)}</span>` +
         it.st.map(s => `<i class="${s.on ? 'ok' : ''}">${SCH_TRADE[s.t]} ${s.on ? '완료' : s.na ? '없음' : '전'}</i>`).join('') + '</button>';
+      if (mk) h += `<button type="button" class="pi-new" data-ng="${gi}" data-ni="${ii}" title="이 부위 검측 건을 만듭니다(기계·소방)">검측 건</button></div>`;
     });
     h += '</div>';
   });
@@ -2031,6 +2038,42 @@ function bindPrep() {
   $('dbody').querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => {
     const it = list[+b.dataset.pg].items[+b.dataset.pi]; if (it) goInspect(it.level, it.kind, it.id);
   }));
+  if (SHARE) return;
+  $('dbody').querySelectorAll('[data-ni]').forEach(b => b.addEventListener('click', () => {
+    const p = list[+b.dataset.ng].pour, it = list[+b.dataset.ng].items[+b.dataset.ni];
+    if (p && it) makeInspection(b, p, it);
+  }));
+}
+// 타설 부위(바닥 → floorSleeve, 벽체 → wallSleeve) → 검측 건 한 줄. 구역 번호가 숫자가 아니면 만들지 않는다.
+function inspUnitOf(p, it) {
+  const work = p.part === 'floor' ? 'floorSleeve' : p.part === 'wall' ? 'wallSleeve' : '';
+  if (!work) return null;
+  if (it.kind === 'zone') return /^\d+$/.test(String(it.id)) ? { work, unit: { zone: Number(it.id), stair: null } } : null;
+  return { work, unit: { zone: null, stair: String(it.id) } };
+}
+// 열린(제출·취소 아닌) 같은 층·작업 건 중 같은 계단실, 또는 같은 구역(기존 건이 계단실 건이어도 그 구역)이 있으면 중복.
+function isDupInspection(items, floor, work, unit) {
+  return [].concat(items || []).some(x => {
+    const st = x.steps || {};
+    if (st.submitted || st.canceled || x.floor !== floor || x.work !== work) return false;
+    return [].concat(x.units || []).some(u => {
+      const hasStair = u.stair != null && u.stair !== '';
+      if (unit.stair != null && unit.stair !== '') return hasStair && String(u.stair) === String(unit.stair);
+      return u.zone != null && u.zone !== '' && Number(u.zone) === Number(unit.zone);
+    });
+  });
+}
+function makeInspection(btn, p, it) {
+  if (SHARE) return;
+  const m = inspUnitOf(p, it); if (!m) return;
+  btn.disabled = true;
+  api('/api/inspections').then(doc => {
+    const same = isDupInspection(doc.items, p.floor, m.work, m.unit);
+    if (same) { btn.textContent = '이미 있음'; toast('이미 같은 층·유닛·작업의 검측 건이 있습니다.'); return; }
+    return api('/api/inspections', { floor: p.floor, units: [m.unit], work: m.work, trades: ['mech', 'fire'], planned: p.date, source: 'b3d' }).then(r => {
+      btn.textContent = '만듦'; toast(r.exportError ? '만들었지만 상태 파일을 내보내지 못했습니다: ' + r.exportError : '검측 건을 만들었습니다.');
+    });
+  }).catch(e => { btn.disabled = false; toast(e.message || String(e)); });
 }
 // 그 층을 열고 구역·계단실을 골라 검측 체크 창을 띄운다(골조 보기·다른 탭이면 구역별 검측으로 돌린다)
 function goInspect(level, kind, id) {
