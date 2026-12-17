@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-17T13:14:41+09:00",
+    "updatedAt":  "2026-12-17T13:15:59+09:00",
     "pours":  [
                   {
                       "id":  "x:PIT|floor|#2|1",
@@ -1892,48 +1892,6 @@
                                }
                   },
                   {
-                      "id":  "m:1F|floor|#6|2026-12-16",
-                      "floor":  "1F",
-                      "part":  "floor",
-                      "label":  "#6, #7계단실",
-                      "partText":  "",
-                      "zones":  [
-                                    "6"
-                                ],
-                      "link":  [
-                                   "6"
-                               ],
-                      "stairs":  [
-                                     "7"
-                                 ],
-                      "date":  "2026-12-18",
-                      "end":  "2026-12-18",
-                      "prevDate":  "2026-12-16",
-                      "missing":  false,
-                      "window":  {
-                                     "from":  "",
-                                     "to":  "2026-12-17"
-                                 },
-                      "insp":  {
-                                   "mech":  {
-                                                "date":  "",
-                                                "src":  "",
-                                                "missing":  [
-                                                                "6",
-                                                                "#7계단실"
-                                                            ]
-                                            },
-                                   "fire":  {
-                                                "date":  "",
-                                                "src":  "",
-                                                "missing":  [
-                                                                "6",
-                                                                "#7계단실"
-                                                            ]
-                                            }
-                               }
-                  },
-                  {
                       "id":  "m:PIT|wall|#기계실|2026-12-18",
                       "floor":  "PIT",
                       "part":  "wall",
@@ -1969,6 +1927,48 @@
                                                 "src":  "",
                                                 "missing":  [
                                                                 "기계실"
+                                                            ]
+                                            }
+                               }
+                  },
+                  {
+                      "id":  "m:1F|floor|#6|2026-12-16",
+                      "floor":  "1F",
+                      "part":  "floor",
+                      "label":  "#6, #7계단실",
+                      "partText":  "",
+                      "zones":  [
+                                    "6"
+                                ],
+                      "link":  [
+                                   "6"
+                               ],
+                      "stairs":  [
+                                     "7"
+                                 ],
+                      "date":  "2026-12-21",
+                      "end":  "2026-12-21",
+                      "prevDate":  "2026-12-18",
+                      "missing":  false,
+                      "window":  {
+                                     "from":  "",
+                                     "to":  "2026-12-20"
+                                 },
+                      "insp":  {
+                                   "mech":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6",
+                                                                "#7계단실"
+                                                            ]
+                                            },
+                                   "fire":  {
+                                                "date":  "",
+                                                "src":  "",
+                                                "missing":  [
+                                                                "6",
+                                                                "#7계단실"
                                                             ]
                                             }
                                }
