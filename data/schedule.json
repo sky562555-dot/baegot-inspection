@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updatedAt":  "2026-12-24T07:57:39+09:00",
+    "updatedAt":  "2026-12-24T09:06:26+09:00",
     "pours":  [
                   {
                       "id":  "x:PIT|floor|#2|1",
@@ -1996,10 +1996,10 @@
                                  },
                       "insp":  {
                                    "mech":  {
-                                                "date":  "",
-                                                "src":  "",
+                                                "date":  "2026-12-24",
+                                                "src":  "check",
                                                 "missing":  [
-                                                                "5"
+
                                                             ]
                                             },
                                    "fire":  {
